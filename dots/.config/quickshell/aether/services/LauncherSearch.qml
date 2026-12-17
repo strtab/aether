@@ -1,14 +1,10 @@
 pragma Singleton
 
-import qs.services
+import qs.services.search
 import qs.modules.common
 import qs.modules.common.models
-import qs.modules.common.functions
 import QtQuick
-import Qt.labs.folderlistmodel
 import Quickshell
-import Quickshell.Io
-import Quickshell.Hyprland
 
 Singleton {
   id: root
@@ -16,34 +12,49 @@ Singleton {
   property string query: ""
   property string mode: ""
   property int selectedIndex: 0
-  property string mathResult: ""
-  property string typeResult: ""
-  property bool commandExsists: false
+  // Result whose actions the ActionPanel lists; null = panel closed. UI state
+  // kept here next to selectedIndex so input field, delegates and panel share one source.
+  property var actionPanelEntry: null
 
-  property list<string> mainRegisteredCategories: ["AudioVideo", "Development", "Education", "Game", "Graphics", "Network", "Office", "Science", "Settings", "System", "Utility"]
-  property list<string> appCategories: Array.from(AppSearch.list.reduce((acc, entry) => {
-    for (const cat of entry.categories)
-      if (mainRegisteredCategories.includes(cat))
-        acc.add(cat);
-    return acc;
-  }, new Set())).sort()
-
-  property bool clipboardWorkSafetyActive: {
-    const enabled = Config.options.workSafety.enable.clipboard;
-    const sensitiveNetwork = StringUtils.stringListContainsSubstring(Network.networkName.toLowerCase(), Config.options.workSafety.triggerCondition.networkNameKeywords);
-    return enabled && sensitiveNetwork;
-  }
-
-  function containsUnsafeLink(entry) {
-    if (entry == undefined)
-      return false;
-    return StringUtils.stringListContainsSubstring(entry.toLowerCase(), Config.options.workSafety.triggerCondition.linkKeywords);
+  // Plain-JS result factory. Defaults mirror the QML defaults of
+  // LauncherSearchResult.qml — keep both in sync. Callers pass only the
+  // fields they set; the factory fills the rest, so SearchItem never sees
+  // undefined where it expects a default.
+  function makeResult(props) {
+    // Object.assign instead of `...props`: the QML JS engine rejects object-literal spread
+    const result = Object.assign({
+      type: "",
+      fontType: LauncherSearchResult.FontType.Normal,
+      name: "",
+      rawValue: "",
+      iconName: "",
+      iconType: LauncherSearchResult.IconType.None,
+      verb: "",
+      blurImage: false,
+      execute: () => {
+        print("Not implemented");
+      },
+      actions: [],
+      id: "",
+      shown: true,
+      comment: "",
+      runInTerminal: false,
+      genericName: "",
+      keywords: [],
+      category: "",
+      key: "",
+      match: root.query
+    }, props);
+    // Mirrors `category: type` of the QML type
+    result.category = result.type;
+    return result;
   }
 
   // Defined at singleton level — not recreated on every results recompute
   function makeAppResult(entry) {
-    return resultComp.createObject(null, {
+    return root.makeResult({
       type: Translation.tr("App"),
+      key: `apps:${entry.id ?? ""}`,
       id: entry.id ?? "",
       name: entry.name ?? "",
       iconName: entry.icon ?? "",
@@ -52,26 +63,27 @@ Singleton {
       execute: () => {
         if (!entry.runInTerminal)
           entry.execute();
-        else {
-          // Probably needs more proper escaping, but this will do for now
-          Quickshell.execDetached(["bash", '-c', `${Config.options.apps.terminal} -e '${StringUtils.shellSingleQuoteEscape(entry.command.join(' '))}'`]);
-        }
+        else
+          // Pass argv directly to the terminal instead of building one quoted command word
+          Quickshell.execDetached([Config.options.apps.terminal, "-e", ...entry.command]);
       },
       comment: entry.comment ?? "",
       runInTerminal: entry.runInTerminal ?? false,
       genericName: entry.genericName ?? "",
       keywords: entry.keywords ?? "",
       actions: (entry.actions ?? []).map(action => {
-        return resultComp.createObject(null, {
+        return root.makeResult({
           name: action.name ?? "",
-          iconName: action.icon ?? "",
-          iconType: LauncherSearchResult.IconType.System,
+          key: `actions:${action.name ?? ""}`,
+          // Desktop actions rarely carry icons; fall back to a Material symbol
+          // instead of an empty System icon name (renders image-missing)
+          iconName: action.icon || "open_in_new",
+          iconType: action.icon ? LauncherSearchResult.IconType.System : LauncherSearchResult.IconType.Material,
           execute: () => {
             if (!action.runInTerminal)
               action.execute();
-            else {
-              Quickshell.execDetached(["bash", '-c', `${Config.options.apps.terminal} -e '${StringUtils.shellSingleQuoteEscape(action.command.join(' '))}'`]);
-            }
+            else
+              Quickshell.execDetached([Config.options.apps.terminal, "-e", ...action.command]);
           }
         });
       })
@@ -79,8 +91,9 @@ Singleton {
   }
 
   function makeActionResult(entry) {
-    return resultComp.createObject(null, {
+    return root.makeResult({
       name: entry.action,
+      key: `actions:${entry.action}`,
       verb: entry.verb ?? Translation.tr("Run"),
       type: Translation.tr("Action"),
       comment: entry.comment ?? entry.verb ?? Translation.tr("Run"),
@@ -103,31 +116,18 @@ Singleton {
     skip ? nonAppResultsTimer.stop() : nonAppResultsTimer.restart();
   }
 
-  onQueryChanged: _maybeRestartNonAppTimer()
-  onModeChanged: _maybeRestartNonAppTimer()
-
-  // Plain JS object — mutating its fields does not trigger QML dependency tracking
-  QtObject {
-    id: internal
-    property var store: ({
-        prevResults: []
-      })
+  onQueryChanged: {
+    // Drop async results of the previous query so stale values are not shown
+    SearchEngine.clearMathResult();
+    SearchEngine.clearShell();
+    _maybeRestartNonAppTimer();
   }
+  onModeChanged: _maybeRestartNonAppTimer()
 
   property list<var> results: {
     if (root.query === "" && root.mode === "")
       return [];
-    // Copy before async destroy so the reference is stable in the closure
-    const prev = [...internal.store.prevResults];
-    Qt.callLater(() => {
-      for (const o of prev)
-        if (o)
-          o.destroy();
-    });
-    const built = root._buildResults();
-    // Mutate the JS object — no QML property write, no binding loop
-    internal.store.prevResults = built;
-    return built;
+    return root._buildResults();
   }
 
   function _buildResults() {
@@ -142,88 +142,61 @@ Singleton {
     const showFallbacks = p.showDefaultActionsWithoutPrefix;
 
     if (clipMode) {
-      return Cliphist.fuzzyQuery(root.query).slice(0, Config.options.search.clipboardMaxResults ?? 30).map((entry, i, arr) => {
-        const mightBlur = Cliphist.entryIsImage(entry) && root.clipboardWorkSafetyActive;
-        const shouldBlur = mightBlur && (root.containsUnsafeLink(arr[i - 1]) || root.containsUnsafeLink(arr[i + 1]));
-        return resultComp.createObject(null, {
-          rawValue: entry,
-          name: StringUtils.cleanCliphistEntry(entry),
-          verb: Translation.tr("Copy"),
-          comment: `#${entry.match(/^\s*(\S+)/)?.[1] || ""}`,
-          execute: () => Cliphist.copy(entry),
-          // Item actions
-          actions: [resultComp.createObject(null, {
-              name: Translation.tr("Copy"),
-              iconName: "content_copy",
-              iconType: LauncherSearchResult.IconType.Material,
-              execute: () => Cliphist.copy(entry)
-            }), resultComp.createObject(null, {
-              name: Translation.tr("Delete"),
-              iconName: "delete",
-              iconType: LauncherSearchResult.IconType.Material,
-              execute: () => Cliphist.deleteEntry(entry)
-            })],
-          blurImage: shouldBlur
-        });
-      }).filter(Boolean);
+      return SearchEngine.clipboardResults(root.query);
     }
 
     if (mathMode) {
-      return [resultComp.createObject(null, {
-          name: root.query === "" ? "0" : root.mathResult,
+      return [root.makeResult({
+          key: "math",
+          name: root.query === "" ? "0" : SearchEngine.mathResult,
           verb: Translation.tr("Copy"),
           comment: Translation.tr("Math result"),
           type: Translation.tr("Math result"),
           fontType: LauncherSearchResult.FontType.Monospace,
           iconType: LauncherSearchResult.IconType.None,
           execute: () => {
-            Quickshell.clipboardText = root.mathResult;
+            Quickshell.clipboardText = SearchEngine.mathResult;
           }
         })];
     }
 
     if (appMode) {
-      return AppSearch.fuzzyQuery(root.query).map(e => makeAppResult(e));
+      return SearchEngine.rank(SearchEngine.appResults(root.query));
     }
 
     if (actionMode) {
-      return ActionSearch.fuzzyQuery(root.query).map(e => makeActionResult(e));
+      return SearchEngine.rank(SearchEngine.actionResults(root.query));
     }
 
     if (shellMode) {
-      return [resultComp.createObject(null, {
+      return [root.makeResult({
+          key: "shell",
           name: root.query ?? "",
-          verb: root.commandExsists ? Translation.tr("Run") : "",
+          verb: SearchEngine.shellCommandExists ? Translation.tr("Run") : "",
           type: Translation.tr("Shell Command"),
-          comment: root.query === "" ? "Command Path" : root.commandExsists ? root.typeResult : Translation.tr("Command Not Found"),
+          comment: root.query === "" ? "Command Path" : SearchEngine.shellCommandExists ? SearchEngine.shellTypeResult : Translation.tr("Command Not Found"),
           fontType: LauncherSearchResult.FontType.Monospace,
           iconType: LauncherSearchResult.IconType.None,
           execute: () => {
-            Quickshell.execDetached(["sh", "-c", root.query.startsWith("sudo") ? `${Config.options.apps.terminal} '${root.query}'` : root.query]);
+            if (root.query.startsWith("sudo"))
+              Quickshell.execDetached([Config.options.apps.terminal, "-e", "sh", "-c", root.query]);
+            else
+              Quickshell.execDetached(["sh", "-c", root.query]);
           }
         })];
     }
 
     if (webMode) {
-      return [resultComp.createObject(null, {
-          name: root.query,
-          verb: Translation.tr("Search"),
-          type: Translation.tr("Web search"),
-          comment: Translation.tr("Search the Web"),
-          iconName: 'travel_explore',
-          iconType: LauncherSearchResult.IconType.Material,
-          execute: () => {
-            Qt.openUrlExternally(p.engineBaseUrl + root.query);
-          }
-        })];
+      return SearchEngine.webResults(root.query);
     }
 
     // Default mode
     let result = [];
 
     if (startsWithNumber) {
-      result.push(resultComp.createObject(null, {
-        name: root.mathResult,
+      result.push(root.makeResult({
+        key: "math",
+        name: SearchEngine.mathResult,
         verb: Translation.tr("Copy"),
         type: Translation.tr("Math result"),
         comment: Translation.tr("Math result"),
@@ -231,45 +204,37 @@ Singleton {
         iconName: 'calculate',
         iconType: LauncherSearchResult.IconType.Material,
         execute: () => {
-          Quickshell.clipboardText = root.mathResult;
+          Quickshell.clipboardText = SearchEngine.mathResult;
         }
       }));
     }
 
-    result = result.concat(AppSearch.fuzzyQuery(root.query).map(e => makeAppResult(e))); // Apps
-    result = result.concat(ActionSearch.fuzzyQuery(root.query).map(e => makeActionResult(e))); // Actions
+    result = result.concat(SearchEngine.appResults(root.query)); // Apps
+    result = result.concat(SearchEngine.actionResults(root.query)); // Actions
 
     if (showFallbacks) {
-      if (!startsWithNumber && root.commandExsists) {
-        result.push(resultComp.createObject(null, {
+      if (!startsWithNumber && SearchEngine.shellCommandExists) {
+        result.push(root.makeResult({
+          key: "shell",
           name: root.query,
           verb: Translation.tr("Run"),
           type: Translation.tr("Shell Command"),
-          comment: root.typeResult,
+          comment: SearchEngine.shellTypeResult,
           fontType: LauncherSearchResult.FontType.Monospace,
           iconName: 'terminal',
           iconType: LauncherSearchResult.IconType.Material,
           execute: () => {
-            Quickshell.execDetached(["sh", "-c", root.query.startsWith("sudo") ? `${Config.options.apps.terminal} '${root.query}'` : root.query]);
+            if (root.query.startsWith("sudo"))
+              Quickshell.execDetached([Config.options.apps.terminal, "-e", "sh", "-c", root.query]);
+            else
+              Quickshell.execDetached(["sh", "-c", root.query]);
           }
         }));
       }
-      if (!webMode) {
-        result.push(resultComp.createObject(null, {
-          name: root.query,
-          verb: Translation.tr("Search"),
-          type: Translation.tr("Web search"),
-          comment: Translation.tr("Search the Web"),
-          iconName: 'travel_explore',
-          iconType: LauncherSearchResult.IconType.Material,
-          execute: () => {
-            Qt.openUrlExternally(Config.options.search.engineBaseUrl + root.query);
-          }
-        }));
-      }
+      result = result.concat(SearchEngine.webResults(root.query));
     }
 
-    return result;
+    return SearchEngine.rank(result);
   }
 
   Timer {
@@ -279,46 +244,11 @@ Singleton {
       const p = Config.options.search.prefix;
       const startsWithNumber = /^\d/.test(root.query);
       if (root.mode === p.math || startsWithNumber)
-        mathProc.calculateExpression(root.query);
+        SearchEngine.calculateExpression(root.query);
       // Skip type lookup for modes that don't need it
       if (root.query !== "" && root.mode !== p.clipboard && root.mode !== p.math && root.mode !== p.webSearch)
-        typeProc.searchExpression(root.query.split(" ")[0]);
+        SearchEngine.lookupCommand(root.query.split(" ")[0]);
     }
   }
 
-  Process {
-    id: mathProc
-    property list<string> baseCommand: ["qalc", "-t"]
-    function calculateExpression(expression) {
-      mathProc.running = false;
-      mathProc.command = baseCommand.concat(expression);
-      mathProc.running = true;
-    }
-    stdout: SplitParser {
-      onRead: data => {
-        console.info(data);
-        root.mathResult = data;
-      }
-    }
-  }
-
-  Process {
-    id: typeProc
-    function searchExpression(expression) {
-      typeProc.running = false;
-      typeProc.command = ["sh", "-c", `type ${expression}`];
-      typeProc.running = true;
-    }
-    stdout: SplitParser {
-      onRead: data => root.typeResult = data.trim()
-    }
-    onExited: (code, status) => {
-      root.commandExsists = (code === 0);
-    }
-  }
-
-  Component {
-    id: resultComp
-    LauncherSearchResult {}
-  }
 }

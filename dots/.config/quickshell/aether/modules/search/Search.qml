@@ -42,6 +42,7 @@ Scope {
         if (!GlobalStates.searchOpen) {
           searchWidget.disableExpandAnimation();
           root.dontAutoCancelSearch = false;
+          LauncherSearch.actionPanelEntry = null;
           GlobalFocusGrab.dismiss();
         } else {
           if (!root.dontAutoCancelSearch && panelWindow.searchingText === "") {

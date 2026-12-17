@@ -1,6 +1,7 @@
 // pragma NativeMethodBehavior: AcceptThisObject
 import qs
 import qs.services
+import qs.services.search
 import qs.modules.common
 import qs.modules.common.models
 import qs.modules.common.widgets
@@ -13,7 +14,8 @@ import Quickshell.Hyprland
 
 RippleButton {
   id: root
-  property LauncherSearchResult entry
+  // Plain JS object from LauncherSearch.makeResult(); LauncherSearchResult is kept only for its enums
+  property var entry
   property string query
   property bool entryShown: entry?.shown ?? true
   property string itemType: entry?.type ?? Translation.tr("App")
@@ -98,19 +100,35 @@ RippleButton {
   }
 
   onClicked: {
+    UsageStore.record(entry?.key ?? "");
     GlobalStates.searchOpen = false;
     root.itemExecute();
   }
   Keys.onPressed: event => {
-    if (event.key === Qt.Key_Delete && event.modifiers === Qt.ShiftModifier) {
+    if (event.key === Qt.Key_K && event.modifiers & Qt.ControlModifier) {
+      // Open the action panel for this result (actions[0] is primary)
+      if (root.entry?.actions?.length > 0)
+        LauncherSearch.actionPanelEntry = root.entry;
+      event.accepted = true;
+    } else if (event.key === Qt.Key_Delete && event.modifiers === Qt.ShiftModifier) {
       const deleteAction = root.entry.actions.find(action => action.name == Translation.tr("Delete"));
 
       if (deleteAction) {
         deleteAction.execute();
       }
     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-      root.keyboardDown = true;
-      root.clicked();
+      if (event.modifiers & Qt.ControlModifier) {
+        // Ctrl+Enter runs the secondary action (actions[1]) directly
+        const secondary = root.entry?.actions?.[1];
+        if (secondary) {
+          UsageStore.record(secondary.key ?? "");
+          GlobalStates.searchOpen = false;
+          secondary.execute();
+        }
+      } else {
+        root.keyboardDown = true;
+        root.clicked();
+      }
       event.accepted = true;
     }
   }
@@ -298,7 +316,10 @@ RippleButton {
             }
           }
 
-          onClicked: modelData.execute()
+          onClicked: {
+            UsageStore.record(modelData.key ?? "");
+            modelData.execute();
+          }
 
           StyledToolTip {
             text: modelData.name

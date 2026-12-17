@@ -17,8 +17,6 @@ Item { // Wrapper
   id: root
 
   readonly property string xdgConfigHome: Directories.config
-  readonly property int typingDebounceInterval: 200
-  readonly property int typingResultLimit: 15 // Should be enough to cover the whole view
 
   property string emptyPlaceholderText: "No results found."
 
@@ -79,8 +77,15 @@ Item { // Wrapper
 
   Keys.onPressed: event => {
     // Prevent Esc and Backspace from registering
-    if (event.key === Qt.Key_Escape)
+    if (event.key === Qt.Key_Escape) {
+      // Fallback: if the key reached the root (e.g. the filter field had not
+      // finished taking the text-input surface yet), close the action panel
+      if (LauncherSearch.actionPanelEntry != null) {
+        LauncherSearch.actionPanelEntry = null;
+        return;
+      }
       return;
+    }
 
     // Handle Backspace: focus and delete character if not focused
     if (event.key === Qt.Key_Backspace) {
@@ -194,7 +199,7 @@ Item { // Wrapper
 
       ListView { // App results
         id: appResults
-        visible: root.showResults
+        visible: root.showResults && LauncherSearch.actionPanelEntry == null
         Layout.fillWidth: true
         implicitHeight: Math.min(600, appResults.contentHeight + topMargin + bottomMargin)
         clip: true
@@ -219,20 +224,20 @@ Item { // Wrapper
           }
         }
 
-        Timer {
-          id: debounceTimer
-          interval: root.typingDebounceInterval
-          onTriggered: {
-            resultModel.values = LauncherSearch.results ?? [];
-          }
-        }
-
         Connections {
           target: LauncherSearch
           function onResultsChanged() {
-            resultModel.values = LauncherSearch.results.slice(0, root.typingResultLimit);
+            resultModel.values = LauncherSearch.results ?? [];
             root.focusFirstItem();
-            debounceTimer.restart();
+          }
+          function onQueryChanged() {
+            // A new query resets the selection; drop an open action panel with it
+            LauncherSearch.actionPanelEntry = null;
+          }
+          function onActionPanelEntryChanged() {
+            // Return keyboard focus to the query input when the panel closes
+            if (LauncherSearch.actionPanelEntry == null)
+              searchBar.forceFocus();
           }
         }
 
@@ -254,7 +259,7 @@ Item { // Wrapper
 
       Item {
         // Placeholder when list is empty
-        visible: root.showResults && appResults.count === 0
+        visible: root.showResults && appResults.count === 0 && LauncherSearch.actionPanelEntry == null
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.bottomMargin: 40
@@ -270,6 +275,11 @@ Item { // Wrapper
             text: emptyPlaceholderText
           }
         }
+      }
+
+      ActionPanel {
+        Layout.fillWidth: true
+        visible: LauncherSearch.actionPanelEntry != null
       }
     }
   }

@@ -337,6 +337,8 @@ Singleton {
     // if (!search || search.trim() === "")
     //   return [];
 
+    // Match the query typed in the Russian layout too (ЙЦУКЕН -> QWERTY)
+    search = StringUtils.toQwertyLayout(search);
     const searchLower = search.toLowerCase().trim();
 
     // Fast path: exact prefix match gets priority

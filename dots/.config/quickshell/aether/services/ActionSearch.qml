@@ -133,6 +133,8 @@ Singleton {
     if (allActions.length === 0)
       return [];
 
+    // Match the query typed in the Russian layout too (ЙЦУКЕН -> QWERTY)
+    search = StringUtils.toQwertyLayout(search);
     const searchLower = search.toLowerCase().trim();
 
     const fuzzyResults = Fuzzy.go(search, _cachedPrepped, {

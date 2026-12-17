@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs
 import qs.services
+import qs.services.search
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -125,7 +126,9 @@ RowLayout {
     implicitWidth: Appearance.sizes.searchWidth
     font.pixelSize: Appearance.font.pixelSize.huge
 
-    focus: GlobalStates.searchOpen
+    // Yield focus to the action panel's filter field while it is open,
+    // otherwise the focus:true binding re-grabs focus on every layout change
+    focus: GlobalStates.searchOpen && LauncherSearch.actionPanelEntry == null
 
     placeholderText: {
       shape: switch (root.activeModeType) {
@@ -175,6 +178,28 @@ RowLayout {
 
       if (event.key === Qt.Key_D && event.modifiers & Qt.ControlModifier) {
         GlobalStates.searchOpen = false;
+        return;
+      }
+
+      if (event.key === Qt.Key_K && event.modifiers & Qt.ControlModifier) {
+        // Open the action panel for the selected result (actions[0] is primary)
+        const entry = LauncherSearch.results[LauncherSearch.selectedIndex];
+        if (entry?.actions?.length > 0)
+          LauncherSearch.actionPanelEntry = entry;
+        event.accepted = true;
+        return;
+      }
+
+      if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers & Qt.ControlModifier) {
+        // Ctrl+Enter runs the secondary action (actions[1]) directly
+        const entry = LauncherSearch.results[LauncherSearch.selectedIndex];
+        const secondary = entry?.actions?.[1];
+        if (secondary) {
+          UsageStore.record(secondary.key ?? "");
+          GlobalStates.searchOpen = false;
+          secondary.execute();
+        }
+        event.accepted = true;
         return;
       }
 
