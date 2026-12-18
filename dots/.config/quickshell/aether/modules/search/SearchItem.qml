@@ -101,6 +101,12 @@ RippleButton {
 
   onClicked: {
     UsageStore.record(entry?.key ?? "");
+    // Raycast-style: a result with actions opens a detail view instead of
+    // executing (Vicinae pushes the result's command view on activation)
+    if ((root.entry?.actions?.length ?? 0) > 0) {
+      SearchNavigator.push({ type: "detail", entry: root.entry });
+      return;
+    }
     GlobalStates.searchOpen = false;
     root.itemExecute();
   }

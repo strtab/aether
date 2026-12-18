@@ -8,6 +8,7 @@ Repository: `/home/user/Development/Nix/aether/dots/.config/quickshell/aether/`
 - Quickshell 0.3.2 (rev 9b0f339b) source mirror: https://github.com/quickshell-mirror/quickshell (master branch). Raw file example: `https://raw.githubusercontent.com/quickshell-mirror/quickshell/master/src/core/scriptmodel.cpp`. The `outfoxx/quickshell` repo's tree API 404s for the pinned rev, use the mirror.
 - Search module input/Enter behavior (`modules/search/`): typing goes to `SearchInputField.searchInput` only when the panel has focus; `wtype` otherwise lands in tmux. Enter in the input (`onAccepted`, SearchInputField.qml ~157) runs `firstItem.clicked()` -> first result's `entry.execute()` and closes the panel. Enter on a focused SearchItem delegate also triggers `clicked()` (Keys.onPressed). Esc/Backspace-on-empty handled by SearchWidget.
 - Test recipe: `qs -c aether ipc call search open` (or toggle/close), ensure panel focused, `wtype "<query>"`, `wtype -k Return` to run the first result; `grim` + `tesseract` to check the screen, `qs log -c aether -t N` for logs.
+- Test app on this system: Helium (browser). No Firefox installed, so use `helium` for app-mode queries.
 - QML JS gotcha: object-literal spread (`{...obj}`) gives "Unexpected token" at parse in Quickshell's QJSEngine; use `Object.assign({}, defaults, props)`.
 
 ## Rules
@@ -60,6 +61,16 @@ Result contract: a plain JS object that keeps the CURRENT field names of `Launch
 
 ## TODO
 
+### [ ] A. Keyboard focus lost after close + reopen
+
+After the search panel is closed (Esc or shortcut) and reopened, the input has
+no keyboard focus: typing goes to the focused window instead of the panel.
+Observed 2026-12-18 while testing task 8. Suspect: `Input.qml`'s internal Esc
+handler sets `root.focus = false` imperatively, which breaks SearchInputField's
+`focus: GlobalStates.searchOpen && ...` binding, so reopening never re-grabs
+focus. Verify which write breaks the binding and fix (keep the binding alive or
+re-focus explicitly on open).
+
 ### [x] 0. Study (no code changes)
 
 Read the four files in `modules/search/`, `LauncherSearch.qml`, `LauncherSearchResult.qml`, `AppSearch`, `ActionSearch`, `Cliphist`, and the `search` block of `Config.qml`.
@@ -94,7 +105,7 @@ Create `SearchProvider.qml`, `SearchEngine.qml`, `providers/AppsProvider.qml`. T
 Reference: `server/src/services/root-item-manager/root-item-manager.hpp`, `typed-root-provider.hpp` in the same directory, `server/src/root-search/apps/app-root-provider.cpp`.
 Done when: app search in default and app mode is unchanged.
 
-### [ ] 5. Move the remaining providers, one per session
+### [x] 5. Move the remaining providers, one per session
 
 - [x] 5a. Actions
 - [x] 5b. Clipboard (keep the image blur logic and `clipboardMaxResults`). Reference: `server/src/builtins/clipboard/history/`
@@ -118,7 +129,7 @@ Done when: a frequently launched app moves up after a restart of the shell, and 
 `ActionPanel.qml`: Ctrl+K opens the actions of the selected result, with filtering, Up/Down, Enter, Esc. `actions[0]` is the primary one, Ctrl+Enter runs `actions[1]`. Keep Shift+Delete.
 Reference: `server/src/ui/qml/actions/ActionPanelPopover.qml`, `ActionListPanel.qml` in the same directory, `server/src/ui/action-panel/action-panel-controller.cpp`.
 
-### [ ] 8. View stack
+### [x] 8. View stack
 
 `SearchNavigator` with `push`/`pop`, and `ListPage`, `DetailPage`. Esc order: close panel, clear query, pop, close window. Backspace on empty input pops.
 Reference: `server/src/navigation-controller.hpp` and `.cpp`, `server/src/ui/qml/views/DetailListView.qml`, `server/src/ui/qml/detail/DetailPanel.qml`.

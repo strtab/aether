@@ -8,6 +8,7 @@ import Quickshell
 
 import qs
 import qs.services
+import qs.services.search
 import qs.modules.common
 import qs.modules.search
 import qs.modules.common.widgets
@@ -48,7 +49,7 @@ Item { // Wrapper
   }
 
   function focusFirstItem() {
-    appResults.currentIndex = 0;
+    listPage.focusFirstItem();
   }
 
   function focusSearchInput() {
@@ -78,12 +79,21 @@ Item { // Wrapper
   Keys.onPressed: event => {
     // Prevent Esc and Backspace from registering
     if (event.key === Qt.Key_Escape) {
-      // Fallback: if the key reached the root (e.g. the filter field had not
-      // finished taking the text-input surface yet), close the action panel
+      // Esc order: close action panel, clear query, pop view, close window.
+      // Also the fallback when the key reached the root (e.g. the filter
+      // field had not finished taking the text-input surface yet).
       if (LauncherSearch.actionPanelEntry != null) {
         LauncherSearch.actionPanelEntry = null;
-        return;
+      } else if (LauncherSearch.query !== "") {
+        searchBar.searchInput.text = "";
+        LauncherSearch.query = "";
+        searchBar.forceFocus();
+      } else if (SearchNavigator.canPop) {
+        SearchNavigator.pop();
+      } else {
+        GlobalStates.searchOpen = false;
       }
+      event.accepted = true;
       return;
     }
 
@@ -197,29 +207,17 @@ Item { // Wrapper
         color: Appearance.colors.colOutlineVariant
       }
 
-      ListView { // App results
-        id: appResults
-        visible: root.showResults && LauncherSearch.actionPanelEntry == null
+      ListPage {
+        id: listPage
+        searchingText: root.searchingText
+        emptyPlaceholderText: root.emptyPlaceholderText
+        visible: root.showResults && LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "list"
         Layout.fillWidth: true
-        implicitHeight: Math.min(600, appResults.contentHeight + topMargin + bottomMargin)
-        clip: true
-        topMargin: 10
-        bottomMargin: 10
-        spacing: 2
-        KeyNavigation.up: searchBar
-        highlightMoveDuration: 100
-
-        onFocusChanged: {
-          if (focus)
-            root.focusFirstItem();
-        }
-
-        onCurrentIndexChanged: LauncherSearch.selectedIndex = currentIndex
 
         Connections {
           target: root
           function onSearchingTextChanged() {
-            if (appResults.count > 0)
+            if (listPage.resultCount() > 0)
               root.focusFirstItem();
           }
         }
@@ -227,7 +225,7 @@ Item { // Wrapper
         Connections {
           target: LauncherSearch
           function onResultsChanged() {
-            resultModel.values = LauncherSearch.results ?? [];
+            listPage.setResults(LauncherSearch.results);
             root.focusFirstItem();
           }
           function onQueryChanged() {
@@ -240,41 +238,12 @@ Item { // Wrapper
               searchBar.forceFocus();
           }
         }
-
-        model: ScriptModel {
-          id: resultModel
-          objectProp: "key"
-        }
-
-        delegate: SearchItem {
-          id: searchItem
-          // The selectable item for each search result
-          required property var modelData
-          anchors.left: parent?.left
-          anchors.right: parent?.right
-          entry: modelData
-          query: StringUtils.cleanOnePrefix(root.searchingText, [Config.options.search.prefix.action, Config.options.search.prefix.app, Config.options.search.prefix.clipboard, Config.options.search.prefix.math, Config.options.search.prefix.shellCommand, Config.options.search.prefix.webSearch])
-        }
       }
 
-      Item {
-        // Placeholder when list is empty
-        visible: root.showResults && appResults.count === 0 && LauncherSearch.actionPanelEntry == null
+      DetailPage {
+        id: detailPage
+        visible: LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "detail"
         Layout.fillWidth: true
-        Layout.fillHeight: true
-        Layout.bottomMargin: 40
-
-        ColumnLayout {
-          anchors.centerIn: parent
-
-          StyledText {
-            Layout.alignment: Qt.AlignHCenter
-            style: Appearance.font.style.body
-            color: Appearance.m3colors.m3outline
-            horizontalAlignment: Text.AlignHCenter
-            text: emptyPlaceholderText
-          }
-        }
       }
 
       ActionPanel {

@@ -1,5 +1,6 @@
 import qs
 import qs.services
+import qs.services.search
 import qs.modules.common
 import qs.modules.common.widgets
 import Qt.labs.synchronizer
@@ -45,6 +46,8 @@ Scope {
           LauncherSearch.actionPanelEntry = null;
           GlobalFocusGrab.dismiss();
         } else {
+          // A fresh open starts at the list root, never on a stale detail view
+          SearchNavigator.reset();
           if (!root.dontAutoCancelSearch && panelWindow.searchingText === "") {
             searchWidget.cancelSearch();
           }

@@ -158,13 +158,13 @@ RowLayout {
     }
 
     onAccepted: {
-      if (appResults.count > 0) {
-        // Get the first visible delegate and trigger its click
-        let firstItem = appResults.itemAtIndex(0);
-        if (firstItem && firstItem.clicked) {
-          firstItem.clicked();
-        }
+      // Detail view: Enter runs the selected action; on the list it runs the
+      // first result the way a click on its row does
+      if (SearchNavigator.top?.type === "detail") {
+        detailPage.runSelected();
+        return;
       }
+      listPage.runFirstItem();
     }
 
     Keys.onPressed: event => {
@@ -211,8 +211,21 @@ RowLayout {
         searchInput.text = tabbedText;
         event.accepted = true;
       }
-      if (event.key === Qt.Key_Backspace && searchInput.activeFocus && searchInput.text.length === 0 && LauncherSearch.mode !== "") {
-        LauncherSearch.mode = "";
+      // Backspace on empty input: pop the view stack, else clear the mode
+      if (event.key === Qt.Key_Backspace && searchInput.activeFocus && searchInput.text.length === 0) {
+        if (SearchNavigator.canPop)
+          SearchNavigator.pop();
+        else if (LauncherSearch.mode !== "")
+          LauncherSearch.mode = "";
+        event.accepted = true;
+      }
+
+      // Detail view: Up/Down move the action selection
+      if (SearchNavigator.top?.type === "detail" && (event.key === Qt.Key_Up || event.key === Qt.Key_Down)) {
+        if (event.key === Qt.Key_Down)
+          detailPage.moveDown();
+        else
+          detailPage.moveUp();
         event.accepted = true;
       }
     }
