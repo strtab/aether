@@ -42,7 +42,7 @@ ColumnLayout {
     id: actionList
     Layout.fillWidth: true
     Layout.margins: 8
-    Layout.preferredHeight: Math.min(contentHeight + topMargin + bottomMargin, 400)
+    Layout.fillHeight: true
     model: root.filteredActions
     clip: true
     spacing: 0

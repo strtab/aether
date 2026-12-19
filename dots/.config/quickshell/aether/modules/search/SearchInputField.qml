@@ -11,7 +11,7 @@ import qs.modules.common.functions
 
 RowLayout {
   id: root
-  spacing: 6
+  spacing: 12
   property bool animateWidth: false
   property alias searchInput: searchInput
   property string searchingText: ""
@@ -78,7 +78,8 @@ RowLayout {
 
   MaterialSymbol {
     id: searchIcon
-    color: Appearance.colors.colOnSurfaceVariant
+    color: Appearance.colors.colSubtext
+    iconSize: 22
     Layout.rightMargin: 0
     Layout.fillHeight: true
     text: switch (root.activeModeType) {
@@ -287,74 +288,4 @@ RowLayout {
       }
     }
   }
-
-  // Right-side hint: Esc closes the panel (keycap chip)
-  Keycap {
-    Layout.alignment: Qt.AlignVCenter
-    text: Translation.tr("Esc")
-  }
-
-  // Keybind hint: the project's keyboard-key icon (cheatsheet style) showing
-  // the modifier that toggles the search (Hyprland: SUPER + Space)
-  KeyboardKey {
-    Layout.alignment: Qt.AlignVCenter
-    key: "SUPER + Space"
-  }
-
-  // IconToolbarButton {
-  //     Layout.topMargin: 4
-  //     Layout.bottomMargin: 4
-  //
-  //     onClicked: {
-  //         GlobalStates.searchOpen = false;
-  //         Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "search"]);
-  //     }
-  //     text: "image_search"
-  //     StyledToolTip {
-  //         text: Translation.tr("Google Lens")
-  //     }
-  // }
-
-  // IconToolbarButton {
-  //     id: songRecButton
-  //     Layout.topMargin: 4
-  //     Layout.bottomMargin: 4
-  //     Layout.rightMargin: 4
-  //     toggled: SongRec.running
-  //     onClicked: SongRec.toggleRunning()
-  //     text: "music_cast"
-  //
-  //    StyledToolTip {
-  //         text: Translation.tr("Recognize music")
-  //     }
-  //
-  //     colText: toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSurfaceVariant
-  //     background: MaterialShape {
-  //         RotationAnimation on rotation {
-  //             running: songRecButton.toggled
-  //             duration: 12000
-  //             easing.type: Easing.Linear
-  //             loops: Animation.Infinite
-  //             from: 0
-  //             to: 360
-  //         }
-  //         shape: {
-  //             if (songRecButton.down) {
-  //                 return songRecButton.toggled ? MaterialShape.Shape.Circle : MaterialShape.Shape.Square
-  //             } else {
-  //                 return songRecButton.toggled ? MaterialShape.Shape.SoftBurst : MaterialShape.Shape.Circle
-  //             }
-  //         }
-  //         color: {
-  //             if (songRecButton.toggled) {
-  //                 return songRecButton.hovered ? Appearance.colors.colPrimaryHover : Appearance.colors.colPrimary
-  //             } else {
-  //                 return songRecButton.hovered ? Appearance.colors.colSurfaceContainerHigh : ColorUtils.transparentize(Appearance.colors.colSurfaceContainerHigh)
-  //             }
-  //         }
-  //         Behavior on color {
-  //             animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
-  //         }
-  //     }
-  // }
 }

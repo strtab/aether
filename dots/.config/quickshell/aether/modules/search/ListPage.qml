@@ -45,8 +45,8 @@ ColumnLayout {
   ListView { // App results
     id: appResults
     Layout.fillWidth: true
-    // Bottom margin keeps the last row reachable above the footer pill
-    implicitHeight: Math.min(600, appResults.contentHeight + topMargin + bottomMargin)
+    // Takes the free height; collapses to 0 while the empty-state is shown
+    Layout.fillHeight: appResults.count > 0
     clip: true
     topMargin: 4
     bottomMargin: 40

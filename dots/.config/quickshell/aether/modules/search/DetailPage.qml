@@ -67,7 +67,7 @@ ColumnLayout {
   ListView { // Actions of the entry
     id: actionList
     Layout.fillWidth: true
-    Layout.preferredHeight: Math.min(contentHeight + topMargin + bottomMargin, 400)
+    Layout.fillHeight: true
     model: root.entry?.actions ?? []
     clip: true
     spacing: 2

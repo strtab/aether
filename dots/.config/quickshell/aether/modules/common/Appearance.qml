@@ -535,8 +535,8 @@ Singleton {
   }
 
   sizes: QtObject {
-    property real baseBarHeight: 32
-    property real barHeight: Config.options.bar.cornerStyle === 1 ? (baseBarHeight + root.sizes.hyprlandGapsOut * 2) : baseBarHeight
+    property real baseBarHeight: 35
+    property real barHeight: baseBarHeight
     property real elevationMargin: 10
     property real fabShadowRadius: 5
     property real fabHoveredShadowRadius: 7
@@ -545,7 +545,8 @@ Singleton {
     property real mediaControlsHeight: 160
     property real notificationPopupWidth: 410
     property real osdWidth: 180
-    property real searchWidth: 700
+    property real searchWidth: 800
+    property real searchHeight: 480
     property real sidebarWidth: 450
     property real sidebarWidthExtended: 750
     property real baseVerticalBarWidth: 46

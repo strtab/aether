@@ -65,8 +65,8 @@ Scope {
         GlobalStates.searchOpen = false;
       }
     }
-    implicitWidth: columnLayout.implicitWidth
-    implicitHeight: columnLayout.implicitHeight
+    implicitWidth: 1000
+    implicitHeight: 1000
 
     function setSearchingText(text) {
       searchWidget.setSearchingText(text);

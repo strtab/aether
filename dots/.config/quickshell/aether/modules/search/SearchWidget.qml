@@ -17,8 +17,6 @@ import qs.modules.common.functions
 Item { // Wrapper
   id: root
 
-  readonly property string xdgConfigHome: Directories.config
-
   property string emptyPlaceholderText: "No results found."
 
   property string searchingText: ""
@@ -28,9 +26,9 @@ Item { // Wrapper
 
   // Fixed window width: the surface does not follow the input, rows elide to
   // fit, so the window never resizes while typing (macOS/Raycast style)
-  readonly property real windowPadding: 8
-  implicitWidth: Appearance.sizes.searchWidth + windowPadding * 2
-  implicitHeight: searchWidgetContent.implicitHeight + searchBar.verticalPadding * 2 + windowPadding * 2
+  readonly property real windowPadding: 12
+  implicitWidth: searchWidgetContent.implicitWidth
+  implicitHeight: searchWidgetContent.implicitHeight
 
   Timer {
     id: showResultsTimer
@@ -153,21 +151,13 @@ Item { // Wrapper
       topMargin: GlobalStates.searchOpen && Screen.height * 0.25
     }
     clip: true
-    implicitWidth: searchBar.implicitWidth
-    implicitHeight: columnLayout.implicitHeight
-    radius: Appearance.rounding.large
-    // Solid surface (user override: no transparency for this window); the
-    // blur rule for the "quickshell:search" namespace stays but is hidden
+    implicitWidth: Appearance.sizes.searchWidth
+    implicitHeight: Appearance.sizes.searchHeight
+    radius: Appearance.rounding.verylarge
     color: Appearance.m3colors.m3surfaceContainer
 
     border.width: 1
     border.color: Appearance.colors.colHairline
-
-    Behavior on implicitHeight {
-      id: searchHeightBehavior
-      enabled: GlobalStates.searchOpen && root.showResults && (Config.options?.search?.contentAnimation ?? true)
-      animation: Appearance.animation.searchExpand.numberAnimation.createObject(this)
-    }
 
     ColumnLayout {
       id: columnLayout
@@ -206,8 +196,8 @@ Item { // Wrapper
         id: listPage
         searchingText: root.searchingText
         emptyPlaceholderText: root.emptyPlaceholderText
-        visible: root.showResults && LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "list"
         Layout.fillWidth: true
+        Layout.fillHeight: true
 
         Connections {
           target: root
@@ -235,24 +225,24 @@ Item { // Wrapper
         }
       }
 
-      DetailPage {
-        id: detailPage
-        visible: LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "detail"
-        Layout.fillWidth: true
-      }
-
-      ActionPanel {
-        Layout.fillWidth: true
-        visible: LauncherSearch.actionPanelEntry != null
-      }
+      // DetailPage {
+      //   id: detailPage
+      //   visible: LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "detail"
+      //   Layout.fillWidth: true
+      // }
+      //
+      // ActionPanel {
+      //   Layout.fillWidth: true
+      //   visible: LauncherSearch.actionPanelEntry != null
+      // }
     }
 
     // Floating footer pill over the list: primary action hint + the
     // Actions/Ctrl+K hint, bottom right (Raycast style)
-    FooterPill {
-      anchors.right: parent.right
-      anchors.bottom: parent.bottom
-      anchors.margins: 8
-    }
+    // FooterPill {
+    //   anchors.right: parent.right
+    //   anchors.bottom: parent.bottom
+    //   anchors.margins: 8
+    // }
   }
 }
