@@ -36,18 +36,32 @@ RippleButton {
   property string materialSymbol: entry.iconType === LauncherSearchResult.IconType.Material ? (entry?.iconName ?? "") : ""
   property string cliphistRawString: entry?.rawValue ?? ""
   property bool blurImage: entry?.blurImage ?? false
+  // IPC alias pointing at this result's key, shown as a chip on the right
+  property string aliasChip: {
+    const aliases = Config.options.search.aliases ?? {};
+    const key = entry?.key ?? "";
+    if (key === "")
+      return "";
+    // hasOwnProperty: prototype names like "toString" are not aliases
+    return Object.keys(aliases).find(alias => aliases[alias] === key) ?? "";
+  }
 
   visible: root.entryShown
-  property int horizontalMargin: 10
-  property int buttonHorizontalPadding: 10
-  property int buttonVerticalPadding: 6
+  // macOS/Raycast row: one ~36px line, selection is a soft fill inset from
+  // the window edges; hierarchy comes from text opacity, not borders
+  property int horizontalMargin: 4
+  property int buttonHorizontalPadding: 6
+  property int buttonVerticalPadding: 4
   property bool keyboardDown: false
+  // Type label on the right: shown on result rows, hidden inside the action
+  // panel and detail view (rows there are hints, not results)
+  property bool showTypeLabel: true
 
-  implicitHeight: rowLayout.implicitHeight + root.buttonVerticalPadding * 2
+  implicitHeight: 36
   implicitWidth: rowLayout.implicitWidth + root.buttonHorizontalPadding * 2
-  buttonRadius: Appearance.rounding.normal
-  colBackground: (root.down || root.keyboardDown) ? Appearance.colors.colPrimaryContainerActive : ((root.hovered || root.focus) ? Appearance.colors.colPrimaryContainer : ColorUtils.transparentize(Appearance.colors.colPrimaryContainer, 1))
-  colBackgroundHover: Appearance.colors.colPrimaryContainer
+  buttonRadius: Appearance.rounding.verylarge
+  colBackground: (root.down || root.keyboardDown) ? Appearance.colors.colPrimaryContainer : ((root.hovered || root.focus) ? ColorUtils.transparentize(Appearance.colors.colPrimaryContainer, 0.6) : "transparent")
+  colBackgroundHover: ColorUtils.transparentize(Appearance.colors.colPrimaryContainer, 0.6)
   colRipple: Appearance.colors.colPrimaryContainerActive
 
   property string highlightPrefix: `<u><font color="${Appearance.colors.colPrimary}">`
@@ -174,8 +188,7 @@ RippleButton {
       id: iconImageComponent
       IconImage {
         source: Quickshell.iconPath(root.iconName, "image-missing")
-        width: 35 + (Config.options.search.fontSize / 6)
-        height: 35 + (Config.options.search.fontSize / 6)
+        implicitSize: 20
       }
     }
 
@@ -183,8 +196,8 @@ RippleButton {
       id: materialSymbolComponent
       MaterialSymbol {
         text: root.materialSymbol
-        iconSize: 30
-        color: Appearance.m3colors.m3onSurface
+        iconSize: 20
+        color: Appearance.colors.colOnSurfaceVariant
       }
     }
 
@@ -249,9 +262,9 @@ RippleButton {
             elide: Text.ElideRight
             text: `${root.displayContent}`
           }
-          StyledText { // Item comment
+          StyledText { // Muted subtitle, one line
             Layout.fillWidth: true
-            style: Appearance.font.style.footnote
+            style: Appearance.font.style.caption1
             visible: text.length > 0
             color: Appearance.colors.colSubtext
             elide: Text.ElideRight
@@ -282,54 +295,31 @@ RippleButton {
     //   text: root.itemClickActionName
     // }
 
-    RowLayout {
-      Layout.alignment: Qt.AlignTop
-      Layout.topMargin: root.buttonVerticalPadding
-      Layout.bottomMargin: -root.buttonVerticalPadding // Why is this necessary? Good question.
+    RowLayout { // Right side: alias chip, type label and action keycaps
+      Layout.alignment: Qt.AlignVCenter
       spacing: 4
-      Repeater {
-        model: (root.entry.actions ?? []).slice(0, 4)
-        delegate: RippleButton {
-          id: actionButton
+
+      Keycap { // Alias chip for this result's IPC alias
+        visible: root.aliasChip.length > 0
+        text: root.aliasChip
+      }
+
+      StyledText { // Type label aligned right, muted
+        visible: root.showTypeLabel && root.itemType.length > 0 && root.itemType !== Translation.tr("App")
+        style: Appearance.font.style.caption1
+        color: Appearance.colors.colSubtext
+        opacity: root.keyboardDown ? 0.9 : 0.55
+        text: root.itemType
+      }
+
+      Repeater { // Action keycaps of the selected row
+        model: root.keyboardDown && (root.entry.actions ?? []).length > 0 ? [{ name: Translation.tr("Open"), key: "\u21b5" }].concat(root.entry.actions.slice(0, 2).map(a => ({ name: a.name, key: "\u2303K" }))) : []
+        delegate: Keycap {
           required property var modelData
-          property var iconType: modelData.iconType
-          property string iconName: modelData.iconName ?? ""
-          implicitHeight: 34
-          implicitWidth: 34
-
-          colBackgroundHover: Appearance.colors.colSecondaryContainerHover
-          colRipple: Appearance.colors.colSecondaryContainerActive
-
-          contentItem: Item {
-            id: actionContentItem
-            anchors.centerIn: parent
-            Loader {
-              anchors.centerIn: parent
-              active: actionButton.iconType === LauncherSearchResult.IconType.Material || actionButton.iconName === ""
-              sourceComponent: MaterialSymbol {
-                text: actionButton.iconName || "video_settings"
-                font.pixelSize: Appearance.font.pixelSize.title
-                color: Appearance.m3colors.m3onSurface
-              }
-            }
-            Loader {
-              anchors.centerIn: parent
-              active: actionButton.iconType === LauncherSearchResult.IconType.System && actionButton.iconName !== ""
-              sourceComponent: IconImage {
-                source: Quickshell.iconPath(actionButton.iconName)
-                implicitSize: 20
-              }
-            }
-          }
-
-          onClicked: {
-            UsageStore.record(modelData.key ?? "");
-            modelData.execute();
-          }
-
           StyledToolTip {
-            text: modelData.name
+            text: delegate.modelData.name
           }
+          text: delegate.modelData.key
         }
       }
     }

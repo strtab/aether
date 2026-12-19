@@ -246,5 +246,13 @@ Item { // Wrapper
         visible: LauncherSearch.actionPanelEntry != null
       }
     }
+
+    // Floating footer pill over the list: primary action hint + the
+    // Actions/Ctrl+K hint, bottom right (Raycast style)
+    FooterPill {
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      anchors.margins: 8
+    }
   }
 }

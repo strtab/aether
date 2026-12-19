@@ -36,15 +36,18 @@ ColumnLayout {
     }
   }
 
+  // Popover over the footer pill: same surface tokens as the window and the
+  // pill (m3surfaceContainer + hairline), rows carry keycaps on the right
   ListView {
     id: actionList
     Layout.fillWidth: true
+    Layout.margins: 8
     Layout.preferredHeight: Math.min(contentHeight + topMargin + bottomMargin, 400)
     model: root.filteredActions
     clip: true
-    spacing: 2
-    topMargin: 10
-    bottomMargin: 10
+    spacing: 0
+    topMargin: 4
+    bottomMargin: 4
 
     delegate: SearchItem {
       required property var modelData
@@ -52,6 +55,8 @@ ColumnLayout {
       width: actionList.width
       entry: modelData
       query: ""
+      // Action rows are hints, not results
+      showTypeLabel: false
       // Selection highlight: paint the current row like a keyboard-focused result
       keyboardDown: actionList.currentIndex === index
     }
@@ -71,9 +76,9 @@ ColumnLayout {
   Input {
     id: filterInput
     Layout.fillWidth: true
-    Layout.leftMargin: 10
-    Layout.rightMargin: 10
-    Layout.bottomMargin: 10
+    Layout.leftMargin: 8
+    Layout.rightMargin: 8
+    Layout.bottomMargin: 8
     placeholderText: Translation.tr("Filter actions...")
 
     onTextChanged: root.filterText = text

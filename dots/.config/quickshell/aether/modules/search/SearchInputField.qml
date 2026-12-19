@@ -121,7 +121,6 @@ RowLayout {
     background: Item {}
 
     Layout.fillHeight: true
-    font.pixelSize: Appearance.font.pixelSize.huge
 
     // Yield focus to the action panel's filter field while it is open,
     // otherwise the focus:true binding re-grabs focus on every layout change
@@ -129,6 +128,9 @@ RowLayout {
 
     // Muted placeholder: dimmer than the default subtext color
     placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSurfaceVariant, 0.45)
+
+    // Borderless, large input; the window surface below it is the separator
+    font.pixelSize: Appearance.font.pixelSize.large
 
     placeholderText: {
       shape: switch (root.activeModeType) {
@@ -290,6 +292,13 @@ RowLayout {
   Keycap {
     Layout.alignment: Qt.AlignVCenter
     text: Translation.tr("Esc")
+  }
+
+  // Keybind hint: the project's keyboard-key icon (cheatsheet style) showing
+  // the modifier that toggles the search (Hyprland: SUPER + Space)
+  KeyboardKey {
+    Layout.alignment: Qt.AlignVCenter
+    key: "SUPER + Space"
   }
 
   // IconToolbarButton {

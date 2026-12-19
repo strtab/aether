@@ -41,9 +41,9 @@ ColumnLayout {
   ColumnLayout { // Header: the result whose detail is shown
     visible: root.entry != null
     Layout.fillWidth: true
-    Layout.leftMargin: 10
-    Layout.rightMargin: 10
-    Layout.topMargin: 10
+    Layout.leftMargin: 8
+    Layout.rightMargin: 8
+    Layout.topMargin: 8
     spacing: 0
 
     StyledText {
@@ -80,6 +80,8 @@ ColumnLayout {
       width: actionList.width
       entry: modelData
       query: ""
+      // Action rows are hints, not selectable results in the detail view
+      showTypeLabel: false
       // Selection highlight: paint the selected row like a keyboard-focused result
       keyboardDown: root.selectedIndex === index
     }

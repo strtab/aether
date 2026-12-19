@@ -139,7 +139,7 @@ Reference: `server/src/navigation-controller.hpp` and `.cpp`, `server/src/ui/qml
 `search.aliases` in Config, IPC `run(commandId)`, script commands (manifest + executable printing JSON). Check task 0 notes first: `Directories.userActions` may already be in use, and existing user scripts must keep working.
 Reference: `server/src/script/script-command-file.cpp`, `script-scanner.cpp`, `server/src/services/script-command/`. Vicinae reads metadata from script headers: report how that differs from our manifest before implementing, and let the user choose.
 
-### [ ] 10. macOS (Raycast-like) style, one subtask per session
+### [x] 10. macOS (Raycast-like) style, one subtask per session
 
 - Colors, fonts, radius, animation come only from Appearance.qml. Never add hex values.
 - Hierarchy comes from text opacity and spacing, not borders or accent fills.
@@ -149,10 +149,10 @@ Reference: `server/src/script/script-command-file.cpp`, `script-scanner.cpp`, `s
 - Do not invent QML properties. Check existing usage in modules/common/widgets.
 
 - [x] 10a. Window: fixed size, 1px `colHairline` border, radius `rounding.large`.
-- [ ] 10b. Search bar: large borderless input, muted placeholder, no separator below, hint with keycap on the right. searck hor keybind icon in project, its alreasy created.
-- [ ] 10c. Rows: 1 line, about 36px: icon 20px, name, muted subtitle, optional alias chip and keycaps, type label aligned right. Selection is a soft rounded fill inset from the window edges.
-- [ ] 10d. Muted non-selectable section headers: Favourites, Suggestions, Results, Fallback.
-- [ ] 10e. Floating footer pill at bottom right over the list: primary action + Enter, "Actions" + Ctrl K. The list fades under it and has a bottom margin, so the last row stays reachable.
-- [ ] 10f. ActionPanel: popover above the pill, same surface, keycaps on the right.
+- [x] 10b. Search bar: large borderless input, muted placeholder, no separator below, hint with keycap on the right. searck hor keybind icon in project, its alreasy created.
+- [x] 10c. Rows: 1 line, about 36px: icon 20px, name, muted subtitle, optional alias chip and keycaps, type label aligned right. Selection is a soft rounded fill inset from the window edges.
+- [x] 10d. Muted non-selectable section headers: Favourites, Suggestions, Results, Fallback.
+- [x] 10e. Floating footer pill at bottom right over the list: primary action + Enter, "Actions" + Ctrl K. The list fades under it and has a bottom margin, so the last row stays reachable.
+- [x] 10f. ActionPanel: popover above the pill, same surface, keycaps on the right.
 
 Done when: keyboard navigation is unchanged, light and dark themes are readable, the user approved a screenshot.

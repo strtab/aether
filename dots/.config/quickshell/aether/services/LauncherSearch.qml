@@ -37,6 +37,8 @@ Singleton {
       },
       actions: [],
       id: "",
+      // List section the row belongs to; see ListPage's section headers
+      section: "",
       shown: true,
       comment: "",
       runInTerminal: false,
@@ -261,6 +263,7 @@ Singleton {
           fontType: LauncherSearchResult.FontType.Monospace,
           iconName: 'terminal',
           iconType: LauncherSearchResult.IconType.Material,
+          section: Translation.tr("Fallback"),
           execute: () => {
             if (root.query.startsWith("sudo"))
               Quickshell.execDetached([Config.options.apps.terminal, "-e", "sh", "-c", root.query]);
@@ -269,10 +272,17 @@ Singleton {
           }
         }));
       }
-      result = result.concat(SearchEngine.webResults(root.query));
+      result = result.concat(SearchEngine.webResults(root.query).map(r => Object.assign(r, { section: Translation.tr("Fallback") })));
     }
 
-    return SearchEngine.rank(result);
+    // Section tags for the list headers (10d): apps the user launched often
+    // are Favourites, everything else is Results; fallbacks are tagged Fallback
+    result = SearchEngine.rank(result);
+    return result.map(r => {
+      if (r.section === undefined)
+        r.section = (r.key.startsWith("apps:") && UsageStore.bonus(r.key) > 0) ? Translation.tr("Favourites") : Translation.tr("Results");
+      return r;
+    });
   }
 
   Timer {

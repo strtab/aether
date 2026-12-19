@@ -45,11 +45,12 @@ ColumnLayout {
   ListView { // App results
     id: appResults
     Layout.fillWidth: true
+    // Bottom margin keeps the last row reachable above the footer pill
     implicitHeight: Math.min(600, appResults.contentHeight + topMargin + bottomMargin)
     clip: true
-    topMargin: 10
-    bottomMargin: 10
-    spacing: 2
+    topMargin: 4
+    bottomMargin: 40
+    spacing: 0
     KeyNavigation.up: searchBar
     highlightMoveDuration: 100
 
@@ -65,14 +66,30 @@ ColumnLayout {
       objectProp: "key"
     }
 
-    delegate: SearchItem {
-      id: searchItem
-      // The selectable item for each search result
+    // Sections (Favourites, Results, Fallback): the first row of each section
+    // carries a muted non-selectable header above the selectable row
+    delegate: Column {
+      id: sectionColumn
       required property var modelData
-      anchors.left: parent?.left
-      anchors.right: parent?.right
-      entry: modelData
-      query: StringUtils.cleanOnePrefix(root.searchingText, [Config.options.search.prefix.action, Config.options.search.prefix.app, Config.options.search.prefix.clipboard, Config.options.search.prefix.math, Config.options.search.prefix.shellCommand, Config.options.search.prefix.webSearch])
+      required property int index
+      width: appResults.width
+      readonly property string section: sectionColumn.modelData?.section ?? Translation.tr("Results")
+      readonly property bool isFirstOfSection: {
+        const prev = appResults.itemAtIndex(sectionColumn.index - 1)?.modelData;
+        return prev == null || (prev?.section ?? Translation.tr("Results")) !== sectionColumn.section;
+      }
+
+      SectionHeader {
+        visible: sectionColumn.isFirstOfSection
+        text: sectionColumn.section
+      }
+
+      SearchItem {
+        id: searchItem
+        width: parent.width
+        entry: sectionColumn.modelData
+        query: StringUtils.cleanOnePrefix(root.searchingText, [Config.options.search.prefix.action, Config.options.search.prefix.app, Config.options.search.prefix.clipboard, Config.options.search.prefix.math, Config.options.search.prefix.shellCommand, Config.options.search.prefix.webSearch])
+      }
     }
   }
 
