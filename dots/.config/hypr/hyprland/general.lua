@@ -54,8 +54,8 @@ hl.config({
 		border_size = 1,
 
 		col = {
-			active_border = "#333333",
-			inactive_border = "#333333",
+			active_border = "#232323",
+			inactive_border = "#232323",
 		},
 
 		resize_on_border = true,
