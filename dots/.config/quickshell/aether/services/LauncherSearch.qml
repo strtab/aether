@@ -1,5 +1,6 @@
 pragma Singleton
 
+import qs
 import qs.services.search
 import qs.modules.common
 import qs.modules.common.models
@@ -92,7 +93,8 @@ Singleton {
 
   function makeActionResult(entry) {
     return root.makeResult({
-      name: entry.action,
+      // Manifest title changes the display name only; the key stays actions:<name>
+      name: entry.title ?? entry.action,
       key: `actions:${entry.action}`,
       verb: entry.verb ?? Translation.tr("Run"),
       type: Translation.tr("Action"),
@@ -103,6 +105,42 @@ Singleton {
         entry.execute(root.query.split(" ").slice(1).join(" "));
       }
     });
+  }
+
+  // Resolve an alias or a result key and run it, e.g.
+  // `qs -c aether ipc call search run ff`
+  function run(commandId: string) {
+    const aliases = Config.options.search.aliases ?? {};
+    // hasOwnProperty so prototype names like "toString" are not resolved
+    // (this QJSEngine build has no ES2022 Object.hasOwn)
+    const key = Object.prototype.hasOwnProperty.call(aliases, commandId) ? aliases[commandId] : commandId;
+    const result = _resultForKey(key);
+    if (result == null) {
+      console.warn(`LauncherSearch: unknown command key "${key}"`);
+      return;
+    }
+    UsageStore?.record(key);
+    // Close the panel the way a click would, then execute
+    if (GlobalStates.searchOpen)
+      GlobalStates.searchOpen = false;
+    result.execute();
+  }
+
+  // Find a result by its key: the live list first (the open panel may carry
+  // query-derived args), then built from the key itself
+  function _resultForKey(key) {
+    const live = root.results.find(r => r.key === key);
+    if (live != null)
+      return live;
+    if (key.startsWith("apps:")) {
+      const entry = AppSearch.list.find(a => a.id === key.slice("apps:".length));
+      return entry != null ? root.makeAppResult(entry) : null;
+    }
+    if (key.startsWith("actions:")) {
+      const action = ActionSearch.allActions.find(a => a.action === key.slice("actions:".length));
+      return action != null ? root.makeActionResult(action) : null;
+    }
+    return null;
   }
 
   // Timer restart moved out of results binding to avoid side effects on every recompute

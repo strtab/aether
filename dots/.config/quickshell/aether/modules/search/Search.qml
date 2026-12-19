@@ -51,6 +51,9 @@ Scope {
           if (!root.dontAutoCancelSearch && panelWindow.searchingText === "") {
             searchWidget.cancelSearch();
           }
+          // The input's focus binding can be broken by an imperative write
+          // (Input.qml's Esc handler), so re-grab focus explicitly on open
+          searchWidget.focusSearchInput();
           GlobalFocusGrab.addDismissable(panelWindow);
         }
       }
@@ -134,6 +137,9 @@ Scope {
     }
     function clipboardToggle() {
       root.toggleClipboard();
+    }
+    function run(commandId: string) {
+      LauncherSearch.run(commandId);
     }
   }
 

@@ -106,10 +106,11 @@ code; only task 3 (plain JS objects with real `key`s) gives it meaning.
 - `Directories.userActions` = `<shellConfig>/actions` (`FileUtils.trimFileProtocol`,
   mkdir -p'd by Directories on startup).
 - A `FolderListModel` over that directory (`showDirs: false, showHidden: false`).
-- For each non-hidden file: `name` = filename minus extension, `iconName: "action_key"`
-  (Material), `iconType: Material`, and `execute: args => Quickshell.execDetached([path,
-...args.split(" ")])` — i.e. the user script is exec'd directly (must be executable),
-  and its arguments are the query text after the action name, split on spaces.
+- For each non-hidden file: `action` = filename minus extension, `iconName: "action_key"`
+  (Material), `iconType: Material`, and `execute` execs the script directly (must be
+  executable). Arguments are parsed as "query minus the first word" (the action name),
+  split on spaces; a sibling `<name>.manifest.json` can override that via its `argument`
+  field (`"text"` keeps the args, `"none"` passes nothing).
 - `allActions` = `builtinActions.concat(userActions)`. Builtins: Dark/Light theme,
   Todo (adds task from args), Random Wallpaper, Change Wallpaper, Wipe Clipboard,
   Super paste (arg `NUM[i]`).

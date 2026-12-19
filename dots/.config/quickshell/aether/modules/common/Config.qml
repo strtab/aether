@@ -445,6 +445,9 @@ Singleton {
         property bool sloppy: false // Uses levenshtein distance based scoring instead of fuzzy sort. Very weird.
         property bool contentAnimation: true
         property list<var> blacklist: ["SongRec", "MenuEditor", "Menu Editor", "Bluetooth Adapters", "KDE System Settings", "System Settings", "Gvim", "Qt6 Settings"]
+        // Free-form alias -> result key map, resolved by LauncherSearch.run().
+        // Example: { "ff": "apps:firefox" }
+        property var aliases: ({})
         property JsonObject autocomplete: JsonObject {
           property bool enable: true
           property bool showBorder: false

@@ -61,7 +61,7 @@ Result contract: a plain JS object that keeps the CURRENT field names of `Launch
 
 ## TODO
 
-### [ ] A. Keyboard focus lost after close + reopen
+### [x] A. Keyboard focus lost after close + reopen
 
 After the search panel is closed (Esc or shortcut) and reopened, the input has
 no keyboard focus: typing goes to the focused window instead of the panel.
@@ -134,7 +134,7 @@ Reference: `server/src/ui/qml/actions/ActionPanelPopover.qml`, `ActionListPanel.
 `SearchNavigator` with `push`/`pop`, and `ListPage`, `DetailPage`. Esc order: close panel, clear query, pop, close window. Backspace on empty input pops.
 Reference: `server/src/navigation-controller.hpp` and `.cpp`, `server/src/ui/qml/views/DetailListView.qml`, `server/src/ui/qml/detail/DetailPanel.qml`.
 
-### [ ] 9. Aliases, IPC, script commands
+### [x] 9. Aliases, IPC, script commands
 
 `search.aliases` in Config, IPC `run(commandId)`, script commands (manifest + executable printing JSON). Check task 0 notes first: `Directories.userActions` may already be in use, and existing user scripts must keep working.
 Reference: `server/src/script/script-command-file.cpp`, `script-scanner.cpp`, `server/src/services/script-command/`. Vicinae reads metadata from script headers: report how that differs from our manifest before implementing, and let the user choose.

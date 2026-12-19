@@ -1,6 +1,7 @@
 pragma Singleton
 
 import QtQuick
+import QtQml.Models
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
@@ -100,18 +101,90 @@ Singleton {
       const filePath = userActionsFolder.get(i, "filePath");
       if (!fileName || !filePath)
         continue;
+      // Manifests are metadata, not commands of their own
+      if (fileName.endsWith(".manifest.json"))
+        continue;
       const name = fileName.replace(/\.[^/.]+$/, "");
       const path = FileUtils.trimFileProtocol(filePath.toString());
+      // Sibling <name>.manifest.json supplies title/icon/etc; scripts without
+      // one keep the old behaviour (rest of the query passed as arguments)
+      const manifest = root.manifests[name] ?? null;
+      const argument = manifest?.argument ?? "text";
+      const output = manifest?.output ?? "silent";
+      const title = manifest?.title ?? name;
       actions.push({
         action: name,
-        iconName: "action_key",
+        title: title,
+        iconName: manifest?.icon ?? "action_key",
         iconType: LauncherSearchResult.IconType.Material,
+        keywords: Array.isArray(manifest?.keywords) ? manifest.keywords : [],
+        comment: manifest?.description,
         execute: args => {
-          Quickshell.execDetached([path, ...(args ? args.split(" ") : [])]);
+          const argv = [path, ...(argument === "text" && args ? args.split(" ") : [])];
+          if (output === "toast") {
+            // stdout -> notification; title, path and args are separate argv
+            // elements, nothing is concatenated into the shell
+            Quickshell.execDetached(["sh", "-c", 'T="$1"; P="$2"; shift 2; out=$("$P" "$@"); if [ -n "$out" ]; then notify-send -- "$T" "$out"; fi', "sh", title, path, ...(argument === "text" && args ? args.split(" ") : [])]);
+          } else {
+            Quickshell.execDetached(argv);
+          }
         }
       });
     }
     return actions;
+  }
+
+  // Free-form manifest data loaded from sibling <name>.manifest.json files,
+  // keyed by the script's action name
+  property var manifests: ({})
+
+  readonly property var manifestFiles: {
+    const files = [];
+    for (let i = 0; i < userActionsFolder.count; i++) {
+      const fileName = userActionsFolder.get(i, "fileName");
+      if (fileName && fileName.endsWith(".manifest.json"))
+        files.push(fileName);
+    }
+    return files;
+  }
+
+  Instantiator {
+    model: root.manifestFiles
+    delegate: FileView {
+      required property var modelData
+      path: `${Directories.userActions}/${modelData}`
+      watchChanges: true
+      onLoaded: {
+        let manifest = null;
+        try {
+          manifest = JSON.parse(text());
+        } catch (e) {
+          console.warn(`ActionSearch: invalid manifest "${modelData}", ignoring it`);
+        }
+        root._setManifest(modelData.replace(/\.manifest\.json$/, ""), manifest);
+      }
+      onLoadFailed: error => {
+        if (error == FileViewError.FileNotFound)
+          root._setManifest(modelData.replace(/\.manifest\.json$/, ""), null);
+      }
+      // modelData is still alive here (unlike Instantiator.onObjectRemoved,
+      // where the delegate is already torn down)
+      Component.onDestruction: {
+        root._removeManifest(modelData.replace(/\.manifest\.json$/, ""));
+      }
+    }
+  }
+
+  function _setManifest(name, manifest) {
+    const next = Object.assign({}, root.manifests);
+    next[name] = manifest;
+    root.manifests = next;
+  }
+
+  function _removeManifest(name) {
+    const next = Object.assign({}, root.manifests);
+    delete next[name];
+    root.manifests = next;
   }
 
   readonly property var allActions: builtinActions.concat(userActions)
@@ -123,8 +196,9 @@ Singleton {
   Component.onCompleted: _rebuildCache()
 
   function _rebuildCache(): void {
+    // Title and keywords join the fuzzy match string
     _cachedPrepped = allActions.map((a, i) => ({
-          name: Fuzzy.prepare(`${a.action} `),
+          name: Fuzzy.prepare(`${a.action} ${a.title ?? ""} ${(a.keywords ?? []).join(" ")}`),
           index: i
         }));
   }
