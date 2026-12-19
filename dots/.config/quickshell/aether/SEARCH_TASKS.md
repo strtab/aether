@@ -148,8 +148,8 @@ Reference: `server/src/script/script-command-file.cpp`, `script-scanner.cpp`, `s
 - Motion: short fades on hover and selection; the window never resizes while typing.
 - Do not invent QML properties. Check existing usage in modules/common/widgets.
 
-- [x] 10a. Window: fixed size, translucent surface, 1px `colHairline` border, radius `rounding.large`. Compositor blur via a Hyprland layer rule for this window's namespace.
-- [x] 10b. Search bar: large borderless input, muted placeholder, no separator below, hint with keycap on the right.
+- [x] 10a. Window: fixed size, 1px `colHairline` border, radius `rounding.large`.
+- [ ] 10b. Search bar: large borderless input, muted placeholder, no separator below, hint with keycap on the right. searck hor keybind icon in project, its alreasy created.
 - [ ] 10c. Rows: 1 line, about 36px: icon 20px, name, muted subtitle, optional alias chip and keycaps, type label aligned right. Selection is a soft rounded fill inset from the window edges.
 - [ ] 10d. Muted non-selectable section headers: Favourites, Suggestions, Results, Fallback.
 - [ ] 10e. Floating footer pill at bottom right over the list: primary action + Enter, "Actions" + Ctrl K. The list fades under it and has a bottom margin, so the last row stays reachable.

@@ -26,10 +26,11 @@ Item { // Wrapper
   property bool showResults: _resultsReady && (searchingText != "" || LauncherSearch.mode != "")
   property bool _resultsReady: false
 
-  // Fixed window width: the input defines the width, rows elide to fit, so the
-  // window never resizes while typing (macOS/Raycast style)
-  implicitWidth: searchWidgetContent.implicitWidth + Appearance.sizes.elevationMargin * 2
-  implicitHeight: searchWidgetContent.implicitHeight + searchBar.verticalPadding * 2 + Appearance.sizes.elevationMargin * 2
+  // Fixed window width: the surface does not follow the input, rows elide to
+  // fit, so the window never resizes while typing (macOS/Raycast style)
+  readonly property real windowPadding: 8
+  implicitWidth: Appearance.sizes.searchWidth + windowPadding * 2
+  implicitHeight: searchWidgetContent.implicitHeight + searchBar.verticalPadding * 2 + windowPadding * 2
 
   Timer {
     id: showResultsTimer
@@ -155,9 +156,9 @@ Item { // Wrapper
     implicitWidth: searchBar.implicitWidth
     implicitHeight: columnLayout.implicitHeight
     radius: Appearance.rounding.large
-    // Translucent surface: the compositor blur (Hyprland layer rule for the
-    // "quickshell:search" namespace) shows through it
-    color: Appearance.colors.colGlass
+    // Solid surface (user override: no transparency for this window); the
+    // blur rule for the "quickshell:search" namespace stays but is hidden
+    color: Appearance.m3colors.m3surfaceContainer
 
     border.width: 1
     border.color: Appearance.colors.colHairline
@@ -192,8 +193,8 @@ Item { // Wrapper
         id: searchBar
         property real verticalPadding: 4
         Layout.fillWidth: true
-        Layout.leftMargin: 10
-        Layout.rightMargin: 4
+        Layout.leftMargin: root.windowPadding
+        Layout.rightMargin: root.windowPadding
         Layout.topMargin: verticalPadding
         Layout.bottomMargin: verticalPadding
         Synchronizer on searchingText {

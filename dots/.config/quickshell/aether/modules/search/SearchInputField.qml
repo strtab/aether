@@ -79,9 +79,7 @@ RowLayout {
   MaterialSymbol {
     id: searchIcon
     color: Appearance.colors.colOnSurfaceVariant
-    Layout.leftMargin: 10
     Layout.rightMargin: 0
-    Layout.fillWidth: true
     Layout.fillHeight: true
     text: switch (root.activeModeType) {
     case SearchInputField.SearchPrefixType.Action:
@@ -123,7 +121,6 @@ RowLayout {
     background: Item {}
 
     Layout.fillHeight: true
-    implicitWidth: Appearance.sizes.searchWidth
     font.pixelSize: Appearance.font.pixelSize.huge
 
     // Yield focus to the action panel's filter field while it is open,
