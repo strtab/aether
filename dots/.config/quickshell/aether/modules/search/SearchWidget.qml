@@ -26,6 +26,8 @@ Item { // Wrapper
   property bool showResults: _resultsReady && (searchingText != "" || LauncherSearch.mode != "")
   property bool _resultsReady: false
 
+  // Fixed window width: the input defines the width, rows elide to fit, so the
+  // window never resizes while typing (macOS/Raycast style)
   implicitWidth: searchWidgetContent.implicitWidth + Appearance.sizes.elevationMargin * 2
   implicitHeight: searchWidgetContent.implicitHeight + searchBar.verticalPadding * 2 + Appearance.sizes.elevationMargin * 2
 
@@ -150,13 +152,15 @@ Item { // Wrapper
       topMargin: GlobalStates.searchOpen && Screen.height * 0.25
     }
     clip: true
-    implicitWidth: columnLayout.implicitWidth
+    implicitWidth: searchBar.implicitWidth
     implicitHeight: columnLayout.implicitHeight
-    radius: Appearance.rounding.normal
-    color: Appearance.colors.colBackgroundSurfaceContainer
+    radius: Appearance.rounding.large
+    // Translucent surface: the compositor blur (Hyprland layer rule for the
+    // "quickshell:search" namespace) shows through it
+    color: Appearance.colors.colGlass
 
     border.width: 1
-    border.color: "#373737"
+    border.color: Appearance.colors.colHairline
 
     Behavior on implicitHeight {
       id: searchHeightBehavior
@@ -170,6 +174,8 @@ Item { // Wrapper
         top: parent.top
         horizontalCenter: parent.horizontalCenter
       }
+      // Fill the fixed-width surface so rows elide instead of driving the width
+      width: parent.width
       spacing: 0
 
       // clip: true

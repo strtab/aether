@@ -164,6 +164,9 @@ hl.layer_rule({ match = { namespace = "osk[0-9]*" }, ignore_alpha = 0.6 })
 hl.layer_rule({ match = { namespace = "quickshell:.*" }, blur_popups = true })
 hl.layer_rule({ match = { namespace = "quickshell:.*" }, blur = true })
 hl.layer_rule({ match = { namespace = "quickshell:.*" }, ignore_alpha = 0.79 })
+-- Search uses a translucent glass surface (alpha 0.55); the generic 0.79
+-- threshold would skip blur for it, so lower the threshold for this namespace
+hl.layer_rule({ match = { namespace = "quickshell:search" }, ignore_alpha = 0.5 })
 hl.layer_rule({ match = { namespace = "quickshell:bar" }, animation = "slide" })
 hl.layer_rule({ match = { namespace = "quickshell:actionCenter" }, no_anim = true })
 hl.layer_rule({ match = { namespace = "quickshell:cheatsheet" }, animation = "slide bottom" })
