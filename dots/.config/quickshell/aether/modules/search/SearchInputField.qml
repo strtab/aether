@@ -130,6 +130,9 @@ RowLayout {
     // otherwise the focus:true binding re-grabs focus on every layout change
     focus: GlobalStates.searchOpen && LauncherSearch.actionPanelEntry == null
 
+    // Muted placeholder: dimmer than the default subtext color
+    placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSurfaceVariant, 0.45)
+
     placeholderText: {
       shape: switch (root.activeModeType) {
       case SearchInputField.SearchPrefixType.Action:
@@ -284,6 +287,12 @@ RowLayout {
         opacity: 0.4
       }
     }
+  }
+
+  // Right-side hint: Esc closes the panel (keycap chip)
+  Keycap {
+    Layout.alignment: Qt.AlignVCenter
+    text: Translation.tr("Esc")
   }
 
   // IconToolbarButton {

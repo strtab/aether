@@ -201,18 +201,6 @@ Item { // Wrapper
         }
       }
 
-      Rectangle { // Separator
-        visible: root.showResults
-
-        // Layout.fillWidth: true
-        width: searchWidgetContent.width - 30
-
-        Layout.alignment: Qt.AlignHCenter
-
-        height: 1
-        color: Appearance.colors.colOutlineVariant
-      }
-
       ListPage {
         id: listPage
         searchingText: root.searchingText
