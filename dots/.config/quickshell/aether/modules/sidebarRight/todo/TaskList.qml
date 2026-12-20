@@ -89,7 +89,7 @@ Item {
                 anchors.centerIn: parent
                 horizontalAlignment: Text.AlignHCenter
                 text: todoItem.modelData.done ? "remove_done" : "check"
-                iconSize: Appearance.font.pixelSize.larger
+                iconSize: Typography.pixelSize.larger
                 color: Appearance.colors.colOnLayer1
               }
             }
@@ -102,7 +102,7 @@ Item {
                 anchors.centerIn: parent
                 horizontalAlignment: Text.AlignHCenter
                 text: "delete_forever"
-                iconSize: Appearance.font.pixelSize.larger
+                iconSize: Typography.pixelSize.larger
                 color: Appearance.colors.colOnLayer1
               }
             }
@@ -134,7 +134,7 @@ Item {
       }
       StyledText {
         Layout.alignment: Qt.AlignHCenter
-        style: Appearance.font.style.body
+        style: Typography.style.body
         color: Appearance.m3colors.m3outline
         horizontalAlignment: Text.AlignHCenter
         text: emptyPlaceholderText

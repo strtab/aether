@@ -15,7 +15,7 @@ RippleButton {
         anchors.rightMargin: 14
         text: root.buttonText
         horizontalAlignment: Text.AlignLeft
-        style: Appearance.font.style.callout
+        style: Typography.style.callout
         color: root.enabled ? Appearance.m3colors.m3onSurface : Appearance.m3colors.m3outline
 
         Behavior on color {

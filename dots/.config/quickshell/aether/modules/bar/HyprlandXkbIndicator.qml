@@ -50,7 +50,7 @@ Item {
     StyledText {
       text: root.currentLayoutCode.slice(0, 2).toLowerCase()
       color: Appearance.colors.onMenubarBackground
-      style: Appearance.font.style.menubar
+      style: Typography.style.menubar
       Layout.fillHeight: true
       animateChange: true
     }

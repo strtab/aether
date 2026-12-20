@@ -131,7 +131,7 @@ RowLayout {
     placeholderTextColor: ColorUtils.transparentize(Appearance.colors.colOnSurfaceVariant, 0.45)
 
     // Borderless, large input; the window surface below it is the separator
-    font.pixelSize: Appearance.font.pixelSize.large
+    font.pixelSize: Typography.pixelSize.large
 
     placeholderText: {
       shape: switch (root.activeModeType) {

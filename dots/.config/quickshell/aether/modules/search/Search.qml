@@ -22,7 +22,7 @@ Scope {
     visible: GlobalStates.searchOpen
 
     WlrLayershell.namespace: "quickshell:search"
-    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: GlobalStates.searchOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     color: "transparent"
 

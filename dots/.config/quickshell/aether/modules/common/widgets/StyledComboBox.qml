@@ -49,7 +49,7 @@ ComboBox {
     x: root.width - width - 10
     y: root.height / 2 - height / 2
     text: "unfold_more"
-    iconSize: Appearance.font.pixelSize.large
+    iconSize: Typography.pixelSize.large
     color: Appearance.colors.colOnSecondaryContainer
   }
 
@@ -116,19 +116,19 @@ ComboBox {
 
       Loader {
         Layout.alignment: Qt.AlignVCenter
-        Layout.preferredHeight: Appearance.font.pixelSize.larger
+        Layout.preferredHeight: Typography.pixelSize.larger
         active: typeof itemDelegate.model === 'object' && itemDelegate.model?.icon?.length > 0
         visible: active
 
         sourceComponent: Item {
           implicitWidth: icon.implicitWidth
-          implicitHeight: Appearance.font.pixelSize.larger
+          implicitHeight: Typography.pixelSize.larger
 
           MaterialSymbol {
             id: icon
             anchors.centerIn: parent
             text: itemDelegate.model?.icon ?? ""
-            iconSize: Appearance.font.pixelSize.larger
+            iconSize: Typography.pixelSize.larger
             color: itemDelegate.colText
           }
         }
@@ -145,7 +145,7 @@ ComboBox {
       MaterialSymbol {
         visible: root.currentIndex === itemDelegate.index
         text: "check"
-        iconSize: Appearance.font.pixelSize.large
+        iconSize: Typography.pixelSize.large
         color: Appearance.colors.colOnSecondaryContainer
       }
     }

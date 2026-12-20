@@ -123,7 +123,7 @@ MouseArea {
         id: fingerprintIcon
         fill: 1
         text: "fingerprint"
-        iconSize: Appearance.font.pixelSize.title
+        iconSize: Typography.pixelSize.title
         color: Appearance.colors.colOnSurfaceVariant
       }
     }
@@ -135,7 +135,7 @@ MouseArea {
 
       // Style
       clip: true
-      font.pixelSize: Appearance.font.pixelSize.small
+      font.pixelSize: Typography.pixelSize.small
       selectedTextColor: materialShapeChars ? "transparent" : Appearance.colors.colOnSecondaryContainer
       selectionColor: materialShapeChars ? "transparent" : Appearance.colors.colSecondaryContainer
 
@@ -293,7 +293,7 @@ MouseArea {
           anchors.verticalCenter: parent.verticalCenter
           fill: 1
           text: "keyboard_alt"
-          iconSize: Appearance.font.pixelSize.huge
+          iconSize: Typography.pixelSize.huge
           color: Appearance.colors.colOnSurfaceVariant
         }
         Loader {
@@ -392,7 +392,7 @@ MouseArea {
       anchors.verticalCenter: parent.verticalCenter
       fill: 1
       text: pair.icon
-      iconSize: Appearance.font.pixelSize.huge
+      iconSize: Typography.pixelSize.huge
       animateChange: true
       color: pair.color
     }

@@ -41,7 +41,7 @@ Item {
             spacing: -4
 
             StyledText {
-                style: Appearance.font.style.callout
+                style: Typography.style.callout
                 Layout.fillWidth: true
                 color: Appearance.colors.colSubtext
                 elide: Text.ElideRight

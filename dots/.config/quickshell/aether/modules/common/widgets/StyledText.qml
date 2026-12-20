@@ -7,12 +7,12 @@ Text {
   property real animationDistanceX: 0
   property real animationDistanceY: 6
 
-  property QtObject style: Appearance.font.style.body
+  property QtObject style: Typography.style.body
 
   renderType: Text.NativeRendering
   verticalAlignment: Text.AlignVCenter
   property bool shouldUseNumberFont: /^\d+$/.test(root.text)
-  property var defaultFont: shouldUseNumberFont ? Appearance.font.family.numbers : Appearance.font.family.main
+  property var defaultFont: shouldUseNumberFont ? Typography.family.numbers : Typography.family.main
 
   font {
     hintingPreference: Font.PreferFullHinting

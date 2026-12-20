@@ -138,7 +138,7 @@ TabButton {
         }
       }
       text: buttonText
-      style: Appearance.font.style.body
+      style: Typography.style.body
       color: Appearance.colors.colOnLayer1
     }
   }

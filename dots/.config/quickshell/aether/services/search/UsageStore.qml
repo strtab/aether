@@ -68,6 +68,4 @@ Singleton {
         console.log("UsageStore: failed to load", root.filePath, error);
     }
   }
-
-  Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", `${Directories.state}/user`])
 }

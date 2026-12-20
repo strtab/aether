@@ -19,7 +19,7 @@ RippleButton {
     buttonRadius: Appearance.rounding.small
 
     contentItem: StyledText {
-        style: Appearance.font.style.title2
+        style: Typography.style.title2
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
         color: Appearance.colors.colOnLayer1

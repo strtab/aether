@@ -35,7 +35,7 @@ GroupButton {
                     id: materialSymbol
                     anchors.centerIn: parent
                     text: root.buttonIcon
-                    iconSize: Appearance.font.pixelSize.larger
+                    iconSize: Typography.pixelSize.larger
                     color: root.toggled ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
                 }
             }
@@ -47,7 +47,7 @@ GroupButton {
 
             TextMetrics {
                 id: textMetrics
-                font.family: Appearance.font.family.main
+                font.family: Typography.family.main
                 text: "Abc"
             }
 

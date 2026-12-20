@@ -12,7 +12,7 @@ Column {
   StyledText {
     height: 24
     leftPadding: 12
-    style: Appearance.font.style.caption2
+    style: Typography.style.caption2
     color: Appearance.colors.colSubtext
     opacity: 0.6
     verticalAlignment: Text.AlignVCenter

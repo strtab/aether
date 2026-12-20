@@ -151,7 +151,7 @@ GroupButton {
         spacing: -2
 
         StyledText {
-          style: Appearance.font.style.footnote
+          style: Typography.style.footnote
           anchors {
             left: parent.left
             right: parent.right
@@ -163,7 +163,7 @@ GroupButton {
         }
 
         StyledText {
-          style: Appearance.font.style.footnote
+          style: Typography.style.footnote
           visible: root.statusText
           anchors {
             left: parent.left

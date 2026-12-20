@@ -84,7 +84,7 @@ Rectangle {
         }
 
         StyledText {
-            style: Appearance.font.style.callout
+            style: Typography.style.callout
             anchors.horizontalCenter: parent.horizontalCenter
             text: monitor.name
             font.weight: Font.Medium
@@ -97,7 +97,7 @@ Rectangle {
         }
 
         StyledText {
-            style: Appearance.font.style.footnote
+            style: Typography.style.footnote
             anchors.horizontalCenter: parent.horizontalCenter
             text: `${root.logW}x${root.logH}`
             color: Appearance.colors.colSubtext

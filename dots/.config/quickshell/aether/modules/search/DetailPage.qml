@@ -48,7 +48,7 @@ ColumnLayout {
 
     StyledText {
       Layout.fillWidth: true
-      style: Appearance.font.style.callout
+      style: Typography.style.callout
       color: Appearance.m3colors.m3onSurface
       elide: Text.ElideRight
       text: root.entry?.name ?? ""
@@ -57,7 +57,7 @@ ColumnLayout {
     StyledText {
       Layout.fillWidth: true
       visible: text.length > 0
-      style: Appearance.font.style.footnote
+      style: Typography.style.footnote
       color: Appearance.colors.colSubtext
       elide: Text.ElideRight
       text: root.entry?.comment ?? ""

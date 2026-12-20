@@ -146,42 +146,6 @@ Singleton {
         property string volumeMixer: `~/.config/hypr/hyprland/scripts/launch_first_available.sh "pavucontrol-qt" "pavucontrol"`
       }
 
-      property JsonObject hyprland: JsonObject {
-        property JsonObject animations: JsonObject {
-          property string animation: "normal"
-          property bool enable: true
-        }
-        property JsonObject decoration: JsonObject {
-          property real activeOpacity: 1.0
-          property real inactiveOpacity: 1.0
-          property JsonObject blur: JsonObject {
-            property bool enabled: true
-            property int size: 1
-            property int passes: 3
-          }
-          property JsonObject shadow: JsonObject {
-            property bool enabled: true
-            property int range: 4
-          }
-        }
-        property JsonObject general: JsonObject {
-          property string layout: "dwindle"
-        }
-        property JsonObject input: JsonObject {
-          property string kbLayout: "us"
-          property bool numlock: true
-          property int repeatDelay: 250
-          property int repeatRate: 35
-          property int followMouse: 1
-          property JsonObject touchpad: JsonObject {
-            property bool naturalScroll: false
-            property bool disableWhileTyping: true
-            property bool clickfingerBehavior: false
-            property real scrollFactor: 0.7
-          }
-        }
-      }
-
       property JsonObject background: JsonObject {
         property bool enable: true
         property string wallpaperPath: FileUtils.trimFileProtocol(`${Directories.assetsPath}/images/default_wallpaper.jpg`)

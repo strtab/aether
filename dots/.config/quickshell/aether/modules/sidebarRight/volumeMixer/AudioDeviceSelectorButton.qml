@@ -27,7 +27,7 @@ RippleButton {
             Layout.fillWidth: false
             Layout.leftMargin: 5
             color: Appearance.colors.colOnLayer2
-            iconSize: Appearance.font.pixelSize.title
+            iconSize: Typography.pixelSize.title
             text: input ? "mic_external_on" : "media_output"
         }
 
@@ -36,14 +36,14 @@ RippleButton {
             Layout.rightMargin: 5
             spacing: 0
             StyledText {
-                style: Appearance.font.style.body
+                style: Typography.style.body
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: input ? Translation.tr("Input") : Translation.tr("Output")
                 color: Appearance.colors.colOnLayer2
             }
             StyledText {
-                style: Appearance.font.style.footnote
+                style: Typography.style.footnote
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 text: (input ? Pipewire.defaultAudioSource?.description : Pipewire.defaultAudioSink?.description) ?? Translation.tr("Unknown")

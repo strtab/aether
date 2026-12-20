@@ -48,7 +48,7 @@ ComboBox {
     x: root.width - width - 16
     y: root.height / 2 - height / 2
     text: "keyboard_arrow_down"
-    iconSize: Appearance.font.pixelSize.larger
+    iconSize: Typography.pixelSize.larger
     color: Appearance.colors.colOnSecondaryContainer
 
     rotation: root.popup.visible ? 180 : 0
@@ -79,7 +79,7 @@ ComboBox {
             }
             return root.buttonIcon;
           }
-          iconSize: Appearance.font.pixelSize.larger
+          iconSize: Typography.pixelSize.larger
           color: Appearance.colors.colOnSecondaryContainer
         }
       }
@@ -147,17 +147,17 @@ ComboBox {
 
       Loader {
         Layout.alignment: Qt.AlignVCenter
-        Layout.preferredHeight: Appearance.font.pixelSize.larger
+        Layout.preferredHeight: Typography.pixelSize.larger
         active: typeof itemDelegate.model === 'object' && itemDelegate.model?.icon?.length > 0
         visible: active
         sourceComponent: Item {
           implicitWidth: icon.implicitWidth
-          implicitHeight: Appearance.font.pixelSize.larger
+          implicitHeight: Typography.pixelSize.larger
           MaterialSymbol {
             id: icon
             anchors.centerIn: parent
             text: itemDelegate.model?.icon ?? ""
-            iconSize: Appearance.font.pixelSize.larger
+            iconSize: Typography.pixelSize.larger
             color: itemDelegate.colText
           }
         }
@@ -165,7 +165,7 @@ ComboBox {
 
       StyledText {
         Layout.fillWidth: true
-        Layout.preferredHeight: Appearance.font.pixelSize.larger
+        Layout.preferredHeight: Typography.pixelSize.larger
         color: itemDelegate.colText
         text: itemDelegate.model[root.textRole]
         elide: Text.ElideRight
@@ -238,7 +238,7 @@ ComboBox {
           MaterialSymbol {
             Layout.leftMargin: 6
             text: "search"
-            iconSize: Appearance.font.pixelSize.larger
+            iconSize: Typography.pixelSize.larger
             color: Appearance.colors.colSubtext
           }
 
@@ -248,8 +248,8 @@ ComboBox {
             placeholderText: "Search..."
             color: Appearance.colors.colOnLayer1
             background: null
-            font.family: Appearance.font.family.main
-            font.pixelSize: Appearance.font.pixelSize.normal
+            font.family: Typography.family.main
+            font.pixelSize: Typography.pixelSize.normal
             onTextChanged: root.searchText = text
             Keys.onDownPressed: listView.incrementCurrentIndex()
             Keys.onUpPressed: listView.decrementCurrentIndex()
@@ -264,7 +264,7 @@ ComboBox {
           MaterialSymbol {
             visible: searchField.text.length > 0
             text: "close"
-            iconSize: Appearance.font.pixelSize.normal
+            iconSize: Typography.pixelSize.normal
             color: Appearance.colors.colSubtext
             Layout.rightMargin: 6
             MouseArea {

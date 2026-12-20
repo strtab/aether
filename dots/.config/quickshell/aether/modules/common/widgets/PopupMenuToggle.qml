@@ -16,7 +16,7 @@ PopupMenuItem {
     anchors.verticalCenter: parent.verticalCenter
     visible: toggle.checked
     text: "check"
-    font.family: Appearance.font.family.iconMaterial
+    font.family: Typography.family.iconMaterial
     font.pixelSize: 16
     color: toggle.danger ? Appearance.colors.colError : Appearance.colors.colOnLayer1
   }

@@ -36,7 +36,7 @@ Rectangle {
     text: item.label
     elide: Text.ElideRight
     color: item.danger ? Appearance.colors.colError : Appearance.colors.colOnLayer1
-    style: Appearance.font.style.menu
+    style: Typography.style.menu
   }
 
   MouseArea {

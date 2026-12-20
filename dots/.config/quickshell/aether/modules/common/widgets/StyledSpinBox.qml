@@ -33,9 +33,9 @@ SpinBox {
       anchors.centerIn: parent
       text: root.value // displayText would make the numbers weird like 1,000 instead of 1000
       color: Appearance.colors.colOnLayer2
-      font.family: Appearance.font.family.numbers
-      font.variableAxes: Appearance.font.variableAxes.numbers
-      font.pixelSize: Appearance.font.pixelSize.small
+      font.family: Typography.family.numbers
+      font.variableAxes: Typography.variableAxes.numbers
+      font.pixelSize: Typography.pixelSize.small
       validator: root.validator
       onTextChanged: {
         root.value = parseFloat(text);

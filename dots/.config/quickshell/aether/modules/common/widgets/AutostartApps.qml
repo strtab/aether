@@ -94,7 +94,7 @@ ColumnLayout {
         anchors.centerIn: parent
         horizontalAlignment: Text.AlignHCenter
         text: "motion_play"
-        iconSize: Appearance.font.pixelSize.normal
+        iconSize: Typography.pixelSize.normal
         color: Appearance.colors.colPrimary
       }
     }
@@ -113,7 +113,7 @@ ColumnLayout {
       spacing: 6
 
       StyledText {
-        style: Appearance.font.style.callout
+        style: Typography.style.callout
         width: 118
         horizontalAlignment: Text.AlignHCenter
         text: Translation.tr("Workspace")
@@ -122,7 +122,7 @@ ColumnLayout {
       }
 
       StyledText {
-        style: Appearance.font.style.callout
+        style: Typography.style.callout
         width: 118
         horizontalAlignment: Text.AlignHCenter
         text: Translation.tr("Delay")
@@ -143,7 +143,7 @@ ColumnLayout {
       anchors.verticalCenter: parent.verticalCenter
       text: Translation.tr("App or Command")
       color: Appearance.colors.colSubtext
-      style: Appearance.font.style.caption2
+      style: Typography.style.caption2
     }
   }
 
@@ -210,7 +210,7 @@ ColumnLayout {
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
             text: "delete"
-            iconSize: Appearance.font.pixelSize.normal
+            iconSize: Typography.pixelSize.normal
             color: Appearance.colors.colError
           }
         }
@@ -224,7 +224,7 @@ ColumnLayout {
         placeholderText: Translation.tr("App (e.g. firefox)")
         text: entryRow.modelData.cmd ?? ""
         wrapMode: TextEdit.Wrap
-        font.pixelSize: Appearance.font.pixelSize.normal
+        font.pixelSize: Typography.pixelSize.normal
 
         property bool ready: false
         Component.onCompleted: ready = true

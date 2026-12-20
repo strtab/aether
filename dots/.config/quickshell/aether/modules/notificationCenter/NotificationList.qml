@@ -59,13 +59,4 @@ Item {
 
     popup: false
   }
-
-  // Placeholder when list is empty
-  PagePlaceholder {
-    shown: Notifications.list.length === 0
-    icon: "notifications_active"
-    description: Translation.tr("No recent notifications")
-    shape: MaterialShape.Shape.Ghostish
-    descriptionHorizontalAlignment: Text.AlignHCenter
-  }
 }

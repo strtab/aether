@@ -38,7 +38,7 @@ Item { // Player instance
     colRipple: blendedColors.colSecondaryContainerActive
 
     contentItem: MaterialSymbol {
-      iconSize: Appearance.font.pixelSize.huge
+      iconSize: Typography.pixelSize.huge
       fill: 1
       horizontalAlignment: Text.AlignHCenter
       color: blendedColors.colOnSecondaryContainer
@@ -191,7 +191,7 @@ Item { // Player instance
         StyledText {
           id: trackTitle
           Layout.fillWidth: true
-          style: Appearance.font.style.headline
+          style: Typography.style.headline
           color: blendedColors.colOnLayer0
           elide: Text.ElideRight
           text: StringUtils.cleanMusicTitle(root.player?.trackTitle) || "Untitled"
@@ -202,7 +202,7 @@ Item { // Player instance
         StyledText {
           id: trackArtist
           Layout.fillWidth: true
-          style: Appearance.font.style.footnote
+          style: Typography.style.footnote
           color: blendedColors.colSubtext
           elide: Text.ElideRight
           text: root.player?.trackArtist
@@ -219,7 +219,7 @@ Item { // Player instance
 
           StyledText {
             id: trackTime
-            style: Appearance.font.style.callout
+            style: Typography.style.callout
             anchors.bottom: sliderRow.top
             anchors.bottomMargin: 5
             anchors.left: parent.left
@@ -296,7 +296,7 @@ Item { // Player instance
             colRipple: root.player?.isPlaying ? blendedColors.colPrimaryActive : blendedColors.colSecondaryContainerActive
 
             contentItem: MaterialSymbol {
-              iconSize: Appearance.font.pixelSize.huge
+              iconSize: Typography.pixelSize.huge
               fill: 1
               horizontalAlignment: Text.AlignHCenter
               color: root.player?.isPlaying ? blendedColors.colOnPrimary : blendedColors.colOnSecondaryContainer

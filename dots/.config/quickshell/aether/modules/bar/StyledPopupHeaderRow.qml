@@ -14,13 +14,13 @@ Row {
     fill: 0
     font.weight: Font.DemiBold
     text: root.icon
-    iconSize: Appearance.font.pixelSize.large
+    iconSize: Typography.pixelSize.large
     color: Appearance.colors.colOnSurfaceVariant
   }
 
   StyledText {
     anchors.verticalCenter: parent.verticalCenter
-    style: Appearance.font.style.title2
+    style: Typography.style.title2
     text: root.label
     color: Appearance.colors.colOnSurfaceVariant
   }

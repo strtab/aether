@@ -68,7 +68,7 @@ Item {
           anchors.centerIn: parent
           fill: 1
           text: activePlayer?.isPlaying ? "pause" : "music_note"
-          iconSize: Appearance.font.pixelSize.normal
+          iconSize: Typography.pixelSize.normal
           color: Config.options.bar.background.enable ? Appearance.colors.m3onSecondaryContainer : Appearance.colors.onMenubarBackground
         }
       }

@@ -48,7 +48,7 @@ DialogListItem {
           text: root.device?.name || Translation.tr("Unknown device")
         }
         StyledText {
-          style: Appearance.font.style.footnote
+          style: Typography.style.footnote
           visible: (root.device?.connected || root.device?.paired) ?? false
           Layout.fillWidth: true
           color: Appearance.colors.colSubtext
@@ -67,7 +67,7 @@ DialogListItem {
 
       MaterialSymbol {
         text: "keyboard_arrow_down"
-        iconSize: Appearance.font.pixelSize.larger
+        iconSize: Typography.pixelSize.larger
         color: Appearance.colors.colOnLayer3
         rotation: root.expanded ? 180 : 0
         Behavior on rotation {

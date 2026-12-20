@@ -30,7 +30,7 @@ DialogListItem {
             // Name
             spacing: 10
             MaterialSymbol {
-                iconSize: Appearance.font.pixelSize.larger
+                iconSize: Typography.pixelSize.larger
                 property int strength: root.wifiNetwork?.strength ?? 0
                 text: strength > 80 ? "signal_wifi_4_bar" : strength > 60 ? "network_wifi_3_bar" : strength > 40 ? "network_wifi_2_bar" : strength > 20 ? "network_wifi_1_bar" : "signal_wifi_0_bar"
                 color: Appearance.colors.colOnSurfaceVariant
@@ -44,7 +44,7 @@ DialogListItem {
             MaterialSymbol {
                 visible: (root.wifiNetwork?.isSecure || root.wifiNetwork?.active) ?? false
                 text: root.wifiNetwork?.active ? "check" : Network.wifiConnectTarget === root.wifiNetwork ? "settings_ethernet" : "lock"
-                iconSize: Appearance.font.pixelSize.larger
+                iconSize: Typography.pixelSize.larger
                 color: Appearance.colors.colOnSurfaceVariant
             }
         }

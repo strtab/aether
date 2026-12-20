@@ -67,7 +67,7 @@ ColumnLayout {
     Layout.fillWidth: true
     Layout.topMargin: 20
     Layout.bottomMargin: 20
-    style: Appearance.font.style.body
+    style: Typography.style.body
     color: Appearance.m3colors.m3outline
     horizontalAlignment: Text.AlignHCenter
     text: Translation.tr("No matching actions")

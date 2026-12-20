@@ -104,7 +104,7 @@ Rectangle {
       }
       contentItem: MaterialSymbol {
         text: "keyboard_arrow_up"
-        iconSize: Appearance.font.pixelSize.larger
+        iconSize: Typography.pixelSize.larger
         horizontalAlignment: Text.AlignHCenter
         color: Appearance.colors.colOnLayer1
       }
@@ -116,7 +116,7 @@ Rectangle {
       Layout.leftMargin: 0
       // text: `${DateTime.collapsedCalendarFormat}   •   ${remainingTasks} task${remainingTasks > 1 ? "s" : ""}`
       text: Translation.tr("%1   •   %2 tasks").arg(DateTime.collapsedCalendarFormat).arg(remainingTasks)
-      style: Appearance.font.style.headline
+      style: Typography.style.headline
       color: Appearance.colors.colOnLayer1
     }
   }
@@ -181,7 +181,7 @@ Rectangle {
         }
         contentItem: MaterialSymbol {
           text: "keyboard_arrow_down"
-          iconSize: Appearance.font.pixelSize.larger
+          iconSize: Typography.pixelSize.larger
           horizontalAlignment: Text.AlignHCenter
           color: Appearance.colors.colOnLayer1
         }

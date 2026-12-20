@@ -147,7 +147,7 @@ Item {
         elide: Text.ElideRight
         text: root.slot?.app?.name ?? ""
         color: Appearance.colors.colOnLayer0
-        style: Appearance.font.style.caption1
+        style: Typography.style.caption1
       }
     }
 

@@ -82,7 +82,7 @@ Scope {
             // Title
             Layout.alignment: Qt.AlignHCenter
             horizontalAlignment: Text.AlignHCenter
-            style: Appearance.font.style.title1
+            style: Typography.style.title1
             text: Translation.tr("Session")
           }
 
@@ -90,7 +90,7 @@ Scope {
             // Small instruction
             Layout.alignment: Qt.AlignHCenter
             horizontalAlignment: Text.AlignHCenter
-            style: Appearance.font.style.body
+            style: Typography.style.body
             text: Translation.tr("Arrow keys to navigate, Enter to select\nEsc or click anywhere to cancel")
           }
         }

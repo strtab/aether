@@ -94,7 +94,7 @@ Item {
 
       contentItem: MaterialSymbol {
         anchors.centerIn: parent
-        iconSize: Appearance.font.pixelSize.larger
+        iconSize: Typography.pixelSize.larger
         text: "expand_more"
         horizontalAlignment: Text.AlignHCenter
         color: !Config.options.bar.background.enable ? Appearance.colors.onMenubarBackground : root.trayOverflowOpen ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2

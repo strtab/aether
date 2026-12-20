@@ -34,7 +34,7 @@ Item {
 
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    style: Appearance.font.style.largeTitle
+                    style: Typography.style.largeTitle
                     text: {
                         let minutes = Math.floor(TimerService.pomodoroSecondsLeft / 60).toString().padStart(2, '0');
                         let seconds = Math.floor(TimerService.pomodoroSecondsLeft % 60).toString().padStart(2, '0');
@@ -44,7 +44,7 @@ Item {
                 }
                 StyledText {
                     Layout.alignment: Qt.AlignHCenter
-                    style: Appearance.font.style.body
+                    style: Typography.style.body
                     text: TimerService.pomodoroLongBreak ? Translation.tr("Long break") : TimerService.pomodoroBreak ? Translation.tr("Break") : Translation.tr("Focus")
                     color: Appearance.colors.colSubtext
                 }
@@ -78,7 +78,7 @@ Item {
             RippleButton {
                 contentItem: StyledText {
                     anchors.centerIn: parent
-                    style: Appearance.font.style.title2
+                    style: Typography.style.title2
                     horizontalAlignment: Text.AlignHCenter
                     text: TimerService.pomodoroRunning ? Translation.tr("Pause") : (TimerService.pomodoroSecondsLeft === TimerService.focusTime) ? Translation.tr("Start") : Translation.tr("Resume")
                     color: TimerService.pomodoroRunning ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnPrimary
@@ -103,7 +103,7 @@ Item {
 
                 contentItem: StyledText {
                     anchors.centerIn: parent
-                    style: Appearance.font.style.title2
+                    style: Typography.style.title2
                     horizontalAlignment: Text.AlignHCenter
                     text: Translation.tr("Reset")
                     color: Appearance.colors.colOnErrorContainer

@@ -177,7 +177,7 @@ Item {
           Layout.leftMargin: 16
           Layout.rightMargin: 16
           Layout.alignment: Qt.AlignLeft
-          style: Appearance.font.style.title2
+          style: Typography.style.title2
           color: Appearance.m3colors.m3onSurface
           text: Translation.tr("Add task")
         }

@@ -109,7 +109,7 @@ RippleButton {
 
     StyledText {
       id: label
-      style: Appearance.font.style.footnote
+      style: Typography.style.footnote
       text: root.menuEntry.text
       Layout.fillWidth: true
     }

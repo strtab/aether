@@ -5,6 +5,6 @@ import qs.modules.common.functions
 import qs.modules.common.widgets
 
 StyledText {
-    style: Appearance.font.style.headline
+    style: Typography.style.headline
     text: "Section"
 }

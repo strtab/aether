@@ -151,8 +151,8 @@ Slider {
       extraVisibleCondition: root.pressed
       text: root.tooltipContent
       font {
-        family: Appearance.font.family.numbers
-        variableAxes: Appearance.font.variableAxes.numbers
+        family: Typography.family.numbers
+        variableAxes: Typography.variableAxes.numbers
       }
     }
   }

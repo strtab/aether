@@ -26,15 +26,15 @@ Item {
       id: batteryIcon
       text: Icons.getBatteryIcon(percentage)
       color: root.color
-      iconSize: Appearance.font.pixelSize.larger + 2
+      iconSize: Typography.pixelSize.larger + 2
       Layout.alignment: Qt.AlignVCenter
-      Layout.preferredHeight: Appearance.font.pixelSize.larger + 2
+      Layout.preferredHeight: Typography.pixelSize.larger + 2
     }
 
     // StyledText {
     //   Layout.leftMargin: 2
     //   Layout.alignment: Qt.AlignVCenter
-    //   font.pixelSize: Appearance.font.pixelSize.small
+    //   font.pixelSize: Typography.pixelSize.small
     //   text: root.percentage + "%"
     // }
   }

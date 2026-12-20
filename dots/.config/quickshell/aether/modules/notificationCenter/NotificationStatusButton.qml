@@ -31,12 +31,12 @@ GroupButton {
             MaterialSymbol {
                 visible: buttonIcon !== ""
                 text: buttonIcon
-                iconSize: Appearance.font.pixelSize.huge
+                iconSize: Typography.pixelSize.huge
                 color: button.colText
             }
             StyledText {
                 visible: buttonText !== ""
-                style: Appearance.font.style.callout
+                style: Typography.style.callout
                 text: buttonText
                 color: button.colText
             }

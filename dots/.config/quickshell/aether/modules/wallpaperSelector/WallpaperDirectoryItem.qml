@@ -116,7 +116,7 @@ MouseArea {
 
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
-        style: Appearance.font.style.footnote
+        style: Typography.style.footnote
         Behavior on color {
           animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
         }

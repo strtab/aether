@@ -21,10 +21,10 @@ TextField {
   renderType: Text.NativeRendering
 
   font {
-    family: Appearance.font.family.main
-    pixelSize: Appearance.font.pixelSize.small
+    family: Typography.family.main
+    pixelSize: Typography.pixelSize.small
     hintingPreference: Font.PreferFullHinting
-    variableAxes: Appearance.font.variableAxes.main
+    variableAxes: Typography.variableAxes.main
   }
 
   Keys.onPressed: event => {

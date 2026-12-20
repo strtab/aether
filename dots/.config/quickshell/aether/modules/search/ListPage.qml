@@ -106,7 +106,7 @@ ColumnLayout {
 
       StyledText {
         Layout.alignment: Qt.AlignHCenter
-        style: Appearance.font.style.body
+        style: Typography.style.body
         color: Appearance.m3colors.m3outline
         horizontalAlignment: Text.AlignHCenter
         text: root.emptyPlaceholderText

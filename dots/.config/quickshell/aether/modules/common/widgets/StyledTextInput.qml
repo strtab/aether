@@ -11,9 +11,9 @@ TextInput {
     selectedTextColor: Appearance.m3colors.m3onSecondaryContainer
     selectionColor: Appearance.colors.colSecondaryContainer
     font {
-        family: Appearance.font.family.main
-        pixelSize: Appearance?.font.pixelSize.small ?? 15
+        family: Typography.family.main
+        pixelSize: Typography.pixelSize.small ?? 15
         hintingPreference: Font.PreferFullHinting
-        variableAxes: Appearance.font.variableAxes.main
+        variableAxes: Typography.variableAxes.main
     }
 }

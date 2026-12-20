@@ -52,7 +52,7 @@ Item {
             spacing: 0
             StyledText {
                 // Layout.preferredWidth: elapsedIndicator.width * 0.6 // Prevent shakiness
-                style: Appearance.font.style.largeTitle
+                style: Typography.style.largeTitle
                 color: Appearance.m3colors.m3onSurface
                 text: {
                     let totalSeconds = Math.floor(TimerService.stopwatchTime) / 100
@@ -63,7 +63,7 @@ Item {
             }
             StyledText {
                 Layout.fillWidth: true
-                style: Appearance.font.style.largeTitle
+                style: Typography.style.largeTitle
                 color: Appearance.colors.colSubtext
                 text: {
                     return `:<sub>${(Math.floor(TimerService.stopwatchTime) % 100).toString().padStart(2, '0')}</sub>`
@@ -113,13 +113,13 @@ Item {
                     }
 
                     StyledText {
-                        style: Appearance.font.style.callout
+                        style: Typography.style.callout
                         color: Appearance.colors.colSubtext
                         text: `${TimerService.stopwatchLaps.length - lapItem.index}.`
                     }
 
                     StyledText {
-                        style: Appearance.font.style.callout
+                        style: Typography.style.callout
                         text: {
                             const lapTime = lapItem.modelData
                             const _10ms = (Math.floor(lapTime) % 100).toString().padStart(2, '0')
@@ -133,7 +133,7 @@ Item {
                     Item { Layout.fillWidth: true }
 
                     StyledText {
-                        style: Appearance.font.style.footnote
+                        style: Typography.style.footnote
                         color: Appearance.colors.colPrimary
                         text: {
                             const originalIndex = TimerService.stopwatchLaps.length - lapItem.index - 1
@@ -172,7 +172,7 @@ Item {
                 colRipple: TimerService.stopwatchRunning ? Appearance.colors.colSecondaryContainerActive : Appearance.colors.colPrimaryActive
 
                 contentItem: StyledText {
-                    style: Appearance.font.style.title2
+                    style: Typography.style.title2
                     horizontalAlignment: Text.AlignHCenter
                     color: TimerService.stopwatchRunning ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnPrimary
                     text: TimerService.stopwatchRunning ? Translation.tr("Pause") : TimerService.stopwatchTime === 0 ? Translation.tr("Start") : Translation.tr("Resume")
@@ -196,7 +196,7 @@ Item {
                 colRipple: TimerService.stopwatchRunning ? Appearance.colors.colLayer2Active : Appearance.colors.colErrorContainerActive
 
                 contentItem: StyledText {
-                    style: Appearance.font.style.title2
+                    style: Typography.style.title2
                     horizontalAlignment: Text.AlignHCenter
                     text: TimerService.stopwatchRunning ? Translation.tr("Lap") : Translation.tr("Reset")
                     color: TimerService.stopwatchRunning ? Appearance.colors.colOnLayer2 : Appearance.colors.colOnErrorContainer

@@ -157,7 +157,7 @@ TabButton {
                 MaterialSymbol {
                     verticalAlignment: Text.AlignVCenter
                     text: buttonIcon
-                    iconSize: Appearance.font.pixelSize.huge
+                    iconSize: Typography.pixelSize.huge
                     fill: root.checked ? 1 : 0
                     color: root.checked ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer1
                     Behavior on color {
@@ -167,7 +167,7 @@ TabButton {
             }
             StyledText {
                 id: buttonTextWidget
-                style: Appearance.font.style.callout
+                style: Typography.style.callout
                 verticalAlignment: Text.AlignVCenter
                 color: root.checked ? Appearance.colors.colPrimary : Appearance.colors.colOnLayer1
                 text: buttonText

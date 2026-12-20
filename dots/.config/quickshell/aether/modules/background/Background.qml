@@ -66,7 +66,7 @@ Variants {
     // Layer props
     screen: modelData
     exclusionMode: ExclusionMode.Ignore
-    WlrLayershell.layer: (GlobalStates.screenLocked && !scaleAnim.running) ? Appearance.layers.lockscreen : Appearance.layers.background
+    WlrLayershell.layer: (GlobalStates.screenLocked && !scaleAnim.running) ? WlrLayer.Overlay : WlrLayer.Background
     WlrLayershell.namespace: "quickshell:background"
     anchors {
       top: true

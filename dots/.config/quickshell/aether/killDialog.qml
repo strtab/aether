@@ -70,11 +70,11 @@ ApplicationWindow {
     }
 
     StyledText {
-      style: Appearance.font.style.callout
+      style: Typography.style.callout
       text: conflictGroup.programs.join(", ")
     }
     StyledText {
-      style: Appearance.font.style.footnote
+      style: Typography.style.footnote
       italic: true
       text: conflictGroup.description
       color: Appearance.colors.colSubtext
@@ -132,7 +132,7 @@ ApplicationWindow {
           verticalCenter: parent.verticalCenter
           leftMargin: 12
         }
-        style: Appearance.font.style.title1
+        style: Typography.style.title1
         color: Appearance.colors.colOnLayer0
         text: Translation.tr("Kill conflicting programs?")
       }

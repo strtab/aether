@@ -154,15 +154,15 @@ MouseArea { // Notification group area
             anchors.margins: root.padding
             spacing: 10
 
-            NotificationAppIcon { // Icons
-                Layout.alignment: Qt.AlignTop
-                Layout.fillWidth: false
-                image: root?.multipleNotifications ? "" : notificationGroup?.notifications[0]?.image ?? ""
-                appIcon: root.notificationGroup?.appIcon
-                summary: root.notificationGroup?.notifications[root.notificationCount - 1]?.summary
-                urgency: root.notifications.some(n => n.urgency === NotificationUrgency.Critical.toString()) ? 
-                    NotificationUrgency.Critical : NotificationUrgency.Normal
-            }
+            // NotificationAppIcon { // Icons
+            //     Layout.alignment: Qt.AlignTop
+            //     Layout.fillWidth: false
+            //     image: root?.multipleNotifications ? "" : notificationGroup?.notifications[0]?.image ?? ""
+            //     appIcon: root.notificationGroup?.appIcon
+            //     summary: root.notificationGroup?.notifications[root.notificationCount - 1]?.summary
+            //     urgency: root.notifications.some(n => n.urgency === NotificationUrgency.Critical.toString()) ? 
+            //         NotificationUrgency.Critical : NotificationUrgency.Normal
+            // }
 
             ColumnLayout { // Content
                 Layout.fillWidth: true
@@ -178,7 +178,7 @@ MouseArea { // Notification group area
                     id: topRow
                     // spacing: 0
                     Layout.fillWidth: true
-                    property real fontSize: Appearance.font.pixelSize.smaller
+                    property real fontSize: Typography.pixelSize.smaller
                     property bool showAppName: root.multipleNotifications
                     implicitHeight: Math.max(topTextRow.implicitHeight, expandButton.implicitHeight)
 
@@ -196,8 +196,8 @@ MouseArea { // Notification group area
                                 notificationGroup?.appName :
                                 notificationGroup?.notifications[0]?.summary) || ""
                             style: topRow.showAppName ?
-                                Appearance.font.style.caption1 :
-                                Appearance.font.style.body
+                                Typography.style.caption1 :
+                                Typography.style.body
                             color: topRow.showAppName ?
                                 Appearance.colors.colSubtext :
                                 Appearance.colors.colOnLayer2
@@ -208,7 +208,7 @@ MouseArea { // Notification group area
                             Layout.rightMargin: 10
                             horizontalAlignment: Text.AlignLeft
                             text: NotificationUtils.getFriendlyNotifTimeString(notificationGroup?.time)
-                            style: Appearance.font.style.caption1
+                            style: Typography.style.caption1
                             color: Appearance.colors.colSubtext
                         }
                     }

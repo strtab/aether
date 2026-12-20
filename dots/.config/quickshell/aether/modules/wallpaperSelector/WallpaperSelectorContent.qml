@@ -150,7 +150,7 @@ MouseArea {
                     spacing: 0
 
                     StyledText {
-                        style: Appearance.font.style.title2
+                        style: Typography.style.title2
                         Layout.margins: 12
                         text: Translation.tr("Pick a wallpaper")
                     }
@@ -187,7 +187,7 @@ MouseArea {
                             contentItem: RowLayout {
                                 MaterialSymbol {
                                     color: quickDirButton.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
-                                    iconSize: Appearance.font.pixelSize.larger
+                                    iconSize: Typography.pixelSize.larger
                                     text: quickDirButton.modelData.icon
                                     fill: quickDirButton.toggled ? 1 : 0
                                 }
@@ -356,7 +356,7 @@ MouseArea {
 
                             // Style
                             clip: true
-                            font.pixelSize: Appearance.font.pixelSize.small
+                            font.pixelSize: Typography.pixelSize.small
 
                             // Search
                             onTextChanged: {

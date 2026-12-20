@@ -49,7 +49,7 @@ Item { // Window
   property real xwaylandIndicatorToIconRatio: 0.35
   property real iconToWindowRatioCompact: 0.6
   property string iconPath: Quickshell.iconPath(AppSearch.guessIcon(windowData?.class), "image-missing")
-  property bool compactMode: Appearance.font.pixelSize.smaller * 4 > targetWindowHeight || Appearance.font.pixelSize.smaller * 4 > targetWindowWidth
+  property bool compactMode: Typography.pixelSize.smaller * 4 > targetWindowHeight || Typography.pixelSize.smaller * 4 > targetWindowWidth
 
   property bool indicateXWayland: windowData?.xwayland ?? false
 

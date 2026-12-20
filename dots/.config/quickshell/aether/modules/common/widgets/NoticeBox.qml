@@ -36,7 +36,7 @@ Rectangle {
         id: noticeText
         Layout.fillWidth: true
         text: "Notice message"
-        style: Appearance.font.style.callout
+        style: Typography.style.callout
         color: Appearance.colors.colOnSurface
         wrapMode: Text.WordWrap
       }

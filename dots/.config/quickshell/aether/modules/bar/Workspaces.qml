@@ -208,8 +208,8 @@ Item {
             z: 3
 
             anchors.centerIn: parent
-            style: Appearance.font.style.callout
-            font.family: Config.options?.bar.workspaces.useNerdFont ? Appearance.font.family.iconNerd : defaultFont
+            style: Typography.style.callout
+            font.family: Config.options?.bar.workspaces.useNerdFont ? Typography.family.iconNerd : defaultFont
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: Config.options?.bar.workspaces.numberMap[button.workspaceValue - 1] || button.workspaceValue

@@ -54,7 +54,7 @@ RippleButton {
             leftMargin: root.elementSpacing
             verticalCenter: parent.verticalCenter
           }
-          style: Appearance.font.style.callout
+          style: Typography.style.callout
           font.weight: 450
           text: root.buttonText
           color: Appearance.colors.colOnPrimaryContainer

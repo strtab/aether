@@ -23,7 +23,7 @@ Item {
         width: implicitSize
         height: implicitSize
         StyledText {
-            style: Appearance.font.style.footnote
+            style: Typography.style.footnote
             anchors.centerIn: parent
             text: Math.round(root.value * 100)
             font.weight: Font.Medium

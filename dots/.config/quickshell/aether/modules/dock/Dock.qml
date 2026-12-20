@@ -172,7 +172,7 @@ Scope {
       exclusiveZone: root.pinned ? dockRoot.committedIconSize * 1.5 + Appearance.sizes.hyprlandGapsOut * 2 : 0
 
       WlrLayershell.namespace: "quickshell:dock"
-      WlrLayershell.layer: Appearance.layers.dock
+      WlrLayershell.layer:  WlrLayer.Top
       // The preview takes the keyboard while it is shown (Escape closes it, see previewGrab)
       WlrLayershell.keyboardFocus: dockRoot.previewShown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
       color: "transparent"

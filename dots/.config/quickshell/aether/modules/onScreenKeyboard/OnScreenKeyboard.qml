@@ -95,7 +95,7 @@ Scope { // Scope
                             contentItem: MaterialSymbol {
                                 text: "keep"
                                 horizontalAlignment: Text.AlignHCenter
-                                iconSize: Appearance.font.pixelSize.larger
+                                iconSize: Typography.pixelSize.larger
                                 color: root.pinned ? Appearance.m3colors.m3onPrimary : Appearance.colors.colOnLayer0
                             }
                         }
@@ -106,7 +106,7 @@ Scope { // Scope
                             contentItem: MaterialSymbol {
                                 horizontalAlignment: Text.AlignHCenter
                                 text: "keyboard_hide"
-                                iconSize: Appearance.font.pixelSize.larger
+                                iconSize: Typography.pixelSize.larger
                             }
                         }
                     }

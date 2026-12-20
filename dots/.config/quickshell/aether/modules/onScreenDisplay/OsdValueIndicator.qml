@@ -79,14 +79,14 @@ Item {
                     Layout.rightMargin: valueProgressBar.height / 2 // Align text with progressbar radius curve's left end
 
                     StyledText {
-                        style: Appearance.font.style.callout
+                        style: Typography.style.callout
                         color: Appearance.colors.colOnLayer0
                         Layout.fillWidth: true
                         text: root.name
                     }
 
                     StyledText {
-                        style: Appearance.font.style.callout
+                        style: Typography.style.callout
                         color: Appearance.colors.colOnLayer0
                         Layout.fillWidth: false
                         text: Math.round(root.value * 100)

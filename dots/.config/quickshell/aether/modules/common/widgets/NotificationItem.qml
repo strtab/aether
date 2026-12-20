@@ -14,7 +14,7 @@ Item { // Notification item area
     property var notificationObject
     property bool expanded: false
     property bool onlyNotification: false
-    property real fontSize: Appearance.font.pixelSize.small
+    property real fontSize: Typography.pixelSize.small
     property real padding: onlyNotification ? 0 : 8
     property real summaryElideRatio: 0.85
 
@@ -94,20 +94,20 @@ Item { // Notification item area
         }
     }
 
-    NotificationAppIcon { // App icon
-        id: notificationIcon
-        opacity: (!onlyNotification && notificationObject.image != "" && expanded) ? 1 : 0
-        visible: opacity > 0
-
-        Behavior on opacity {
-            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-        }
-
-        image: notificationObject.image
-        anchors.right: background.left
-        anchors.top: background.top
-        anchors.rightMargin: 10
-    }
+    // NotificationAppIcon { // App icon
+    //     id: notificationIcon
+    //     opacity: (!onlyNotification && notificationObject.image != "" && expanded) ? 1 : 0
+    //     visible: opacity > 0
+    //
+    //     Behavior on opacity {
+    //         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+    //     }
+    //
+    //     image: notificationObject.image
+    //     anchors.right: background.left
+    //     anchors.top: background.top
+    //     anchors.rightMargin: 10
+    // }
 
     Rectangle { // Background of notification item
         id: background
@@ -155,7 +155,7 @@ Item { // Notification item area
                     id: summaryText
                     Layout.fillWidth: summaryTextMetrics.width >= root.width * root.summaryElideRatio
                     visible: !root.onlyNotification
-                    style: Appearance.font.style.body
+                    style: Typography.style.body
                     color: Appearance.colors.colOnLayer3
                     elide: Text.ElideRight
                     text: root.notificationObject.summary || ""
@@ -167,7 +167,7 @@ Item { // Notification item area
                     Behavior on opacity {
                         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                     }
-                    style: Appearance.font.style.body
+                    style: Typography.style.body
                     color: Appearance.colors.colSubtext
                     elide: Text.ElideRight
                     wrapMode: Text.Wrap // Needed for proper eliding????
@@ -191,7 +191,7 @@ Item { // Notification item area
                         animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                     }
                     Layout.fillWidth: true
-                    style: Appearance.font.style.body
+                    style: Typography.style.body
                     color: Appearance.colors.colSubtext
                     wrapMode: Text.Wrap
                     elide: Text.ElideRight
@@ -260,7 +260,7 @@ Item { // Notification item area
                                 }
 
                                 contentItem: MaterialSymbol {
-                                    iconSize: Appearance.font.pixelSize.larger
+                                    iconSize: Typography.pixelSize.larger
                                     horizontalAlignment: Text.AlignHCenter
                                     color: (notificationObject.urgency == NotificationUrgency.Critical) ? 
                                         Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface
@@ -306,7 +306,7 @@ Item { // Notification item area
 
                                 contentItem: MaterialSymbol {
                                     id: copyIcon
-                                    iconSize: Appearance.font.pixelSize.larger
+                                    iconSize: Typography.pixelSize.larger
                                     horizontalAlignment: Text.AlignHCenter
                                     color: (notificationObject.urgency == NotificationUrgency.Critical) ? 
                                         Appearance.m3colors.m3onSurfaceVariant : Appearance.m3colors.m3onSurface

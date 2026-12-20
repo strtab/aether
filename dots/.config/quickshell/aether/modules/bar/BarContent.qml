@@ -198,7 +198,7 @@ Item { // Bar content region
           }
           MaterialSymbol {
             text: "volume_off"
-            iconSize: Appearance.font.pixelSize.larger
+            iconSize: Typography.pixelSize.larger
             color: Appearance.colors.onMenubarBackground
           }
         }

@@ -20,8 +20,8 @@ Item {
     StyledText {
       Layout.fillHeight: true
       visible: root.showDate
-      style: Appearance.font.style.menubar
-      font.family: Appearance.font.family.numbers
+      style: Typography.style.menubar
+      font.family: Typography.family.numbers
       color: root.color
       text: DateTime.longDate
     }
@@ -35,8 +35,8 @@ Item {
 
     StyledText {
       Layout.fillHeight: true
-      style: Appearance.font.style.menubar
-      font.family: Appearance.font.family.numbers
+      style: Typography.style.menubar
+      font.family: Typography.family.numbers
       color: root.color
       text: DateTime.time
     }

@@ -9,7 +9,7 @@ StyledText {
   renderType: Text.NativeRendering
   font {
     hintingPreference: Font.PreferNoHinting
-    family: Appearance?.font.family.iconMaterial ?? "Material Symbols Rounded"
+    family: Typography.family.iconMaterial ?? "Material Symbols Rounded"
     weight: Font.Normal + (Font.DemiBold - Font.Normal) * truncatedFill
     pointSize: root.iconSize
     variableAxes: {

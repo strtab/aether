@@ -32,7 +32,6 @@ Singleton {
 
   readonly property string tempImages: "/tmp/quickshell/media/images"
   readonly property string tempScreenshots: "/tmp/quickshell/media/screenshots"
-  readonly property string latexOutput: FileUtils.trimFileProtocol(`${Directories.cache}/media/latex`)
   readonly property string userActions: FileUtils.trimFileProtocol(`${Directories.shellConfig}/actions`)
   readonly property string cliphistDecode: FileUtils.trimFileProtocol(`/tmp/quickshell/media/cliphist`)
 
@@ -55,7 +54,6 @@ Singleton {
     Quickshell.execDetached(["mkdir", "-p", `${shellConfig}`]);
     Quickshell.execDetached(["mkdir", "-p", `${favicons}`]);
     Quickshell.execDetached(["bash", "-c", `rm -rf '${coverArt}'; mkdir -p '${coverArt}'`]);
-    Quickshell.execDetached(["bash", "-c", `rm -rf '${latexOutput}'; mkdir -p '${latexOutput}'`]);
     Quickshell.execDetached(["bash", "-c", `rm -rf '${cliphistDecode}'; mkdir -p '${cliphistDecode}'`]);
     Quickshell.execDetached(["mkdir", "-p", `${userActions}`]);
     Quickshell.execDetached(["rm", "-rf", `${tempImages}`]);

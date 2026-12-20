@@ -36,7 +36,7 @@ WindowDialog {
     Layout.topMargin: -16
     Layout.fillWidth: true
 
-    ConfigSwitch {
+    StyledSwitch {
       anchors {
         left: parent.left
         right: parent.right
@@ -48,7 +48,7 @@ WindowDialog {
       }
     }
 
-    ConfigSwitch {
+    StyledSwitch {
       anchors {
         left: parent.left
         right: parent.right

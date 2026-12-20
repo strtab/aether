@@ -29,7 +29,7 @@ RippleButton {
         anchors.rightMargin: root.padding
         text: buttonText
         horizontalAlignment: Text.AlignHCenter
-        style: Appearance.font.style.body
+        style: Typography.style.body
         color: root.enabled ? root.colEnabled : root.colDisabled
 
         Behavior on color {

@@ -29,7 +29,7 @@ Rectangle {
         text: Translation.tr("Enter")
       }
       StyledText {
-        style: Appearance.font.style.caption1
+        style: Typography.style.caption1
         color: Appearance.colors.colSubtext
         text: Translation.tr("Open")
       }
@@ -41,7 +41,7 @@ Rectangle {
         text: "Ctrl K"
       }
       StyledText {
-        style: Appearance.font.style.caption1
+        style: Typography.style.caption1
         color: Appearance.colors.colSubtext
         text: Translation.tr("Actions")
       }

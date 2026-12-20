@@ -204,7 +204,7 @@ RippleButton {
     Component {
       id: bigTextComponent
       StyledText {
-        style: Appearance.font.style.title1
+        style: Typography.style.title1
         text: root.bigText
         color: Appearance.m3colors.m3onSurface
       }
@@ -217,7 +217,7 @@ RippleButton {
       Layout.alignment: Qt.AlignVCenter
       spacing: 0
       // StyledText {
-      //   font.pixelSize: (Config.options.search.fontSize - 5) ?? Appearance.font.pixelSize.smaller
+      //   font.pixelSize: (Config.options.search.fontSize - 5) ?? Typography.pixelSize.smaller
       //   color: Appearance.colors.colSubtext
       //   visible: root.itemType && root.itemType != Translation.tr("App")
       //   text: root.itemType
@@ -235,7 +235,7 @@ RippleButton {
               id: activeText
               anchors.centerIn: parent
               text: "check"
-              font.pixelSize: (Config.options.search.fontSize - 4) ?? Appearance.font.pixelSize.normal
+              font.pixelSize: (Config.options.search.fontSize - 4) ?? Typography.pixelSize.normal
               color: Appearance.m3colors.m3onPrimary
             }
           }
@@ -255,8 +255,8 @@ RippleButton {
             id: nameText
             Layout.fillWidth: true
             textFormat: Text.StyledText // RichText also works, but StyledText ensures elide work
-            style: Appearance.font.style.callout
-            font.family: Appearance.font.family[root.fontType]
+            style: Typography.style.callout
+            font.family: Typography.family[root.fontType]
             color: Appearance.m3colors.m3onSurface
             horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
@@ -264,7 +264,7 @@ RippleButton {
           }
           StyledText { // Muted subtitle, one line
             Layout.fillWidth: true
-            style: Appearance.font.style.caption1
+            style: Typography.style.caption1
             visible: text.length > 0
             color: Appearance.colors.colSubtext
             elide: Text.ElideRight
@@ -289,7 +289,7 @@ RippleButton {
     //   id: clickAction
     //   Layout.fillWidth: false
     //   visible: (root.hovered || root.focus)
-    //   font.pixelSize: (Config.options.search.fontSize - 4) ?? Appearance.font.pixelSize.normal
+    //   font.pixelSize: (Config.options.search.fontSize - 4) ?? Typography.pixelSize.normal
     //   color: Appearance.colors.colOnPrimaryContainer
     //   horizontalAlignment: Text.AlignRight
     //   text: root.itemClickActionName
@@ -306,7 +306,7 @@ RippleButton {
 
       StyledText { // Type label aligned right, muted
         visible: root.showTypeLabel && root.itemType.length > 0 && root.itemType !== Translation.tr("App")
-        style: Appearance.font.style.caption1
+        style: Typography.style.caption1
         color: Appearance.colors.colSubtext
         opacity: root.keyboardDown ? 0.9 : 0.55
         text: root.itemType

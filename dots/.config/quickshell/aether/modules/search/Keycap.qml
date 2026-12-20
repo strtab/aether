@@ -22,7 +22,7 @@ Rectangle {
     id: label
     anchors.centerIn: parent
     text: root.text
-    style: Appearance.font.style.caption1
+    style: Typography.style.caption1
     color: Appearance.colors.colSubtext
   }
 }

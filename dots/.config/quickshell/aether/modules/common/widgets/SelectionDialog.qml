@@ -45,7 +45,7 @@ Item {
 
             StyledText {
                 id: dialogTitle
-                style: Appearance.font.style.title2
+                style: Typography.style.title2
                 Layout.topMargin: dialogPadding
                 Layout.leftMargin: dialogPadding
                 Layout.rightMargin: dialogPadding

@@ -92,7 +92,7 @@ Scope { // Scope
           contentItem: MaterialSymbol {
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
-            font.pixelSize: Appearance.font.pixelSize.title
+            font.pixelSize: Typography.pixelSize.title
             text: "close"
           }
         }

@@ -120,7 +120,7 @@ Rectangle {
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: root.blurText
                         color: Appearance.colors.colOnSurface
-                        style: Appearance.font.style.caption1
+                        style: Typography.style.caption1
                     }
                 }
             }

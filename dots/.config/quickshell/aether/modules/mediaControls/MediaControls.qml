@@ -181,11 +181,11 @@ Scope {
               anchors.centerIn: parent
 
               StyledText {
-                style: Appearance.font.style.headline
+                style: Typography.style.headline
                 text: Translation.tr("No active player")
               }
               StyledText {
-                style: Appearance.font.style.callout
+                style: Typography.style.callout
                 color: Appearance.colors.colSubtext
                 text: Translation.tr("Make sure your player has MPRIS support\nor try turning off duplicate player filtering")
               }
