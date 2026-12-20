@@ -837,7 +837,7 @@ Scope {
         Rectangle {
           id: capsuleBackground
           anchors.fill: parent
-          color: Appearance.colors.colLayer0
+          color: Appearance.colors.colLayer0Base
           border.width: 1
           border.color: Appearance.colors.colLayer0Border
           radius: dockRoot.iconSize / 2.2

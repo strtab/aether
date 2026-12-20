@@ -89,13 +89,11 @@ Singleton {
         property int fakeScreenRounding: 1 // 0: None | 1: Always | 2: When not fullscreen
         property JsonObject typography: JsonObject {
           property string main: "Google Sans Flex"
-          property string numbers: "Google Sans 17pt Medium"
-          property string title: "Google Sans 17pt SemiBold"
+          property string numbers: "Inter Display"
+          property string title: "Google Sans 17pt"
           property string iconNerd: "JetBrains Mono NF"
           property string monospace: "JetBrains Mono NF"
-          property string expressive: "Google Sans Flex 120pt Medium"
           property real sizeScale: 1.0
-          property bool syncWithSystem: true // Sync fonts with GTK/KDE apps
           property JsonObject variableAxes: JsonObject {
             property int wght: 300
             property int wdth: 105

@@ -26,9 +26,10 @@ Item { // Wrapper
 
   // Fixed window width: the surface does not follow the input, rows elide to
   // fit, so the window never resizes while typing (macOS/Raycast style)
-  readonly property real windowPadding: 12
-  implicitWidth: searchWidgetContent.implicitWidth
-  implicitHeight: searchWidgetContent.implicitHeight
+  readonly property real windowPadding: 16
+
+  implicitWidth: Appearance.sizes.searchWidth
+  implicitHeight: Appearance.sizes.searchHeight
 
   Timer {
     id: showResultsTimer
@@ -143,50 +144,39 @@ Item { // Wrapper
     }
   }
 
-  Rectangle { // Background
+  Squircle {
     id: searchWidgetContent
+
     anchors {
       top: parent.top
       horizontalCenter: parent.horizontalCenter
       topMargin: GlobalStates.searchOpen && Screen.height * 0.25
+      fill: parent
     }
-    clip: true
-    implicitWidth: Appearance.sizes.searchWidth
-    implicitHeight: Appearance.sizes.searchHeight
-    radius: Appearance.rounding.verylarge
-    color: Appearance.m3colors.m3surfaceContainer
 
-    border.width: 1
-    border.color: Appearance.colors.colHairline
+    radius: Appearance.rounding.verylarge
 
     ColumnLayout {
       id: columnLayout
+
       anchors {
         top: parent.top
         horizontalCenter: parent.horizontalCenter
+        fill: parent
       }
-      // Fill the fixed-width surface so rows elide instead of driving the width
-      width: parent.width
-      spacing: 0
 
-      // clip: true
-      layer.enabled: true
-      layer.effect: OpacityMask {
-        maskSource: Rectangle {
-          width: searchWidgetContent.width
-          height: searchWidgetContent.width
-          radius: searchWidgetContent.radius
-        }
-      }
+      spacing: 12
 
       SearchInputField {
         id: searchBar
-        property real verticalPadding: 4
+
+        Layout.alignment: parent.top
         Layout.fillWidth: true
+        Layout.fillHeight: false
+        Layout.topMargin: 12
         Layout.leftMargin: root.windowPadding
         Layout.rightMargin: root.windowPadding
-        Layout.topMargin: verticalPadding
-        Layout.bottomMargin: verticalPadding
+
         Synchronizer on searchingText {
           property alias source: root.searchingText
         }
@@ -225,16 +215,16 @@ Item { // Wrapper
         }
       }
 
-      // DetailPage {
-      //   id: detailPage
-      //   visible: LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "detail"
-      //   Layout.fillWidth: true
-      // }
-      //
-      // ActionPanel {
-      //   Layout.fillWidth: true
-      //   visible: LauncherSearch.actionPanelEntry != null
-      // }
+      DetailPage {
+        id: detailPage
+        visible: LauncherSearch.actionPanelEntry == null && SearchNavigator.top.type === "detail"
+        Layout.fillWidth: true
+      }
+
+      ActionPanel {
+        Layout.fillWidth: true
+        visible: LauncherSearch.actionPanelEntry != null
+      }
     }
 
     // Floating footer pill over the list: primary action hint + the

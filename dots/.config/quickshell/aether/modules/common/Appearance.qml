@@ -89,22 +89,6 @@ Singleton {
     property color m3onSuccess: "#213528"
     property color m3successContainer: "#374B3E"
     property color m3onSuccessContainer: "#D1E9D6"
-    property color term0: "#1d1d1f"
-    property color term1: "#ff3b30"
-    property color term2: "#ff9500"
-    property color term3: "#ffcc00"
-    property color term4: "#34c759"
-    property color term5: "#0a84ff"
-    property color term6: "#af52de"
-    property color term7: "#f5f5f7"
-    property color term8: "#86868b"
-    property color term9: "#ff6961"
-    property color term10: "#ffb340"
-    property color term11: "#ffe066"
-    property color term12: "#6ee89a"
-    property color term13: "#5eb3ff"
-    property color term14: "#cc8fef"
-    property color term15: "#ffffff"
   }
 
   colors: QtObject {
@@ -218,12 +202,12 @@ Singleton {
     property int unsharpenmore: 6
     property int verysmall: 8
     property int small: 12
-    property int normal: 16
+    property int normal: 18
     property int large: 24
     property int verylarge: 30
     property int full: 9999
-    property int screenRounding: (Config.options?.hyprland?.decoration?.rounding + 4) ?? large
-    property int windowRounding: 18
+    property int screenRounding: normal
+    property int windowRounding: normal
   }
 
   animationCurves: QtObject {
@@ -441,7 +425,7 @@ Singleton {
     property real notificationPopupWidth: 410
     property real osdWidth: 180
     property real searchWidth: 800
-    property real searchHeight: 480
+    property real searchHeight: 770
     property real sidebarWidth: 450
     property real sidebarWidthExtended: 750
     property real baseVerticalBarWidth: 46

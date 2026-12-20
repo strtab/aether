@@ -81,6 +81,7 @@ RowLayout {
     color: Appearance.colors.colSubtext
     iconSize: 22
     Layout.rightMargin: 0
+    Layout.leftMargin: 10
     Layout.fillHeight: true
     text: switch (root.activeModeType) {
     case SearchInputField.SearchPrefixType.Action:

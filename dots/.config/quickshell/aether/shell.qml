@@ -20,6 +20,7 @@ import qs.modules.bar
 import qs.modules.dock
 import qs.modules.lock
 import qs.modules.search
+import qs.modules.vignette
 import qs.modules.notificationCenter
 import qs.modules.mediaControls
 import qs.modules.notificationPopup
@@ -53,6 +54,9 @@ ShellRoot {
     PanelLoader {
       extraCondition: Config.options.background.enable
       component: Background {}
+    }
+    PanelLoader {
+      component: Vignette {}
     }
     PanelLoader {
       extraCondition: Config.options.bar.enable

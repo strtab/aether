@@ -24,7 +24,7 @@ Scope {
     property var screen: QsWindow.window?.screen
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)
     property bool fullscreen
-    visible: (Config.options.appearance.fakeScreenRounding === 1 || (Config.options.appearance.fakeScreenRounding === 2 && !fullscreen))
+    visible: true
     property var corner
 
     exclusionMode: ExclusionMode.Ignore
@@ -100,16 +100,16 @@ Scope {
       property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
       property bool fullscreen: activeWorkspaceWithFullscreen != undefined
 
-      // CornerPanelWindow {
-      //   screen: modelData
-      //   corner: RoundCorner.CornerEnum.TopLeft
-      //   fullscreen: monitorScope.fullscreen
-      // }
-      // CornerPanelWindow {
-      //   screen: modelData
-      //   corner: RoundCorner.CornerEnum.TopRight
-      //   fullscreen: monitorScope.fullscreen
-      // }
+      CornerPanelWindow {
+        screen: modelData
+        corner: RoundCorner.CornerEnum.TopLeft
+        fullscreen: monitorScope.fullscreen
+      }
+      CornerPanelWindow {
+        screen: modelData
+        corner: RoundCorner.CornerEnum.TopRight
+        fullscreen: monitorScope.fullscreen
+      }
       CornerPanelWindow {
         screen: modelData
         corner: RoundCorner.CornerEnum.BottomLeft
