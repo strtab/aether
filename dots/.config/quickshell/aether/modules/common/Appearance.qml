@@ -195,6 +195,9 @@ Singleton {
     // Menubar
     property color colMenubarBackground: (Config.options.bar?.background?.style === 0 ? (Appearance.colors.colLayer0) : Config.options.bar?.background?.style === 1 ? (Config.options.bar?.background?.color) : ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)) ?? Appearance.colors.colLayer0
     property color onMenubarBackground: Config.options.bar?.foreground?.style === 1 ? (Config.options.bar?.foreground?.color) : (Config.options.bar?.background?.enable ? (Config.options.bar?.background?.style === 0 ? (Appearance.m3colors.m3onBackground) : Config.options.bar?.background?.style === 1 ? ColorUtils.adaptColor(Config.options.bar?.background?.color) : Appearance.m3colors.m3onBackground) : Appearance.m3colors.m3onBackground)
+    //Squircle
+    property color colSquircleBorder: "#000000"
+    property color colSquircleBorderInner: "#232323"
   }
 
   rounding: QtObject {

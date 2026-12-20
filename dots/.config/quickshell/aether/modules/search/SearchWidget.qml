@@ -155,6 +155,7 @@ Item { // Wrapper
     }
 
     radius: Appearance.rounding.verylarge
+    power: 4
 
     ColumnLayout {
       id: columnLayout

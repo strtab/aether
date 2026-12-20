@@ -10,15 +10,17 @@ layout(std140, binding = 0) uniform buf {
     float qt_Opacity;
     vec2 uSize;
     float uRadius;
-    float uPower;       // ~4.0 - 5.0 mimics macOS continuous corners
-    float uBorderWidth;
-    vec4 uBorderColor;
-    vec4 uBgColor;
+    float uPower;
+    float uBorderWidth;       // outer ring width
+    float uInnerBorderWidth;  // inner ring width
+    float uBorderGap;         // gap between rings (shows fill)
+    vec4 uBorderColor;        // outer ring, straight alpha
+    vec4 uInnerBorderColor;   // inner ring, straight alpha
+    vec4 uBgColor;            // straight alpha
 } ubuf;
 
 layout(binding = 1) uniform sampler2D source;
 
-// Superellipse (squircle) signed distance function
 float sdSquircleBox(vec2 p, vec2 b, float r, float n) {
     vec2 q = abs(p) - b + r;
     vec2 c = max(q, vec2(0.0));
@@ -26,9 +28,13 @@ float sdSquircleBox(vec2 p, vec2 b, float r, float n) {
     return min(max(q.x, q.y), 0.0) + dist - r;
 }
 
-// Convert straight (non-premultiplied) color to premultiplied
 vec4 premul(vec4 c) {
     return vec4(c.rgb * c.a, c.a);
+}
+
+// Anti-aliased coverage of the region where d < edge
+float cover(float d, float edge) {
+    return 1.0 - smoothstep(edge - 0.75, edge + 0.75, d);
 }
 
 void main() {
@@ -38,24 +44,28 @@ void main() {
 
     float d = sdSquircleBox(pixelPos, halfSize, r, ubuf.uPower);
 
-    // Anti-aliased masks for outer edge and inner border edge
-    float outerAlpha = 1.0 - smoothstep(-0.75, 0.75, d);
-    float innerAlpha = 1.0 - smoothstep(-ubuf.uBorderWidth - 0.75,
-                                        -ubuf.uBorderWidth + 0.75, d);
+    // Ring boundaries (distance goes negative towards the center)
+    float e1 = -ubuf.uBorderWidth;                          // end of outer ring
+    float e2 = e1 - ubuf.uBorderGap;                        // start of inner ring
+    float e3 = e2 - ubuf.uInnerBorderWidth;                 // end of inner ring
 
-    // Child content from ShaderEffectSource is already premultiplied
-    vec4 content = texture(source, qt_TexCoord0);
+    float outerAlpha = cover(d, 0.0);
+    float inOuter    = cover(d, e1);
+    float inGap      = cover(d, e2);
+    float inInner    = cover(d, e3);
 
-    // Background (straight alpha) -> premultiplied, content composited over it
+    vec4 content = texture(source, qt_TexCoord0);   // already premultiplied
     vec4 bg = premul(ubuf.uBgColor);
     vec4 fill = content + bg * (1.0 - content.a);
 
-    // Border (straight alpha) -> premultiplied
-    vec4 border = premul(ubuf.uBorderColor);
+    vec4 outerRing = premul(ubuf.uBorderColor);
+    vec4 innerRing = premul(ubuf.uInnerBorderColor);
 
-    // Blend border and fill, then clip by the outer shape.
-    // Every channel is scaled, so the result stays premultiplied.
-    vec4 finalColor = mix(border, fill, innerAlpha) * outerAlpha;
+    // Layer from the outside in; every channel stays premultiplied
+    vec4 col = outerRing;
+    col = mix(col, fill, inOuter);      // gap area shows the fill
+    col = mix(col, innerRing, inGap);   // inner ring
+    col = mix(col, fill, inInner);      // interior
 
-    fragColor = finalColor * ubuf.qt_Opacity;
+    fragColor = col * outerAlpha * ubuf.qt_Opacity;
 }
