@@ -834,13 +834,10 @@ Scope {
           target: capsuleBackground
         }
 
-        Rectangle {
+        Squircle {
           id: capsuleBackground
           anchors.fill: parent
-          color: Appearance.colors.colLayer0Base
-          border.width: 1
-          border.color: Appearance.colors.colLayer0Border
-          radius: dockRoot.iconSize / 2.2
+          radius: Appearance.rounding.full
         }
 
         RowLayout {
