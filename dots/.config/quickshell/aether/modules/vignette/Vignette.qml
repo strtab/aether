@@ -26,7 +26,7 @@ Variants {
     color: "transparent"
 
     readonly property bool vignetteEnabled: Config.options?.bar?.vignette?.enabled ?? true
-    readonly property real vignetteIntensity: Config.options?.bar?.vignette?.intensity ?? 0.6
+    readonly property real vignetteIntensity: Config.options?.bar?.vignette?.intensity ?? 0.4
     readonly property real vignetteRadius: Config.options?.bar?.vignette?.radius ?? 0.5
 
     // Vignette height: extends from top/bottom of screen

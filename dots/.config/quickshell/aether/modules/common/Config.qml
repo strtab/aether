@@ -162,6 +162,11 @@ Singleton {
       property JsonObject bar: JsonObject {
         property bool enable: true
         property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
+        property JsonObject vignette: JsonObject {
+          property bool enable: true
+          property real intensity: 0.5
+          property real radius: 0.4
+        }
         property JsonObject autoHide: JsonObject {
           property bool enable: false
           property int hoverRegionWidth: 2
