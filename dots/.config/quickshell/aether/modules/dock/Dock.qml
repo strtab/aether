@@ -830,14 +830,15 @@ Scope {
           animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
         }
 
-        StyledRectangularShadow {
-          target: capsuleBackground
-        }
-
         Squircle {
           id: capsuleBackground
           anchors.fill: parent
+          color: Appearance.colors.colBackgroundSurfaceContainer
           radius: Appearance.rounding.full
+        }
+
+        StyledRectangularShadow {
+          target: capsuleBackground
         }
 
         RowLayout {
