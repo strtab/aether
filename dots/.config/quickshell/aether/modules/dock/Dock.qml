@@ -228,12 +228,9 @@ Scope {
       readonly property string menuFileKey: fileMenu.open ? fileMenu.slotKey : ""
 
       // Magnification is disabled only while dragging. With an open menu the last position is kept.
-      // Half width of the zone around the separator where magnification is off, so the separator
-      // returns to its resting position under the pointer and can be grabbed
+      // Half width of the separator input area. It only widens the grab area and does not affect the layout.
       readonly property real separatorZone: Math.max(10, dockRoot.slotWidth * 0.22)
-      readonly property bool overSeparator: dockRoot.hasFileSection && Math.abs(dockRoot.hoverOffset - (dockRoot.restCenters["dock-separator"] ?? Infinity)) < dockRoot.separatorZone
-
-      readonly property bool zoomActive: !dockRoot.overSeparator && dockRoot.hoverActive && dockRoot.zoomArmed && dockRoot.dragSourceIndex === -1 && !dockRoot.resizing && !dockRoot.dropHover
+      readonly property bool zoomActive: dockRoot.hoverActive && dockRoot.zoomArmed && dockRoot.dragSourceIndex === -1 && !dockRoot.resizing && !dockRoot.dropHover
 
       // True once the entry delay has passed. Reset as soon as the cursor leaves.
       property bool zoomArmed: false
@@ -343,7 +340,6 @@ Scope {
         for (const e of entries) {
           // The separator sits between the apps (order < 1000) and the file section
           if (!sepPlaced && e.order >= 1000) {
-            centers["dock-separator"] = x + sep / 2;
             x += sep;
             sepPlaced = true;
           }
