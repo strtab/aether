@@ -166,6 +166,8 @@ MouseArea { // Notification group area
 
             ColumnLayout { // Content
                 Layout.fillWidth: true
+                Layout.margins: 3
+                Layout.leftMargin: 8
                 spacing: expanded ? (root.multipleNotifications ? 
                     (notificationGroup?.notifications[root.notificationCount - 1].image != "") ? 35 : 
                     5 : 0) : 0
