@@ -18,7 +18,11 @@ PopupMenu {
   property string screenName: ""
   readonly property var app: DockApps.itemFor(root.appId)
 
+  // Playback streams of the app, empty when it has none
+  readonly property var audioNodes: DockApps.audioNodes(root.app)
+
   function openForApp(id, slot) {
+    DockApps.refreshAudioOwners();
     root.appId = id;
     root.openFor(slot);
   }
@@ -37,6 +41,13 @@ PopupMenu {
     label: Translation.tr("New window")
     visible: root.app.running && !(root.app.actions.length > 0)
     onTriggered: DockApps.launch(root.app)
+  }
+
+  PopupMenuItem {
+    readonly property bool muted: root.audioNodes.every(n => n.audio?.muted)
+    label: muted ? Translation.tr("Unmute") : Translation.tr("Mute")
+    visible: root.audioNodes.length > 0
+    onTriggered: DockApps.setMuted(root.audioNodes, !muted)
   }
 
   PopupMenuItem {

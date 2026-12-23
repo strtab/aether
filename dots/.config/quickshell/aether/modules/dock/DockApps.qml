@@ -7,6 +7,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Services.Pipewire
 import qs.modules.common
 import qs.services
 
@@ -773,6 +774,105 @@ Singleton {
       ids.push(t.appId);
     const unique = (ids.filter((id, i) => id && ids.indexOf(id) === i)).join(' ');
     Quickshell.execDetached(["python3", Directories.appKillScriptPath, unique]);
+  }
+
+  // ------------------------------------------------------------- audio
+
+  // Binds the playback streams, otherwise their properties and mute state are not available
+  PwObjectTracker {
+    objects: Audio.outputAppNodes
+  }
+
+  // pid -> parent pid. Refreshed when the slot menu opens.
+  property var _parentPid: ({})
+
+  Process {
+    id: psProc
+    command: ["ps", "-e", "-o", "pid=,ppid="]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const map = {};
+        for (const line of this.text.split("\n")) {
+          const [pid, ppid] = line.trim().split(/\s+/).map(Number);
+          if (pid)
+            map[pid] = ppid;
+        }
+        root._parentPid = map;
+      }
+    }
+  }
+
+  function refreshAudioOwners() {
+    psProc.running = true;
+  }
+
+  // ".firefox-wrapped" (Nix wrapper) -> "firefox"
+  function _audioKey(value) {
+    return String(value ?? "").toLowerCase().replace(/^\.|-wrapped$/g, "");
+  }
+
+  // Playback streams of the app. The closest ancestor process with a window owns a stream
+  // (browsers and Electron play from child processes). Names are the fallback.
+  function audioNodes(item) {
+    if (!item?.running)
+      return [];
+    const own = item.toplevels.map(t => HyprlandData.clientForToplevel(t)?.pid).filter(p => p > 0);
+    const windowPids = HyprlandData.windowList.map(w => w.pid);
+    const names = [item.rawId, item.stem, item.name, String(item.rawId).split(".").pop()].map(root._audioKey).filter(k => k.length > 2);
+    return Audio.outputAppNodes.filter(node => {
+      const props = node.properties ?? {};
+      let pid = Number(props["application.process.id"]);
+      for (let depth = 0; pid > 1 && depth < 8; depth++) {
+        if (windowPids.includes(pid))
+          return own.includes(pid);
+        pid = root._parentPid[pid];
+      }
+      return ["application.process.binary", "application.name", "application.id", "pipewire.access.portal.app_id"].some(k => names.includes(root._audioKey(props[k])));
+    });
+  }
+
+  function setMuted(nodes, muted) {
+    for (const node of nodes) {
+      if (node.audio)
+        node.audio.muted = muted;
+    }
+  }
+
+  // ------------------------------------------------------------- icon theme
+
+  // Bumped after the icon theme changed. Dock icons reload on it.
+  property int themeEpoch: 0
+  property var _iconTheme: null
+
+  FileView {
+    path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/kdeglobals`
+    watchChanges: true
+    onFileChanged: this.reload()
+    onLoaded: root._checkIconTheme(this.text())
+  }
+
+  function _checkIconTheme(text) {
+    const theme = /^\[Icons\][^\[]*?^Theme=(.*)$/m.exec(text)?.[1]?.trim() ?? "";
+    if (theme === root._iconTheme)
+      return;
+    const initial = root._iconTheme === null;
+    root._iconTheme = theme;
+    if (initial)
+      return;
+    // KGlobalSettings.notifyChange(IconChanged): makes the KDE platform theme reread kdeglobals,
+    // also when the tool that wrote the file did not send the signal
+    Quickshell.execDetached(["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:4", "int32:0"]);
+    themeTimer.restart();
+  }
+
+  // Gives Qt time to switch the theme before the icons are requested again
+  Timer {
+    id: themeTimer
+    interval: 800
+    onTriggered: {
+      root.themeEpoch++;
+      root.scheduleRebuild();
+    }
   }
 
   // Finds the dock item that a window class or a notification app name belongs to

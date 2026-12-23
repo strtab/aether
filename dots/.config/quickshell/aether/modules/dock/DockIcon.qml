@@ -83,6 +83,8 @@ Image {
   source: (root.blanked || root.failed) ? "" : root._chain[root.stage]
 
   fillMode: Image.PreserveAspectFit
+  // The url of a theme icon stays the same after a theme change, a cached pixmap would be reused
+  cache: false
   antialiasing: true
   asynchronous: true
   mipmap: true
@@ -96,6 +98,17 @@ Image {
     root.stage = 0;
     root.attempt = 0;
     root._epoch++;
+  }
+
+  // Loads the same source again: blank it, the retry timer restores it
+  Connections {
+    target: DockApps
+    function onThemeEpochChanged() {
+      root.reset();
+      root.blanked = true;
+      retryTimer.interval = 50;
+      retryTimer.restart();
+    }
   }
 
   // Next step after a failure: retry the current source, or move on along the chain
