@@ -185,9 +185,6 @@ Scope {
       property int dragTargetIndex: -1
       // A file from another application is dragged over the dock
       property bool dropHover: false
-      // A file is over a trash or directory slot. Their own DropArea takes the drag from dockDrop,
-      // which clears dropHover, so the dock needs this to stay revealed.
-      readonly property bool slotDropHover: dockRoot.anySlotDropping()
       // What is being dragged over the dock: "app" (.desktop files), "file" or "" (not accepted)
       property string dropKind: ""
       // False while the urls of the drag could not be read yet (some sources offer them late)
@@ -231,7 +228,12 @@ Scope {
       readonly property string menuFileKey: fileMenu.open ? fileMenu.slotKey : ""
 
       // Magnification is disabled only while dragging. With an open menu the last position is kept.
-      readonly property bool zoomActive: dockRoot.hoverActive && dockRoot.zoomArmed && dockRoot.dragSourceIndex === -1 && !dockRoot.resizing && !dockRoot.dropHover
+      // Half width of the zone around the separator where magnification is off, so the separator
+      // returns to its resting position under the pointer and can be grabbed
+      readonly property real separatorZone: Math.max(10, dockRoot.slotWidth * 0.22)
+      readonly property bool overSeparator: dockRoot.hasFileSection && Math.abs(dockRoot.hoverOffset - (dockRoot.restCenters["dock-separator"] ?? Infinity)) < dockRoot.separatorZone
+
+      readonly property bool zoomActive: !dockRoot.overSeparator && dockRoot.hoverActive && dockRoot.zoomArmed && dockRoot.dragSourceIndex === -1 && !dockRoot.resizing && !dockRoot.dropHover
 
       // True once the entry delay has passed. Reset as soon as the cursor leaves.
       property bool zoomArmed: false
@@ -305,7 +307,7 @@ Scope {
       readonly property bool dockHovered: hitArea.containsMouse || rowHover.hovered
 
       // A drag from another application sends no pointer hover events, so dropHover keeps the dock open
-      property bool reveal: root.pinned || (Config.options?.dock?.hoverToReveal?.enable && dockRoot.dockHovered) || dockRoot.menuOpen || dockRoot.dropHover || dockRoot.slotDropHover || dockRoot.resizing || dockRoot.previewOpen || (!ToplevelManager.activeToplevel?.activated)
+      property bool reveal: root.pinned || (Config.options?.dock?.hoverToReveal?.enable && dockRoot.dockHovered) || dockRoot.menuOpen || dockRoot.dropHover || dockRoot.resizing || dockRoot.previewOpen || (!ToplevelManager.activeToplevel?.activated)
 
       // Where the capsule slides to, and whether it has actually arrived in the revealed position.
       // Tooltips wait for that: a popup created while the capsule is still sliding up sits in a
@@ -341,6 +343,7 @@ Scope {
         for (const e of entries) {
           // The separator sits between the apps (order < 1000) and the file section
           if (!sepPlaced && e.order >= 1000) {
+            centers["dock-separator"] = x + sep / 2;
             x += sep;
             sepPlaced = true;
           }
@@ -396,17 +399,23 @@ Scope {
         return dockRoot.slotsBefore(fileRepeater, offset);
       }
 
-      function anySlotDropping() {
-        for (const item of dockRoot.slotItems()) {
-          if (item.dropping)
-            return true;
-        }
-        return false;
-      }
-
       // Distance an element with this slot order slides to make room for the gap
       function gapShift(order) {
         return (dockRoot.dropOrder >= 0 && order >= dockRoot.dropOrder) ? dockRoot.gapSize : 0;
+      }
+
+      // Folder or trash the dragged files go into, "" when they are inserted between slots
+      property string dropIntoKey: ""
+      // Half width of the "drop into" zone in slot widths. The rest of the slot inserts.
+      readonly property real dropIntoRatio: 0.2
+
+      // Measured in the resting layout, so an opening or closing gap cannot change the answer
+      function dropIntoSlot(offset) {
+        for (const item of dockRoot.slotItems()) {
+          if ((item.isTrash || item.isDir) && Math.abs(offset - (dockRoot.restCenters[item.slotKey] ?? Infinity)) < dockRoot.slotWidth * dockRoot.dropIntoRatio)
+            return item;
+        }
+        return null;
       }
 
       // Sets dropKind from the dragged urls. Until the urls are readable it guesses "file" and
@@ -436,6 +445,12 @@ Scope {
 
       // offset is the cursor offset from the capsule center (see dropOffset)
       function updateDropGap(offset) {
+        const into = dockRoot.dropIntoSlot(offset);
+        dockRoot.dropIntoKey = into?.slotKey ?? "";
+        if (into) {
+          dockRoot.setDropTarget(-1);
+          return;
+        }
         let order = -1;
         if (dockRoot.dropKind === "app")
           order = dockRoot.dropPinIndex(offset);
@@ -614,6 +629,9 @@ Scope {
       }
 
       function updatePreview() {
+        // Keep the current preview while one of its cards is dragged
+        if (dockPreview.dragging)
+          return;
         if (!dockRoot.previewAllowed) {
           dockRoot.closePreview();
           return;
@@ -750,7 +768,7 @@ Scope {
 
       // Files dropped anywhere on the dock: .desktop files are pinned as apps at the drop position,
       // everything else is added to the file section. It covers the same area as the hover area,
-      // so a drag also reveals a hidden dock. The trash has its own DropArea on top of this one.
+      // so a drag also reveals a hidden dock. Drops on the trash and on folders are handled here too.
       DropArea {
         id: dockDrop
         anchors.fill: hitArea
@@ -771,6 +789,7 @@ Scope {
           dockRoot.updateDropGap(dockRoot.dropOffset(drag.x, drag.y));
         }
         onExited: {
+          dockRoot.dropIntoKey = "";
           dockRoot.dropHover = false;
           if (!dockRoot.dropHold)
             dockRoot.releaseDropGap(false);
@@ -784,6 +803,16 @@ Scope {
           // Copy, so the source file manager never removes the original itself
           drop.accept(Qt.CopyAction);
           const offset = dockRoot.dropOffset(drop.x, drop.y);
+          dockRoot.dropIntoKey = "";
+          const into = dockRoot.dropIntoSlot(offset);
+          if (into) {
+            if (into.isTrash)
+              DockFiles.trashUrls(drop.urls);
+            else
+              DockFiles.copyUrls(drop.urls, into.itemPath);
+            dockRoot.releaseDropGap(false);
+            return;
+          }
           const holding = dockRoot.dropOrder >= 0;
           gapDelayTimer.stop();
           const pinIndex = dockRoot.dropPinIndex(offset);
@@ -803,6 +832,7 @@ Scope {
 
       DockSlotMenu {
         id: slotMenu
+        screenName: dockRoot.screen.name
         gap: dockRoot.popupGap
       }
 
@@ -865,6 +895,8 @@ Scope {
             id: fileSeparator
             Layout.preferredWidth: Math.round(dockRoot.separatorWidth)
             Layout.fillHeight: true
+            // Above the neighbouring slots: the input area is wider than the item
+            z: 30
             visible: dockRoot.separatorWidth > 0
             opacity: dockRoot.separatorWidth / dockRoot.separatorFullWidth
 
@@ -895,6 +927,8 @@ Scope {
             MouseArea {
               id: separatorArea
               anchors.fill: parent
+              anchors.leftMargin: -Math.max(0, dockRoot.separatorZone - fileSeparator.width / 2)
+              anchors.rightMargin: anchors.leftMargin
               hoverEnabled: true
               preventStealing: true
               acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -920,6 +954,7 @@ Scope {
               }
 
               onPositionChanged: mouse => {
+                dockRoot.hoverOffset = separatorArea.mapToItem(null, mouse.x, mouse.y).x - dockRoot.width / 2;
                 if (!(mouse.buttons & Qt.LeftButton))
                   return;
                 const delta = (separatorArea.height - mouse.y) - separatorArea.pressFromBottom;

@@ -14,6 +14,8 @@ PopupMenu {
 
   // Id of the slot the menu was opened for; live data comes from DockApps
   property string appId: ""
+  // Monitor of the dock that owns this menu
+  property string screenName: ""
   readonly property var app: DockApps.itemFor(root.appId)
 
   function openForApp(id, slot) {
@@ -35,6 +37,12 @@ PopupMenu {
     label: Translation.tr("New window")
     visible: root.app.running && !(root.app.actions.length > 0)
     onTriggered: DockApps.launch(root.app)
+  }
+
+  PopupMenuItem {
+    label: Translation.tr("Move to this workspace")
+    visible: DockApps.awayClients(root.app.toplevels, root.screenName).length > 0
+    onTriggered: DockApps.moveHere(root.app.toplevels, root.screenName)
   }
 
   PopupMenuSeparator {

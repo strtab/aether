@@ -6,6 +6,7 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import qs.modules.common
 import qs.services
 
@@ -721,6 +722,42 @@ Singleton {
       return;
     const current = list.findIndex(t => t.activated);
     list[(current + 1) % list.length].activate();
+  }
+
+  // Visible workspace of a monitor: the open special workspace wins over the regular one
+  function _visibleWorkspace(screenName) {
+    const monitor = HyprlandData.monitors.find(m => m.name === screenName);
+    if (!monitor)
+      return null;
+    const special = monitor.specialWorkspace;
+    if (special?.name)
+      return {
+        id: special.id,
+        selector: special.name
+      };
+    const ws = monitor.activeWorkspace;
+    return {
+      id: ws.id,
+      selector: ws.id > 0 ? String(ws.id) : `name:${ws.name}`
+    };
+  }
+
+  // Windows of the list that are not on the visible workspace of the screen
+  function awayClients(toplevels, screenName) {
+    const target = root._visibleWorkspace(screenName);
+    if (!target)
+      return [];
+    return Array.from(toplevels ?? []).map(t => HyprlandData.clientForToplevel(t)).filter(c => c && c.workspace.id !== target.id);
+  }
+
+  // Lua dispatcher syntax (Hyprland with a Lua config). follow focuses the moved window.
+  function moveHere(toplevels, screenName) {
+    const target = root._visibleWorkspace(screenName);
+    const away = root.awayClients(toplevels, screenName);
+    for (const client of away)
+      Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${JSON.stringify(target.selector)}, follow = true, window = "address:${client.address}" })`);
+    if (away.length === 0 && toplevels.length === 1)
+      toplevels[0].activate();
   }
 
   function quit(item) {

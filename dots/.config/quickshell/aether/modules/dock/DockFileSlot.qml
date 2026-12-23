@@ -95,7 +95,7 @@ Item {
 
   // A file is dragged over the trash or a directory: the slot is dimmed and shows its tooltip,
   // and the dock stays revealed.
-  readonly property bool dropping: (slot.isTrash || slot.isDir) && dropArea.containsDrag
+  readonly property bool dropping: slot.dock.dropIntoKey === slot.slotKey
 
   readonly property real growSize: slot.zoomMultiplier * slot.dock.zoomPx
   readonly property real iconPx: slot.dock.iconSize + slot.growSize
@@ -133,7 +133,7 @@ Item {
     layer.enabled: slot.desaturate || slot.dimmed
     layer.effect: MultiEffect {
       saturation: slot.desaturate ? -1 : 0
-      brightness: slot.dimmed ? -0.25 : 0
+      brightness: slot.dimmed ? -0.12 : 0
     }
   }
 
@@ -158,23 +158,4 @@ Item {
     }
   }
 
-  // Dropping on the trash moves the files to the trash, dropping on a directory copies them into it.
-  // Dropping anywhere else on the dock is handled by the dock window (pins apps, adds files to the list).
-  DropArea {
-    id: dropArea
-    anchors.fill: parent
-    enabled: slot.isTrash || slot.isDir
-    keys: ["text/uri-list"]
-    onEntered: drag => drag.accept(Qt.CopyAction)
-    onDropped: drop => {
-      if (!drop.hasUrls)
-        return;
-      // Copy, so the source file manager never removes the original itself
-      drop.accept(Qt.CopyAction);
-      if (slot.isTrash)
-        DockFiles.trashUrls(drop.urls);
-      else
-        DockFiles.copyUrls(drop.urls, slot.itemPath);
-    }
-  }
 }

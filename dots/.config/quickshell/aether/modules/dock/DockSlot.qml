@@ -261,7 +261,7 @@ Item {
       layer.enabled: slot.dock.monochrome || slot.dimmed
       layer.effect: MultiEffect {
         saturation: slot.dock.monochrome ? -1 : 0
-        brightness: slot.dimmed ? -0.25 : 0
+        brightness: slot.dimmed ? -0.12 : 0
       }
     }
   }

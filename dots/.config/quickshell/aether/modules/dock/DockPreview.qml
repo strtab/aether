@@ -36,7 +36,9 @@ Item {
   property bool warm: false
 
   // The pointer is over the panel
-  readonly property bool hovered: panelArea.containsMouse
+  readonly property bool hovered: panelArea.containsMouse || panelArea.dragging
+  // A card is being dragged: the preview must not close or switch to another app
+  readonly property bool dragging: panelArea.dragging
 
   readonly property var app: root.slot?.app ?? null
   readonly property var toplevels: Array.from(root.app?.toplevels ?? []).slice(0, root.dock.previewMaxColumns * root.dock.previewMaxRows)
@@ -173,12 +175,22 @@ Item {
         // window, otherwise the capture request points at an object that is already gone
         // (a fatal "invalid object" error of the Wayland connection).
         property bool closing: false
+        // Offset of the card while it is dragged out of the panel
+        property real dragX: 0
+        property real dragY: 0
+        readonly property bool dragged: panelArea.dragging && panelArea.dragCard === card
+
+        z: card.dragged ? 10 : 0
+        transform: Translate {
+          x: card.dragX
+          y: card.dragY
+        }
 
         x: root.padding + (card.index % root.columns) * (root.cardWidth + root.spacing)
         y: root.gridTop + Math.floor(card.index / root.columns) * (root.cardHeight + root.rowSpacing)
         width: root.cardWidth
         height: root.cardHeight
-        opacity: card.closing ? 0 : 1
+        opacity: card.closing ? 0 : (card.dragged ? 0.8 : 1)
 
         Behavior on opacity {
           NumberAnimation {
@@ -324,6 +336,43 @@ Item {
 
       property int hoverIndex: -1
       property bool overClose: false
+      // Card under the left button and the state of its drag
+      property Item dragCard: null
+      property bool dragging: false
+      // Stays true until the next press, so the release of a drag is not handled as a click
+      property bool wasDragged: false
+      property point pressPos: Qt.point(0, 0)
+
+      function endDrag() {
+        if (panelArea.dragCard) {
+          panelArea.dragCard.dragX = 0;
+          panelArea.dragCard.dragY = 0;
+        }
+        panelArea.dragging = false;
+        panelArea.dragCard = null;
+      }
+
+      onPressed: mouse => {
+        panelArea.wasDragged = false;
+        panelArea.refresh(mouse.x, mouse.y);
+        panelArea.pressPos = Qt.point(mouse.x, mouse.y);
+        const usable = mouse.button === Qt.LeftButton && !panelArea.overClose && panelArea.hoverIndex >= 0;
+        panelArea.dragCard = usable ? cards.itemAt(panelArea.hoverIndex) : null;
+      }
+
+      // The pointer grab of the pressed button delivers events outside of the panel too
+      onReleased: mouse => {
+        const toplevel = panelArea.dragCard?.toplevel ?? null;
+        const moved = panelArea.dragging && (mouse.x < 0 || mouse.y < 0 || mouse.x > panelArea.width || mouse.y > panelArea.height);
+        panelArea.endDrag();
+        if (moved && toplevel) {
+          const screenName = root.dock.screen.name;
+          root.dock.dismissPreview();
+          DockApps.moveHere([toplevel], screenName);
+        }
+      }
+
+      onCanceled: panelArea.endDrag()
 
       function refresh(x, y) {
         let index = -1;
@@ -343,7 +392,20 @@ Item {
         panelArea.overClose = close;
       }
 
-      onPositionChanged: mouse => panelArea.refresh(mouse.x, mouse.y)
+      onPositionChanged: mouse => {
+        const dx = mouse.x - panelArea.pressPos.x;
+        const dy = mouse.y - panelArea.pressPos.y;
+        if (panelArea.dragCard && !panelArea.dragging && Math.hypot(dx, dy) > 10) {
+          panelArea.dragging = true;
+          panelArea.wasDragged = true;
+        }
+        if (panelArea.dragging) {
+          panelArea.dragCard.dragX = dx;
+          panelArea.dragCard.dragY = dy;
+        } else {
+          panelArea.refresh(mouse.x, mouse.y);
+        }
+      }
 
       onExited: {
         panelArea.hoverIndex = -1;
@@ -351,6 +413,8 @@ Item {
       }
 
       onClicked: mouse => {
+        if (panelArea.wasDragged)
+          return;
         panelArea.refresh(mouse.x, mouse.y);
         const item = panelArea.hoverIndex >= 0 ? cards.itemAt(panelArea.hoverIndex) : null;
         const toplevel = item?.toplevel ?? null;

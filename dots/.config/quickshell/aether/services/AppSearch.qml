@@ -483,34 +483,28 @@ Singleton {
         return found;
     }
 
+    // Reverse-domain id with another namespace: "org.kde.easyeffects" -> "easyeffects"
+    const generic = ["com", "org", "net", "app", "www", "github", "gitlab", "kde", "gnome", "freedesktop", "desktop", "linux", "electron"];
+    const last = lowered.split(".").pop();
+    if (last !== lowered && last.length > 2 && !generic.includes(last)) {
+      const found = _desktopIdStemMap[last] ?? _startupClassMap[last] ?? _execBasenameMap[last];
+      if (found)
+        return found;
+    }
+
     // 5. Token overlap scoring as last resort — extract meaningful tokens from the appId
     //    and score against all desktop entries' names, ids, and exec basenames
-    const tokens = stripped.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/).filter(t => t.length > 2);
+    // Namespace parts are ignored, otherwise every "org.kde.*" window matches the first KDE app
+    const tokenize = s => s.split(/[^a-z0-9]+/).filter(t => t.length > 2 && !generic.includes(t));
+    const same = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a)));
+    const tokens = tokenize(stripped);
     if (tokens.length > 0) {
       let bestEntry = null;
       let bestScore = 0;
-      for (const [key, mapEntry] of Object.entries(_desktopIdStemMap)) {
-        const keyTokens = key.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/);
-        let overlap = 0;
-        for (const t of tokens) {
-          if (keyTokens.some(kt => kt === t || kt.includes(t) || t.includes(kt)))
-            overlap++;
-        }
-        const score = overlap / Math.max(tokens.length, keyTokens.length);
-        if (score > bestScore && score >= 0.5) {
-          bestScore = score;
-          bestEntry = mapEntry;
-        }
-      }
-      // Also check startupClassMap tokens
-      for (const [key, mapEntry] of Object.entries(_startupClassMap)) {
-        const keyTokens = key.replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/);
-        let overlap = 0;
-        for (const t of tokens) {
-          if (keyTokens.some(kt => kt === t || kt.includes(t) || t.includes(kt)))
-            overlap++;
-        }
-        const score = overlap / Math.max(tokens.length, keyTokens.length);
+      for (const [key, mapEntry] of Object.entries(_desktopIdStemMap).concat(Object.entries(_startupClassMap))) {
+        const keyTokens = tokenize(key);
+        const overlap = tokens.filter(t => keyTokens.some(kt => same(t, kt))).length;
+        const score = overlap / Math.max(tokens.length, keyTokens.length, 1);
         if (score > bestScore && score >= 0.5) {
           bestScore = score;
           bestEntry = mapEntry;
