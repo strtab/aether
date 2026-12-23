@@ -331,6 +331,22 @@ Singleton {
     return added;
   }
 
+  // Moves a listed path to the position of the shown item modelIndex. The model is updated at once:
+  // waiting for refresh() would show the old order for a moment after the drop.
+  function move(path, modelIndex) {
+    if (modelIndex < 0 || modelIndex >= _model.count)
+      return;
+    const list = root.configured.slice();
+    const from = list.indexOf(path);
+    const to = list.indexOf(_model.get(modelIndex).path);
+    if (from < 0 || to < 0 || from === to)
+      return;
+    list.splice(from, 1);
+    list.splice(to, 0, path);
+    root._write(list);
+    root._syncModel(list.filter(p => p in root._info));
+  }
+
   // Removes the path from the list only
   function remove(path) {
     root._write(root.configured.filter(p => p !== path));

@@ -356,13 +356,22 @@ Scope {
         dockRoot.hoverActive = true;
       }
 
-      function slotIndexAt(x) {
-        for (let i = 0; i < slotRepeater.count; i++) {
-          const item = slotRepeater.itemAt(i);
-          if (item && x >= item.x && x < item.x + item.width)
+      // Index of the slot of a repeater at x (row coordinates), clamped to the ends of the section
+      function indexIn(repeater, x) {
+        for (let i = 0; i < repeater.count; i++) {
+          const item = repeater.itemAt(i);
+          if (item && x < item.x + item.width)
             return i;
         }
-        return x < 0 ? 0 : Math.max(0, slotRepeater.count - 1);
+        return Math.max(0, repeater.count - 1);
+      }
+
+      function slotIndexAt(x) {
+        return dockRoot.indexIn(slotRepeater, x);
+      }
+
+      function fileSlotIndexAt(x) {
+        return dockRoot.indexIn(fileRepeater, x);
       }
 
       // Cursor offset from the center of the capsule, for a point in the drop area. Like hoverOffset it

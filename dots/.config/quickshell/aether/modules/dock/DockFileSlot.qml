@@ -50,7 +50,30 @@ Item {
   clip: slot.widthFactor < 1.0
   Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.widthFactor)
   Layout.fillHeight: true
-  z: slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0)
+  z: slot.sortKey === slot.dock.dragSourceIndex ? 100 : (slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0))
+
+  // ------------------------------------------------------------ drag shift
+
+  property real dragXOffset: 0
+  property real shiftOffset: {
+    const source = slot.dock.dragSourceIndex;
+    const target = slot.dock.dragTargetIndex;
+    if (source === -1 || target === -1 || slot.sortKey === source)
+      return 0;
+    if (source < target)
+      return (slot.sortKey > source && slot.sortKey <= target) ? -slot.dock.slotWidth : 0;
+    if (source > target)
+      return (slot.sortKey >= target && slot.sortKey < source) ? slot.dock.slotWidth : 0;
+    return 0;
+  }
+
+  Behavior on shiftOffset {
+    enabled: !slot.dock.dragSnap
+    NumberAnimation {
+      duration: Appearance.animation.hover.duration
+      easing.type: Easing.OutQuad
+    }
+  }
 
   // Slides aside for the gap while a file from another application is over the dock. A transform,
   // not a layout width: it moves smoothly in sub-pixel steps, and the capsule width stays the same
@@ -66,7 +89,7 @@ Item {
   }
 
   transform: Translate {
-    x: slot.gapOffset
+    x: (slot.sortKey === slot.dock.dragSourceIndex ? slot.dragXOffset : slot.shiftOffset) + slot.gapOffset
   }
 
   // ---------------------------------------------------------- magnification
@@ -105,7 +128,7 @@ Item {
   // ---------------------------------------------------------------- state
 
   readonly property bool menuTarget: slot.dock.menuOpen && slot.dock.menuFileKey === slot.slotKey
-  readonly property bool pressedLeft: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0
+  readonly property bool pressedLeft: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.isDragging
   readonly property bool dimmed: slot.menuTarget || slot.pressedLeft || slot.dropping
   readonly property bool desaturate: slot.dock.monochrome && !slot.isPreview
 
@@ -150,7 +173,70 @@ Item {
     id: mouseArea
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+    preventStealing: true
+
+    property point pressPos: Qt.point(0, 0)
+    property real grabX: 0
+    property bool isDragging: false
+    property bool dragOccurred: false
+
+    function endDrag() {
+      slot.dragXOffset = 0;
+      slot.dock.dragSourceIndex = -1;
+      slot.dock.dragTargetIndex = -1;
+      mouseArea.isDragging = false;
+    }
+
+    onPressed: mouse => {
+      if (mouse.button !== Qt.LeftButton)
+        return;
+      mouseArea.pressPos = Qt.point(mouse.x, mouse.y);
+      mouseArea.grabX = mouse.x;
+      mouseArea.isDragging = false;
+      mouseArea.dragOccurred = false;
+    }
+
+    // The trash stays at the end and cannot be dragged
+    onPositionChanged: mouse => {
+      if (slot.isTrash || !(mouse.buttons & Qt.LeftButton))
+        return;
+
+      if (!mouseArea.isDragging && Math.hypot(mouse.x - mouseArea.pressPos.x, mouse.y - mouseArea.pressPos.y) > 8) {
+        mouseArea.isDragging = true;
+        mouseArea.dragOccurred = true;
+        slot.dock.dragSourceIndex = slot.sortKey;
+        slot.dock.dragTargetIndex = slot.sortKey;
+      }
+
+      if (mouseArea.isDragging) {
+        const cursorX = slot.mapToItem(slot.parent, mouse.x, 0).x;
+        slot.dragXOffset = cursorX - slot.x - mouseArea.grabX;
+        slot.dock.dragTargetIndex = 1000 + slot.dock.fileSlotIndexAt(cursorX);
+      }
+    }
+
+    onReleased: mouse => {
+      if (mouse.button !== Qt.LeftButton || !mouseArea.isDragging)
+        return;
+      const source = slot.dock.dragSourceIndex;
+      const target = slot.dock.dragTargetIndex;
+      const path = slot.itemPath;
+      slot.dock.beginDragSettle();
+      mouseArea.endDrag();
+      if (target !== -1 && target !== source)
+        DockFiles.move(path, target - 1000);
+    }
+
+    onCanceled: {
+      mouseArea.endDrag();
+      mouseArea.dragOccurred = false;
+    }
+
     onClicked: mouse => {
+      if (mouseArea.dragOccurred) {
+        mouseArea.dragOccurred = false;
+        return;
+      }
       if (mouse.button === Qt.LeftButton)
         slot.activate();
       else
