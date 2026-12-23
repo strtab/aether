@@ -35,6 +35,10 @@ PopupWindow {
   // For example a dock slot attaches at its icon top, not at the top of the slot.
   property real anchorInset: 0
   property real menuWidth: 200
+  // Space between the menu border and the rows, px
+  property real padding: 6
+  // Corner radius of the background, concentric with the row highlight
+  property real radius: Appearance.rounding.small + root.padding
 
   // Children declared where the menu is used land in the menu column
   default property alias content: menuCol.data
@@ -99,7 +103,8 @@ PopupWindow {
   anchor.adjustment: PopupAdjustment.Slide
 
   implicitWidth: root.menuWidth
-  implicitHeight: menuCol.implicitHeight + 12
+  implicitHeight: menuCol.implicitHeight + root.padding * 2
+
   visible: root.open && root.anchorItem !== null && root.anchorWindow !== null
   color: "transparent"
 
@@ -117,18 +122,16 @@ PopupWindow {
     }
   }
 
-  Rectangle {
+  Squircle {
     anchors.fill: parent
-    color: Appearance.colors.colLayer1Base
-    border.width: 1
-    border.color: Appearance.colors.colLayer0Border
-    radius: Appearance.rounding.small
+    radius: root.radius
+    // color: Appearance.colors.colLayer1Base
   }
 
   ColumnLayout {
     id: menuCol
     anchors.fill: parent
-    anchors.margins: 6
+    anchors.margins: root.padding
     spacing: 2
 
     // The menu rows find their menu through this property (see PopupMenuItem)
