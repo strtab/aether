@@ -9,7 +9,7 @@ import qs.modules.common
 import qs.modules.common.functions
 import qs.modules.common.widgets
 
-// Window preview of an app slot: a live thumbnail per window of the app.
+// Window preview of an app slot: a thumbnail per window of the app. Only the hovered one is live.
 // A single header with the icon and the name of the app sits at the top of the panel.
 // It is drawn inside the dock window. A popup window would be a separate Wayland surface, and
 // creating one under the pointer while the dock auto-hides interferes with the reveal.
@@ -248,7 +248,9 @@ Item {
             width: view.sized ? Math.round(view.sourceSize.width * view.fit) : thumb.width
             height: view.sized ? Math.round(view.sourceSize.height * view.fit) : thumb.height
             captureSource: card.closing ? null : card.toplevel
-            live: true
+            // One frame is captured when the source is set. Continuous capture only for the card
+            // under the pointer or being dragged.
+            live: card.hovered || card.dragged
             opacity: view.hasContent ? 1 : 0
 
             Behavior on opacity {
