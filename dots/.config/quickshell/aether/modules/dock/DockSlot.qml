@@ -253,7 +253,7 @@ Item {
       iconSource: slot.app.icon
       resetToken: DockApps.iconEpoch
       // Fixed raster size so magnification and resizing do not reload the image
-      sourceSize: Qt.size(slot.dock.rasterSize, slot.dock.rasterSize)
+      rasterSize: slot.dock.rasterSize
 
       layer.smooth: true
       layer.mipmap: true

@@ -86,6 +86,15 @@ Image {
   fillMode: Image.PreserveAspectFit
   // The url of a theme icon stays the same after a theme change, a cached pixmap would be reused
   cache: false
+  // Keeps the old picture on screen until the new one is loaded
+  retainWhileLoading: true
+
+  // Raster size of the icon, set by the owner instead of sourceSize
+  property real rasterSize: 0
+  // A change of sourceSize loads the same url again. One pixel is added and removed in turn.
+  property bool _altSize: false
+  readonly property int _side: Math.round(root.rasterSize) + (root._altSize ? 1 : 0)
+  sourceSize: Qt.size(root._side, root._side)
   antialiasing: true
   asynchronous: true
   mipmap: true
@@ -101,14 +110,12 @@ Image {
     root._epoch++;
   }
 
-  // Loads the same source again: blank it, the retry timer restores it
+  // The icon theme changed: start the chain over and request the picture again
   Connections {
     target: MaterialThemeLoader
     function onIconEpochChanged() {
       root.reset();
-      root.blanked = true;
-      retryTimer.interval = 50;
-      retryTimer.restart();
+      root._altSize = !root._altSize;
     }
   }
 

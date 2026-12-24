@@ -135,7 +135,7 @@ Item {
         height: root.headerIconSize
         iconSource: root.app?.icon ?? ""
         resetToken: DockApps.iconEpoch
-        sourceSize: Qt.size(42, 42)
+        rasterSize: 42
       }
       StyledRectangularShadow {
         target: headerIcon
