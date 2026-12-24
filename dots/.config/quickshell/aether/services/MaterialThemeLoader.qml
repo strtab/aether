@@ -14,6 +14,65 @@ Singleton {
   id: root
   property string filePath: Directories.generatedMaterialThemePath
 
+  // Bumped when a new icon theme is fully applied. Items that show theme icons reload on it.
+  property int iconEpoch: 0
+  property var _iconTheme: null
+  property bool _iconsPending: false
+  property bool _updateFinished: false
+
+  // End-of-update check. finished is true when kde-material-you-colors reports that it is done.
+  function checkIconTheme(finished) {
+    if (finished)
+      root._updateFinished = true;
+    kdeglobalsFile.reload();
+  }
+
+  function _readIconTheme(content) {
+    const theme = /^\[Icons\][^\[]*?^Theme=(.*)$/m.exec(content)?.[1]?.trim() ?? "";
+    if (theme !== root._iconTheme) {
+      const initial = root._iconTheme === null;
+      root._iconTheme = theme;
+      if (!initial) {
+        // Makes the KDE platform theme of this process reread kdeglobals
+        Quickshell.execDetached(["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:4", "int32:0"]);
+        root._iconsPending = true;
+        // Fallback delay for changes made by tools that do not report the end
+        iconSettleTimer.interval = 3000;
+        iconSettleTimer.restart();
+      }
+    }
+    if (root._updateFinished && root._iconsPending) {
+      iconSettleTimer.interval = 300;
+      iconSettleTimer.restart();
+    }
+    root._updateFinished = false;
+  }
+
+  FileView {
+    id: kdeglobalsFile
+    path: Directories.kdeglobalsPath
+    watchChanges: true
+    onFileChanged: root.checkIconTheme(false)
+    onLoaded: root._readIconTheme(this.text())
+  }
+
+  Timer {
+    id: iconSettleTimer
+    onTriggered: {
+      root._iconsPending = false;
+      root.iconEpoch++;
+    }
+  }
+
+  // Called by on_change_hook in kde-material-you-colors/config.conf
+  IpcHandler {
+    target: "themeService"
+
+    function applied(): void {
+      root.checkIconTheme(true);
+    }
+  }
+
   function reapplyTheme() {
     themeFileView.reload();
   }

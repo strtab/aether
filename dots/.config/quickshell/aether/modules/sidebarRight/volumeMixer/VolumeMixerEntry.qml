@@ -21,6 +21,7 @@ Item {
         spacing: 6
 
         Image {
+          IconReload {}
             property real size: 36
             Layout.alignment: Qt.AlignHCenter | Qt.AlignVCenter
             visible: source != ""

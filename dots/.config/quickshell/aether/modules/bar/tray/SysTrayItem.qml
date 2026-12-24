@@ -74,6 +74,7 @@ RippleButton {
   }
 
   IconImage {
+    IconReload {}
     id: trayIcon
     visible: !Config.options.tray.monochromeIcons
     source: root.item.icon

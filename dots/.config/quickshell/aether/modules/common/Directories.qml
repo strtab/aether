@@ -46,6 +46,7 @@ Singleton {
   readonly property string appKillScriptPath: FileUtils.trimFileProtocol(`${Directories.scriptPath}/apps/kill.py`)
   readonly property string appBadgeReaderScriptPath: FileUtils.trimFileProtocol(`${Directories.scriptPath}/apps/badge_reader.py`)
 
+  readonly property string kdeglobalsPath: FileUtils.trimFileProtocol(`${Directories.config}/kdeglobals`)
   readonly property string shellOverridesPath: FileUtils.trimFileProtocol(`${Directories.config}/hypr/hyprland/shellOverrides/main.lua`)
   readonly property string animOverridesPath: FileUtils.trimFileProtocol(`${Directories.config}/hypr/hyprland/shellOverrides/animations.lua`)
 

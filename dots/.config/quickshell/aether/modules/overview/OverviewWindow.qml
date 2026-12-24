@@ -1,4 +1,5 @@
 pragma ComponentBehavior: Bound
+import qs.modules.common.widgets
 import qs
 import qs.services
 import qs.modules.common
@@ -130,6 +131,7 @@ Item { // Window
       width: iconSize
       height: iconSize
       sourceSize: Qt.size(iconSize, iconSize)
+      IconReload {}
 
       Behavior on width {
         animation: Appearance.animation.elementMoveEnter.numberAnimation.createObject(this)

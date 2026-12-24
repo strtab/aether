@@ -537,6 +537,13 @@ Singleton {
   }
 
   Connections {
+    target: MaterialThemeLoader
+    function onIconEpochChanged() {
+      root.scheduleRebuild();
+    }
+  }
+
+  Connections {
     target: AppSearch
     function onListChanged() {
       root.iconEpoch++;
@@ -835,43 +842,6 @@ Singleton {
     for (const node of nodes) {
       if (node.audio)
         node.audio.muted = muted;
-    }
-  }
-
-  // ------------------------------------------------------------- icon theme
-
-  // Bumped after the icon theme changed. Dock icons reload on it.
-  property int themeEpoch: 0
-  property var _iconTheme: null
-
-  FileView {
-    path: `${Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config"}/kdeglobals`
-    watchChanges: true
-    onFileChanged: this.reload()
-    onLoaded: root._checkIconTheme(this.text())
-  }
-
-  function _checkIconTheme(text) {
-    const theme = /^\[Icons\][^\[]*?^Theme=(.*)$/m.exec(text)?.[1]?.trim() ?? "";
-    if (theme === root._iconTheme)
-      return;
-    const initial = root._iconTheme === null;
-    root._iconTheme = theme;
-    if (initial)
-      return;
-    // KGlobalSettings.notifyChange(IconChanged): makes the KDE platform theme reread kdeglobals,
-    // also when the tool that wrote the file did not send the signal
-    Quickshell.execDetached(["dbus-send", "--session", "--type=signal", "/KGlobalSettings", "org.kde.KGlobalSettings.notifyChange", "int32:4", "int32:0"]);
-    themeTimer.restart();
-  }
-
-  // Gives Qt time to switch the theme before the icons are requested again
-  Timer {
-    id: themeTimer
-    interval: 800
-    onTriggered: {
-      root.themeEpoch++;
-      root.scheduleRebuild();
     }
   }
 

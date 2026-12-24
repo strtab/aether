@@ -18,8 +18,18 @@ PopupMenu {
   property string screenName: ""
   readonly property var app: DockApps.itemFor(root.appId)
 
+  // True while the data of the menu rows is needed. A row closes the menu before it emits
+  // triggered, so this is cleared later, after the handler has used the data.
+  property bool live: false
+  onOpenChanged: {
+    if (root.open)
+      root.live = true;
+    else
+      Qt.callLater(() => root.live = root.open);
+  }
+
   // Playback streams of the app, empty when it has none
-  readonly property var audioNodes: DockApps.audioNodes(root.app)
+  readonly property var audioNodes: root.live ? DockApps.audioNodes(root.app) : []
 
   function openForApp(id, slot) {
     DockApps.refreshAudioOwners();
@@ -52,7 +62,7 @@ PopupMenu {
 
   PopupMenuItem {
     label: Translation.tr("Move to this workspace")
-    visible: DockApps.awayClients(root.app.toplevels, root.screenName).length > 0
+    visible: root.live && DockApps.awayClients(root.app.toplevels, root.screenName).length > 0
     onTriggered: DockApps.moveHere(root.app.toplevels, root.screenName)
   }
 

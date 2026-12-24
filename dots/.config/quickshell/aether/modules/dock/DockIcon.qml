@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import qs.services
 
 // Dock icon that recovers on its own.
 // After a shell reload the icon provider can answer before the icon theme is ready, the Image
@@ -102,8 +103,8 @@ Image {
 
   // Loads the same source again: blank it, the retry timer restores it
   Connections {
-    target: DockApps
-    function onThemeEpochChanged() {
+    target: MaterialThemeLoader
+    function onIconEpochChanged() {
       root.reset();
       root.blanked = true;
       retryTimer.interval = 50;

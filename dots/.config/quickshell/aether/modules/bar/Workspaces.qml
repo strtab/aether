@@ -241,6 +241,7 @@ Item {
             opacity: !Config.options?.bar.workspaces.showAppIcons ? 0 : (workspaceButtonBackground.biggestWindow && !root.showNumbers && Config.options?.bar.workspaces.showAppIcons) ? 1 : workspaceButtonBackground.biggestWindow ? workspaceIconOpacityShrinked : 0
             visible: opacity > 0
             IconImage {
+              IconReload {}
               id: mainAppIcon
               anchors.bottom: parent.bottom
               anchors.right: parent.right

@@ -67,6 +67,7 @@ Rectangle {
                     active: root.showIcon
                     visible: active
                     sourceComponent: IconImage {
+                      IconReload {}
                         implicitSize: Typography.pixelSize.larger
                         source: Quickshell.iconPath(AppSearch.guessIcon(root.text), "image-missing")
                     }

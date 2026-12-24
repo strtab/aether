@@ -79,6 +79,48 @@ Singleton {
         }, null);
     }
 
+    // Events that change nothing that is queried here
+    readonly property var _ignoredEvents: ["screencast", "screencastv2", "activelayout", "submap", "bell", "ignoregrouplock", "lockgroups"]
+    // Queries that are waiting for the next flush
+    property var _dirty: ({})
+
+    // Events that arrive together share one flush. A shorter delay overrides a pending longer one,
+    // later events never push a pending flush further away.
+    function _schedule(parts, delay) {
+        for (const part of parts)
+            root._dirty[part] = true;
+        if (!flushTimer.running || delay < flushTimer.interval) {
+            flushTimer.interval = delay;
+            flushTimer.restart();
+        }
+    }
+
+    function _flush() {
+        const processes = {
+            clients: [getClients],
+            monitors: [getMonitors],
+            layers: [getLayers],
+            workspaces: [getWorkspaces, getActiveWorkspace]
+        };
+        const waiting = {};
+        for (const part in root._dirty) {
+            // A running Process ignores "running = true": keep the part and try again,
+            // otherwise the change made after its start would be lost
+            if (processes[part].some(p => p.running))
+                waiting[part] = true;
+            else
+                processes[part].forEach(p => p.running = true);
+        }
+        root._dirty = waiting;
+        if (Object.keys(waiting).length > 0)
+            flushTimer.restart();
+    }
+
+    Timer {
+        id: flushTimer
+        onTriggered: root._flush()
+    }
+
     Component.onCompleted: {
         updateAll();
     }
@@ -88,8 +130,18 @@ Singleton {
 
         function onRawEvent(event) {
             // console.log("Hyprland raw event:", event.name);
-            if (["openlayer", "closelayer", "screencast"].includes(event.name)) return;
-            updateAll()
+            const name = event.name;
+            if (root._ignoredEvents.includes(name))
+                return;
+            if (name === "openlayer" || name === "closelayer")
+                root._schedule(["layers"], 100);
+            else if (name === "windowtitle" || name === "windowtitlev2")
+                // Terminals with a spinner in the title send these all the time
+                root._schedule(["clients"], 250);
+            else if (name === "activewindow" || name === "activewindowv2" || name === "urgent")
+                root._schedule(["clients"], 30);
+            else
+                root._schedule(["clients", "monitors", "layers", "workspaces"], 30);
         }
     }
 

@@ -8,6 +8,7 @@ import qs.modules.common.functions
 // License: GPLv3
 
 StyledImage {
+  IconReload {}
     id: root
     required property var fileModelData
     asynchronous: true
