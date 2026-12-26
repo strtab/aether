@@ -429,7 +429,7 @@ Singleton {
   }
 
   sizes: QtObject {
-    property real baseBarHeight: 35
+    property real baseBarHeight: 30
     property real barHeight: baseBarHeight
     property real elevationMargin: 10
     property real fabShadowRadius: 5

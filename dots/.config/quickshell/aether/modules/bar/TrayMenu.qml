@@ -69,15 +69,6 @@ PopupMenu {
     }
   }
 
-  PopupMenuItem {
-    visible: root.path.length === 0 && (root.trayItem?.id ?? "").length > 0
-    label: TrayService.isPinned(root.trayItem?.id ?? "") ? Translation.tr("Unpin") : Translation.tr("Pin")
-    onTriggered: TrayService.togglePin(root.trayItem.id)
-  }
-  PopupMenuSeparator {
-    visible: root.path.length === 0
-  }
-
   Repeater {
     model: opener.children
     delegate: PopupMenuItem {
@@ -100,7 +91,7 @@ PopupMenu {
       opacity: entry.separator || entry.enabled ? 1 : 0.45
       keepOpen: entry.modelData.hasChildren
       label: entry.separator ? "" : entry.modelData.text
-      labelLeftMargin: entry.checkable || entry.hasIcon ? 32 : 10
+      labelLeftMargin: 24
       labelRightMargin: entry.modelData.hasChildren ? 28 : 10
       onTriggered: {
         if (entry.modelData.hasChildren)
@@ -120,10 +111,10 @@ PopupMenu {
       MaterialSymbol {
         visible: entry.checkable
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: 3
         anchors.verticalCenter: parent.verticalCenter
         text: entry.checkable ? entry.mark : ""
-        iconSize: 12
+        iconSize: 14
         color: Appearance.colors.colOnLayer1
       }
       IconImage {

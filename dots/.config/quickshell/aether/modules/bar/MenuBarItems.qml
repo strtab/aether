@@ -29,7 +29,6 @@ Singleton {
     { "key": "toggle:powerProfile", "label": Translation.tr("Power Profile") },
     { "key": "toggle:easyEffects", "label": Translation.tr("EasyEffects") },
     { "key": "toggle:musicRecognition", "label": Translation.tr("Identify Music") },
-    { "key": "toggle:cloudflareWarp", "label": Translation.tr("Cloudflare WARP") },
     { "key": "toggle:onScreenKeyboard", "label": Translation.tr("Virtual Keyboard") },
     { "key": "toggle:screenSnip", "label": Translation.tr("Screen snip") },
     { "key": "toggle:colorPicker", "label": Translation.tr("Color picker") },
@@ -38,7 +37,7 @@ Singleton {
   ]
 
   // Toggles that switch a special mode: their icon stays highlighted while they are on
-  readonly property var modeToggles: ["nightLight", "idleInhibitor", "powerProfile", "easyEffects", "musicRecognition", "cloudflareWarp", "onScreenKeyboard"]
+  readonly property var modeToggles: ["nightLight", "idleInhibitor", "powerProfile", "easyEffects", "musicRecognition", "onScreenKeyboard"]
 
   // Saved order without repeated entries
   readonly property var saved: [...new Set(Array.from(Config.options.bar.statusItems))]

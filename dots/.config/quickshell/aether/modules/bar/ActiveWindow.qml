@@ -39,7 +39,7 @@ Item {
       Layout.fillWidth: true
       elide: Text.ElideRight
       style: Typography.style.menubar
-      font.weight: Font.Bold // Application name, as in the macOS menu bar
+      font.weight: Font.Bold
       color: Appearance.colors.onMenubarBackground
       text: root.focusingThisMonitor && root.activeWindow?.activated && root.biggestWindow ? (root.clear(root.activeWindow?.appId)) : (root.clear(root.biggestWindow?.class)) ?? `${Translation.tr("Workspace")} ${monitor?.activeWorkspace?.id ?? 1}`
     }

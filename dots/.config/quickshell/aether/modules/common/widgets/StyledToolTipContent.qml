@@ -33,7 +33,7 @@ Item {
       id: tooltipTextObject
       anchors.centerIn: parent
       text: root.text
-      style: Typography.style.caption2
+      style: Typography.style.menu
       // font.hintingPreference: Font.PreferNoHinting // Prevent shaky text
       color: Appearance?.colors.colOnTooltip
       wrapMode: Text.Wrap

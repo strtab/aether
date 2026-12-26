@@ -12,23 +12,10 @@ Singleton {
 
   property QtObject family: QtObject {
     property string main: Config.options.appearance.typography.main
-    property string numbers: Config.options.appearance.typography.numbers
     property string title: Config.options.appearance.typography.title
     property string iconMaterial: "Material Symbols Rounded"
     property string iconNerd: Config.options.appearance.typography.iconNerd
     property string monospace: Config.options.appearance.typography.monospace
-  }
-  property QtObject variableAxes: QtObject {
-    property var main: ({
-        "wght": 450,
-        "wdth": 100
-      })
-    property var numbers: ({
-        "wght": 450
-      })
-    property var title: ({ // Slightly bold weight for title
-        "wght": 550 // Weight (Lowered to compensate for increased grade)
-      })
   }
   property QtObject pixelSize: QtObject {
     property int smaller: Math.round(12 * root.fontSizeScale)
@@ -96,8 +83,8 @@ Singleton {
       property string family: root.family.main
     }
     property QtObject menubar: QtObject {
-      property real pointSize: Math.round(11 * root.fontSizeScale)
-      property int weight: Font.Medium
+      property real pointSize: Math.round(10 * root.fontSizeScale)
+      property int weight: Font.DemiBold
       property string family: root.family.main
     }
     property QtObject menu: QtObject {

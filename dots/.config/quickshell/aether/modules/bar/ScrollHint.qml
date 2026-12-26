@@ -43,19 +43,19 @@ Revealer { // Scroll hint
       spacing: -5
       MaterialSymbol {
         text: "keyboard_arrow_up"
-        iconSize: 14
+        iconSize: 9
         color: root.color
       }
       MaterialSymbol {
         text: root.icon
-        iconSize: 14
+        iconSize: 9
         anchors.leftMargin: 10
         anchors.rightMargin: 10
         color: root.color
       }
       MaterialSymbol {
         text: "keyboard_arrow_down"
-        iconSize: 14
+        iconSize: 9
         color: root.color
       }
     }

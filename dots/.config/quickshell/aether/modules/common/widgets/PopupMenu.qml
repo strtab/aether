@@ -30,7 +30,7 @@ PopupWindow {
   // Side of anchorItem the menu opens towards: Edges.Top, Edges.Bottom, Edges.Left or Edges.Right
   property int edge: Edges.Top
   // Distance between the attach point and the menu, px
-  property real gap: 10
+  property real gap: 0
   // Moves the attach point from the edge of anchorItem towards its inside, px.
   // For example a dock slot attaches at its icon top, not at the top of the slot.
   property real anchorInset: 0
@@ -38,7 +38,7 @@ PopupWindow {
   // Space between the menu border and the rows, px
   property real padding: 6
   // Corner radius of the background, concentric with the row highlight
-  property real radius: Appearance.rounding.small + root.padding
+  property real radius: Appearance.rounding.normal + root.padding
 
   // Children declared where the menu is used land in the menu column
   default property alias content: menuCol.data
@@ -132,7 +132,7 @@ PopupWindow {
     id: menuCol
     anchors.fill: parent
     anchors.margins: root.padding
-    spacing: 2
+    spacing: 0
 
     // The menu rows find their menu through this property (see PopupMenuItem)
     readonly property var popupMenu: root

@@ -150,10 +150,6 @@ Slider {
     StyledToolTip {
       extraVisibleCondition: root.pressed
       text: root.tooltipContent
-      font {
-        family: Typography.family.numbers
-        variableAxes: Typography.variableAxes.numbers
-      }
     }
   }
 

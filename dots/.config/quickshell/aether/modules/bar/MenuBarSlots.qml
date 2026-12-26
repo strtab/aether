@@ -34,6 +34,8 @@ Item {
   }
   readonly property bool busy: root.dragSourceIndex !== -1 || root.menus.some(menu => menu.open)
 
+  property int spacing: 10
+
   // Emitted when the menus of the bar outside of this item have to close
   signal closeOtherMenus
 
@@ -162,6 +164,7 @@ Item {
     Row {
       id: row
       height: content.height
+      spacing: root.spacing
 
       Repeater {
         id: repeater
@@ -190,26 +193,21 @@ Item {
   SoundMenu {
     id: soundMenu
     edge: Edges.Bottom
-    gap: 4
   }
 
   BluetoothMenu {
     id: bluetoothMenu
     edge: Edges.Bottom
-    gap: 4
   }
 
   TrayMenu {
     id: trayMenu
     edge: Edges.Bottom
-    gap: 4
   }
 
   PopupMenu {
     id: overflowMenu
     edge: Edges.Bottom
-    gap: 4
-    menuWidth: 220
 
     Repeater {
       model: ScriptModel {
@@ -251,17 +249,12 @@ Item {
   PopupMenu {
     id: slotMenu
     edge: Edges.Bottom
-    gap: 4
+    menuWidth: 85
 
     readonly property Item slot: slotMenu.anchorItem
 
     PopupMenuItem {
-      label: Translation.tr("Configure…")
-      visible: (slotMenu.slot?.toggle ?? null) !== null && MenuBarItems.hasSettings(slotMenu.slot.name, slotMenu.slot.toggle)
-      onTriggered: MenuBarItems.openSettings(slotMenu.slot.name, slotMenu.slot.toggle)
-    }
-    PopupMenuItem {
-      label: slotMenu.slot?.kind === "tray" ? Translation.tr("Move to overflow") : Translation.tr("Remove from menu bar")
+      label: Translation.tr("Remove")
       onTriggered: MenuBarItems.remove(slotMenu.slot.key)
     }
   }
@@ -270,8 +263,7 @@ Item {
   PopupMenu {
     id: editMenu
     edge: Edges.Bottom
-    gap: 4
-    menuWidth: 220
+    menuWidth: 200
 
     Repeater {
       model: MenuBarItems.catalog

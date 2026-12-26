@@ -24,7 +24,6 @@ TextField {
     family: Typography.family.main
     pixelSize: Typography.pixelSize.small
     hintingPreference: Font.PreferFullHinting
-    variableAxes: Typography.variableAxes.main
   }
 
   Keys.onPressed: event => {

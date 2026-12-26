@@ -88,17 +88,11 @@ Singleton {
         property bool extraBackgroundTint: true
         property int fakeScreenRounding: 1 // 0: None | 1: Always | 2: When not fullscreen
         property JsonObject typography: JsonObject {
-          property string main: "Google Sans Flex"
-          property string numbers: "Inter Display"
+          property string main: "Inter"
           property string title: "Google Sans 17pt"
           property string iconNerd: "JetBrains Mono NF"
           property string monospace: "JetBrains Mono NF"
           property real sizeScale: 1.0
-          property JsonObject variableAxes: JsonObject {
-            property int wght: 300
-            property int wdth: 105
-            property int grad: 175
-          }
         }
         property JsonObject transparency: JsonObject {
           property bool enable: false

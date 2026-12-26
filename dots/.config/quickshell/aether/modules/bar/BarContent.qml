@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Services.UPower
 import qs
@@ -12,7 +13,8 @@ import qs.modules.common.functions
 Item { // Bar content region
   id: root
 
-  property int itemSpacing: 10
+  property int itemSpacing: 5
+  property int sideSpacing: 15
   // A menu is open or a slot is dragged: an auto-hidden bar has to stay on screen
   readonly property bool busy: powerMenu.open || statusSlots.busy
 
@@ -77,10 +79,10 @@ Item { // Bar content region
       bottom: parent.bottom
       left: parent.left
       right: trailingGroup.left
-      leftMargin: root.itemSpacing
+      leftMargin: root.sideSpacing
       rightMargin: root.itemSpacing
     }
-    spacing: root.itemSpacing
+    spacing: root.sideSpacing - 4
 
     BarButton {
       id: powerButton
@@ -91,10 +93,25 @@ Item { // Bar content region
         powerMenu.toggleFor(powerButton);
       }
 
-      MaterialSymbol {
-        text: "power_settings_new"
-        iconSize: 14
-        color: powerButton.color
+      Item {
+        width: 14
+        height: 14
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+
+        Image {
+          id: icon
+          anchors.fill: parent
+          source: `${Directories.assetsPath}/icons/nixos-lambda.svg`
+          sourceSize: Qt.size(parent.width, parent.height)
+          visible: false
+        }
+
+        ColorOverlay {
+          anchors.fill: icon
+          source: icon
+          color: "#ffffff"
+        }
       }
     }
     Workspaces {
@@ -141,12 +158,13 @@ Item { // Bar content region
       top: parent.top
       bottom: parent.bottom
       right: parent.right
-      rightMargin: root.itemSpacing
+      rightMargin: root.sideSpacing
     }
     spacing: 2
 
     MenuBarSlots {
       id: statusSlots
+      spacing: root.itemSpacing
       Layout.fillHeight: true
       onCloseOtherMenus: powerMenu.dismiss()
     }
@@ -163,7 +181,7 @@ Item { // Bar content region
       onRightClicked: statusSlots.toggleEditMenu(controlCenterButton)
 
       MaterialSymbol {
-        text: "tune"
+        text: "view_cozy"
         iconSize: 14
         color: controlCenterButton.color
       }
@@ -189,22 +207,32 @@ Item { // Bar content region
   PopupMenu {
     id: powerMenu
     edge: Edges.Bottom
-    gap: 4
-    menuWidth: 240
+    gap: 0
+    menuWidth: 220
 
-    PopupMenuItem {
-      label: Translation.tr("Lock screen")
-      onTriggered: Session.lock()
-    }
     PopupMenuItem {
       label: Translation.tr("Sleep")
       onTriggered: Session.suspend()
     }
+    PopupMenuItem {
+      label: Translation.tr("Restart...")
+      onTriggered: Session.suspend()
+    }
+    PopupMenuItem {
+      label: Translation.tr("Shut Down...")
+      onTriggered: Session.suspend()
+    }
+    PopupMenuItem {
+      label: Translation.tr("Reboot to firmware...")
+      onTriggered: Session.suspend()
+    }
     PopupMenuSeparator {}
     PopupMenuItem {
-      // The session screen asks for the action, and shows the running download warnings
-      label: Translation.tr("Shut down, restart, log out…")
-      onTriggered: GlobalStates.sessionOpen = true
+      label: Translation.tr("Lock Screen")
+      onTriggered: Session.lock()
+    }
+    PopupMenuItem {
+      label: Translation.tr("Log Out")
     }
   }
 }

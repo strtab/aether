@@ -102,8 +102,8 @@ Item {
     Item {
       id: trayIconBox
       readonly property bool tinted: Config.options.tray.monochromeIcons || slot.lit
-      implicitWidth: 18
-      implicitHeight: 18
+      implicitWidth: 16
+      implicitHeight: 16
 
       IconImage {
         id: trayIcon
@@ -167,16 +167,6 @@ Item {
       slot.trayItem?.activate();
   }
 
-  PopupToolTip {
-    extraVisibleCondition: text.length > 0 && slot.hovered && !slot.bar.busy
-    anchorEdges: Edges.Bottom
-    text: {
-      if (slot.kind === "tray")
-        return slot.trayItem ? TrayService.getTooltipForItem(slot.trayItem) : "";
-      return slot.toggle?.tooltipText ?? "";
-    }
-  }
-
   // ----------------------------------------------------------------- input
 
   MouseArea {
@@ -185,7 +175,7 @@ Item {
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     preventStealing: true
-    cursorShape: area.isDragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+    cursorShape: area.isDragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
 
     property point pressPos: Qt.point(0, 0)
     property bool isDragging: false
