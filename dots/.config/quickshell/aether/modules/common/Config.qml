@@ -179,6 +179,7 @@ Singleton {
         property JsonObject foreground: JsonObject {
           property int style: 1 // 0: Auto color | 1: Plain color
           property color color: "#000000"
+          property string highlightColor: "" // Hovered and active menu bar items. Empty: derived from the theme accent
         }
         property JsonObject background: JsonObject {
           property bool enable: false
@@ -212,6 +213,8 @@ Singleton {
           property bool enable: true
           property bool showDate: true
         }
+        // Menu bar extras from left to right, reordered by dragging. Tray icons ("tray:<id>") are added automatically.
+        property list<string> statusItems: ["toggle:idleInhibitor", "toggle:mic", "toggle:bluetooth", "toggle:network", "toggle:audio", "indicator:keyboard", "indicator:battery"]
       }
 
       property JsonObject battery: JsonObject {

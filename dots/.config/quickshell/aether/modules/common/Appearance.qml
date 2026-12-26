@@ -195,6 +195,18 @@ Singleton {
     // Menubar
     property color colMenubarBackground: (Config.options.bar?.background?.style === 0 ? (Appearance.colors.colLayer0) : Config.options.bar?.background?.style === 1 ? (Config.options.bar?.background?.color) : ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)) ?? Appearance.colors.colLayer0
     property color onMenubarBackground: Config.options.bar?.foreground?.style === 1 ? (Config.options.bar?.foreground?.color) : (Config.options.bar?.background?.enable ? (Config.options.bar?.background?.style === 0 ? (Appearance.m3colors.m3onBackground) : Config.options.bar?.background?.style === 1 ? ColorUtils.adaptColor(Config.options.bar?.background?.color) : Appearance.m3colors.m3onBackground) : Appearance.m3colors.m3onBackground)
+    // Menu bar items light up their icon or text instead of drawing a button background
+    property color colMenubarHighlight: {
+      const custom = Config.options.bar?.foreground?.highlightColor ?? "";
+      if (custom.length > 0)
+        return custom;
+      // Neutral palettes have a greyish primary: keep its hue, force enough saturation to be seen
+      const primary = root.colors.colPrimary;
+      const lightness = root.colors.onMenubarBackground.hslLightness > 0.5 ? 0.75 : 0.45;
+      // A pure grey has no usable hue, fall back to the macOS blue
+      const hue = primary.hslSaturation < 0.08 ? 0.58 : primary.hslHue;
+      return Qt.hsla(hue, Math.max(primary.hslSaturation, 0.75), lightness, 1);
+    }
     //Squircle
     property color colSquircleBorder: "#000000"
     property color colSquircleBorderInner: "#353535"

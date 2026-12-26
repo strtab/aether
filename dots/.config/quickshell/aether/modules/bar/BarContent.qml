@@ -13,7 +13,14 @@ import qs.modules.common.functions
 Item { // Bar content region
   id: root
 
-  property int itemSpacing: 22
+  property int itemSpacing: 10
+  // A menu is open or a slot is dragged: an auto-hidden bar has to stay on screen
+  readonly property bool busy: powerMenu.open || statusSlots.busy
+
+  function closeMenus() {
+    powerMenu.dismiss();
+    statusSlots.dismissMenus();
+  }
 
   // Background shadow
   Loader {
@@ -63,29 +70,38 @@ Item { // Bar content region
     }
   }
 
-  RowLayout {
+  RowLayout { // Left side: power button and the active application
     id: leadingGroup
-    anchors.fill: parent
-    spacing: itemSpacing
 
     anchors {
       top: parent.top
       bottom: parent.bottom
       left: parent.left
-      right: trailing.left
+      right: trailingGroup.left
+      leftMargin: root.itemSpacing
+      rightMargin: root.itemSpacing
     }
+    spacing: root.itemSpacing
 
+    BarButton {
+      id: powerButton
+      Layout.fillHeight: true
+      active: powerMenu.open
+      onClicked: {
+        statusSlots.dismissMenus();
+        powerMenu.toggleFor(powerButton);
+      }
+
+      MaterialSymbol {
+        text: "power_settings_new"
+        iconSize: 14
+        color: powerButton.color
+      }
+    }
     Workspaces {
       visible: Config.options?.bar?.workspaces?.enable
-      Layout.leftMargin: Config.options?.bar?.workspaces?.enable ? root.itemSpacing : 0
     }
     ActiveWindow {
-      Layout.leftMargin: Config.options?.bar?.workspaces?.enable ? 0 : root.itemSpacing
-      Layout.rightMargin: root.itemSpacing
-      Layout.fillWidth: true
-      Layout.fillHeight: true
-    }
-    Item { // Filler
       Layout.fillWidth: true
       Layout.fillHeight: true
     }
@@ -119,127 +135,84 @@ Item { // Bar content region
     }
   }
 
-  RowLayout {
+  RowLayout { // Right side: menu bar extras, control center and clock
     id: trailingGroup
-    anchors.fill: parent
-    layoutDirection: Qt.RightToLeft
-    spacing: 0
 
     anchors {
       top: parent.top
       bottom: parent.bottom
       right: parent.right
+      rightMargin: root.itemSpacing
+    }
+    spacing: 2
+
+    SysTray { // Overflow popup only, the pinned icons are slots
+      visible: TrayService.unpinnedItems.length > 0
+      pinnedItems: []
+      implicitHeight: 24
+      Layout.alignment: Qt.AlignVCenter
     }
 
-    RippleButton { // Clock
+    MenuBarSlots {
+      id: statusSlots
+      Layout.fillHeight: true
+      onCloseOtherMenus: powerMenu.dismiss()
+    }
+
+    BarButton { // Control center (right sidebar)
+      id: controlCenterButton
+      Layout.fillHeight: true
+      active: GlobalStates.sidebarRightOpen || statusSlots.editing
+      tooltipText: Translation.tr("Control center | Right-click to edit the menu bar")
+      onClicked: {
+        root.closeMenus();
+        GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
+      }
+      onRightClicked: statusSlots.toggleEditMenu(controlCenterButton)
+
+      MaterialSymbol {
+        text: "tune"
+        iconSize: 14
+        color: controlCenterButton.color
+      }
+    }
+
+    BarButton { // Clock
+      id: clockButton
       visible: Config.options.bar?.clock?.enable
-
-      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-      Layout.fillWidth: false
-      Layout.rightMargin: root.itemSpacing
-      Layout.leftMargin: 10
-
-      implicitWidth: clockWidget.width
-      implicitHeight: clockWidget.height - 5
-
-      buttonRadius: Appearance.rounding.large
-      colBackground: "transparent"
-      colBackgroundHover: Appearance.colors.colLayer1Hover
-      colRipple: Appearance.colors.colLayer1Active
-      colBackgroundToggled: Appearance.colors.colSecondaryContainer
-      colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-      colRippleToggled: Appearance.colors.colSecondaryContainerActive
-      toggled: GlobalStates.notificationCenterOpen
-
-      onPressed: {
+      Layout.fillHeight: true
+      active: GlobalStates.notificationCenterOpen
+      onClicked: {
+        root.closeMenus();
         GlobalStates.notificationCenterOpen = !GlobalStates.notificationCenterOpen;
       }
 
       ClockWidget {
-        id: clockWidget
-        anchors.centerIn: parent
+        color: clockButton.color
       }
     }
+  }
 
-    RippleButton { // Indicators
-      id: rightSidebarButton
+  // The left-most menu, in the place of the Apple menu
+  PopupMenu {
+    id: powerMenu
+    edge: Edges.Bottom
+    gap: 4
+    menuWidth: 240
 
-      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-      Layout.rightMargin: Config.options.bar?.clock?.enable ? 0 : root.itemSpacing
-      Layout.fillWidth: false
-
-      implicitWidth: indicatorsRowLayout.width + 10 * 2
-      implicitHeight: indicatorsRowLayout.height - 5
-
-      buttonRadius: Appearance.rounding.large
-      colBackground: "transparent"
-      colBackgroundHover: Appearance.colors.colLayer1Hover
-      colRipple: Appearance.colors.colLayer1Active
-      colBackgroundToggled: Appearance.colors.colSecondaryContainer
-      colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-      colRippleToggled: Appearance.colors.colSecondaryContainerActive
-      toggled: GlobalStates.sidebarRightOpen
-
-      onPressed: {
-        GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
-      }
-
-      RowLayout {
-        id: indicatorsRowLayout
-        anchors.centerIn: parent
-        property real realSpacing: root.itemSpacing
-        spacing: 0
-
-        Revealer {
-          reveal: Audio.sink?.audio?.muted ?? false
-          Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-          Behavior on Layout.rightMargin {
-            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-          }
-          MaterialSymbol {
-            text: "volume_off"
-            iconSize: Typography.pixelSize.larger
-            color: Appearance.colors.onMenubarBackground
-          }
-        }
-        Revealer {
-          reveal: Audio.source?.audio?.muted ?? false
-          Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-          Behavior on Layout.rightMargin {
-            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-          }
-          MaterialSymbol {
-            text: "mic_off"
-            color: Appearance.colors.onMenubarBackground
-          }
-        }
-        HyprlandXkbIndicator {
-          Layout.alignment: Qt.AlignVCenter
-          Layout.rightMargin: indicatorsRowLayout.realSpacing
-        }
-        BatteryIndicator {
-          visible: (root.useShortenedForm < 2 && Battery.available)
-          Layout.alignment: Qt.AlignVCenter
-        }
-        MaterialSymbol {
-          text: Network.materialSymbol
-          color: Appearance.colors.onMenubarBackground
-        }
-      }
+    PopupMenuItem {
+      label: Translation.tr("Lock screen")
+      onTriggered: Session.lock()
     }
-
-    SysTray {
-      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-      Layout.rightMargin: itemSpacing * 0.8
-      implicitHeight: indicatorsRowLayout.height - 5 // litle shitty
-      Layout.fillWidth: false
-      Layout.fillHeight: false
+    PopupMenuItem {
+      label: Translation.tr("Sleep")
+      onTriggered: Session.suspend()
     }
-
-    Item { // Filler
-      Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-      Layout.fillWidth: true
-      Layout.fillHeight: true
+    PopupMenuSeparator {}
+    PopupMenuItem {
+      // The session screen asks for the action, and shows the running download warnings
+      label: Translation.tr("Shut down, restart, log out…")
+      onTriggered: GlobalStates.sessionOpen = true
     }
   }
 }

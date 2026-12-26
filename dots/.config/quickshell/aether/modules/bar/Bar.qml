@@ -55,7 +55,8 @@ Scope {
           }
         }
         property bool superShow: false
-        property bool mustShow: hoverRegion.containsMouse || superShow
+        // An open menu or a dragged slot keeps an auto-hidden bar on screen
+        property bool mustShow: hoverRegion.containsMouse || superShow || barContent.busy
         exclusionMode: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows)) ? ExclusionMode.Ignore : ExclusionMode.Normal
         exclusiveZone: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows)) ? 0 : Appearance.sizes.baseBarHeight
         WlrLayershell.namespace: "quickshell:bar"

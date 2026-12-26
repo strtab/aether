@@ -11,6 +11,7 @@ Item {
   id: root
 
   property string currentLayoutCode: "us"
+  property color color: Appearance.colors.onMenubarBackground
 
   // implicitWidth: rowLayout.implicitWidth
   width: 24
@@ -49,7 +50,7 @@ Item {
 
     StyledText {
       text: root.currentLayoutCode.slice(0, 2).toLowerCase()
-      color: Appearance.colors.onMenubarBackground
+      color: root.color
       style: Typography.style.menubar
       Layout.fillHeight: true
       animateChange: true
