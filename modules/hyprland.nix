@@ -47,6 +47,9 @@ in
           require("custom.env")
         end
 
+        -- Shell --
+        hl.exec_cmd("qs -c $qsConfig")
+
         -- Default configurations --
         require("hyprland.execs")
         require("hyprland.general")
