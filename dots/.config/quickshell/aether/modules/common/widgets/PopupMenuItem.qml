@@ -2,12 +2,16 @@ import QtQuick
 import QtQuick.Layouts
 import qs.modules.common
 
-// Row of a PopupMenu. A click closes the menu first, then emits triggered.
+// Row of a PopupMenu. A click closes the menu first (unless keepOpen), then emits triggered.
 Rectangle {
   id: item
 
   property string label: ""
   property bool danger: false
+  // A click leaves the menu open
+  property bool keepOpen: false
+  // Space kept free at the left of the label, for example for an icon
+  property real labelLeftMargin: 10
   // Space kept free at the right of the label, for example for a check mark
   property real labelRightMargin: 10
   signal triggered
@@ -16,6 +20,7 @@ Rectangle {
   Layout.preferredHeight: 28
   radius: Appearance.rounding.unsharpen
   color: area.containsMouse ? Appearance.colors.colLayer1Hover : "transparent"
+  opacity: item.enabled ? 1 : 0.45
 
   // Walks up to the column of the PopupMenu that holds this row
   function closeMenu() {
@@ -30,7 +35,7 @@ Rectangle {
   StyledText {
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.leftMargin: 10
+    anchors.leftMargin: item.labelLeftMargin
     anchors.rightMargin: item.labelRightMargin
     anchors.verticalCenter: parent.verticalCenter
     text: item.label
@@ -44,7 +49,8 @@ Rectangle {
     anchors.fill: parent
     hoverEnabled: true
     onClicked: {
-      item.closeMenu();
+      if (!item.keepOpen)
+        item.closeMenu();
       item.triggered();
     }
   }

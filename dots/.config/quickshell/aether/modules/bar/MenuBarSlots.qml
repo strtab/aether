@@ -2,6 +2,8 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Services.SystemTray
+import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -21,15 +23,21 @@ Item {
 
   // The menu bar editor is open
   readonly property bool editing: editMenu.open
-  // Slot whose context menu is open
-  readonly property Item menuSlot: slotMenu.open ? slotMenu.slot : null
-  property Item trayMenuSlot: null
-  readonly property bool busy: root.dragSourceIndex !== -1 || slotMenu.open || editMenu.open || (root.trayMenuSlot?.trayMenuOpen ?? false)
+  readonly property var menus: [slotMenu, editMenu, trayMenu, overflowMenu, soundMenu, bluetoothMenu]
+  // Slot with an open menu or panel, it stays highlighted
+  readonly property Item menuSlot: {
+    for (const menu of [slotMenu, trayMenu, soundMenu, bluetoothMenu]) {
+      if (menu.open)
+        return menu.anchorItem;
+    }
+    return null;
+  }
+  readonly property bool busy: root.dragSourceIndex !== -1 || root.menus.some(menu => menu.open)
 
-  // Emitted when the menus of the bar outside of this row have to close
+  // Emitted when the menus of the bar outside of this item have to close
   signal closeOtherMenus
 
-  implicitWidth: row.implicitWidth
+  implicitWidth: content.implicitWidth
   implicitHeight: Appearance.sizes.barHeight
 
   function beginDrag(index, width) {
@@ -84,10 +92,8 @@ Item {
   }
 
   function dismissMenus() {
-    slotMenu.dismiss();
-    editMenu.dismiss();
-    for (let i = 0; i < repeater.count; i++)
-      repeater.itemAt(i)?.closeTrayMenu();
+    for (const menu of root.menus)
+      menu.dismiss();
   }
 
   // Closes every menu of the bar, used by clicks that open no menu
@@ -96,44 +102,78 @@ Item {
     root.closeOtherMenus();
   }
 
-  function openMenu(slot) {
-    const wasOpen = root.menuSlot === slot || slot.trayMenuOpen;
-    root.dismissMenus();
+  // Shows a menu for anchor, or closes it when it is already shown there.
+  // An open menu moves to the new anchor, as in the dock.
+  function toggleMenu(menu, anchor) {
+    const wasOpen = menu.open && menu.anchorItem === anchor;
+    for (const other of root.menus) {
+      if (wasOpen || other !== menu)
+        other.dismiss();
+    }
     if (wasOpen)
       return;
     root.closeOtherMenus();
-    if (slot.kind === "tray" && slot.trayItem?.hasMenu) {
-      root.trayMenuSlot = slot;
-      slot.openTrayMenu();
-    } else {
-      slotMenu.slot = slot;
-      slotMenu.openFor(slot);
-    }
+    menu.openFor(anchor);
   }
 
-  function toggleEditMenu(item) {
-    const wasOpen = editMenu.open;
-    root.dismissMenus();
-    if (wasOpen)
-      return;
-    root.closeOtherMenus();
-    editMenu.openFor(item);
+  // Right click on a slot: the menu of the application, or Configure / Remove
+  function openMenu(slot) {
+    if (slot.kind === "tray" && slot.trayItem?.hasMenu)
+      root.openTrayMenu(slot.trayItem, slot);
+    else
+      root.toggleMenu(slotMenu, slot);
+  }
+
+  function openTrayMenu(trayItem, anchor) {
+    trayMenu.load(trayItem);
+    root.toggleMenu(trayMenu, anchor);
+  }
+
+  function toggleEditMenu(anchor) {
+    root.toggleMenu(editMenu, anchor);
+  }
+
+  // Toggles that open a panel instead of switching directly
+  function panelFor(type) {
+    if (type === "audio" || type === "mic")
+      return soundMenu;
+    return type === "bluetooth" ? bluetoothMenu : null;
   }
 
   Row {
-    id: row
+    id: content
     height: root.height
 
-    Repeater {
-      id: repeater
-      model: ScriptModel {
-        id: slotModel
+    // Tray icons that are not pinned to the bar
+    BarButton {
+      id: overflowButton
+      visible: TrayService.unpinnedItems.length > 0
+      height: content.height
+      active: overflowMenu.open || (trayMenu.open && trayMenu.anchorItem === overflowButton)
+      onClicked: root.toggleMenu(overflowMenu, overflowButton)
+
+      MaterialSymbol {
+        text: "expand_more"
+        iconSize: 14
+        color: overflowButton.color
       }
-      delegate: MenuBarSlot {
-        required property string modelData
-        key: modelData
-        bar: root
-        height: row.height
+    }
+
+    Row {
+      id: row
+      height: content.height
+
+      Repeater {
+        id: repeater
+        model: ScriptModel {
+          id: slotModel
+        }
+        delegate: MenuBarSlot {
+          required property string modelData
+          key: modelData
+          bar: root
+          height: row.height
+        }
       }
     }
   }
@@ -147,11 +187,73 @@ Item {
     restoreMode: Binding.RestoreNone
   }
 
-  PopupMenu {
-    id: slotMenu
-    property Item slot: null
+  SoundMenu {
+    id: soundMenu
     edge: Edges.Bottom
     gap: 4
+  }
+
+  BluetoothMenu {
+    id: bluetoothMenu
+    edge: Edges.Bottom
+    gap: 4
+  }
+
+  TrayMenu {
+    id: trayMenu
+    edge: Edges.Bottom
+    gap: 4
+  }
+
+  PopupMenu {
+    id: overflowMenu
+    edge: Edges.Bottom
+    gap: 4
+    menuWidth: 220
+
+    Repeater {
+      model: ScriptModel {
+        values: TrayService.unpinnedItems
+      }
+      delegate: PopupMenuItem {
+        id: overflowRow
+
+        required property SystemTrayItem modelData
+        labelLeftMargin: 32
+        label: overflowRow.modelData.title || overflowRow.modelData.tooltipTitle || overflowRow.modelData.id
+        onTriggered: {
+          if (overflowRow.modelData.onlyMenu && overflowRow.modelData.hasMenu)
+            root.openTrayMenu(overflowRow.modelData, overflowButton);
+          else
+            overflowRow.modelData.activate();
+        }
+
+        IconImage {
+          anchors.left: parent.left
+          anchors.leftMargin: 9
+          anchors.verticalCenter: parent.verticalCenter
+          implicitSize: 16
+          source: overflowRow.modelData.icon
+          IconReload {}
+        }
+        MouseArea {
+          anchors.fill: parent
+          acceptedButtons: Qt.RightButton
+          onClicked: {
+            if (overflowRow.modelData.hasMenu)
+              root.openTrayMenu(overflowRow.modelData, overflowButton);
+          }
+        }
+      }
+    }
+  }
+
+  PopupMenu {
+    id: slotMenu
+    edge: Edges.Bottom
+    gap: 4
+
+    readonly property Item slot: slotMenu.anchorItem
 
     PopupMenuItem {
       label: Translation.tr("Configure…")

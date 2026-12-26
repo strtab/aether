@@ -5,7 +5,6 @@ import Quickshell.Services.UPower
 import qs
 import qs.services
 import qs.modules.bar
-import qs.modules.bar.tray
 import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
@@ -145,13 +144,6 @@ Item { // Bar content region
       rightMargin: root.itemSpacing
     }
     spacing: 2
-
-    SysTray { // Overflow popup only, the pinned icons are slots
-      visible: TrayService.unpinnedItems.length > 0
-      pinnedItems: []
-      implicitHeight: 24
-      Layout.alignment: Qt.AlignVCenter
-    }
 
     MenuBarSlots {
       id: statusSlots

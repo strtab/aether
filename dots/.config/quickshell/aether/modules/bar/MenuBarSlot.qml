@@ -8,7 +8,6 @@ import Qt5Compat.GraphicalEffects
 import qs
 import qs.services
 import qs.modules.bar
-import qs.modules.bar.tray
 import qs.modules.common
 import qs.modules.common.widgets
 
@@ -32,10 +31,6 @@ Item {
     if (slot.kind === "toggle")
       slot.toggle = MenuBarItems.createToggle(slot.name, slot);
   }
-  Component.onDestruction: {
-    if (trayMenu.item)
-      GlobalFocusGrab.removeDismissable(trayMenu.item);
-  }
 
   visible: slot.kind === "toggle" ? (slot.toggle?.available ?? false) : slot.key !== "indicator:battery" || Battery.available
   implicitWidth: content.implicitWidth + 12
@@ -45,7 +40,7 @@ Item {
 
   readonly property bool hovered: area.containsMouse
   readonly property bool modeOn: (slot.toggle?.toggled ?? false) && MenuBarItems.modeToggles.includes(slot.name)
-  readonly property bool lit: slot.hovered || slot.modeOn || slot.dragged || slot.bar.menuSlot === slot || trayMenu.active
+  readonly property bool lit: slot.hovered || slot.modeOn || slot.dragged || slot.bar.menuSlot === slot
 
   property color color: slot.lit ? Appearance.colors.colMenubarHighlight : Appearance.colors.onMenubarBackground
 
@@ -152,7 +147,13 @@ Item {
 
   // --------------------------------------------------------------- actions
 
+  // Left click. Sound and Bluetooth open their panel, other toggles switch directly.
   function activate() {
+    const panel = slot.kind === "toggle" ? slot.bar.panelFor(slot.name) : null;
+    if (panel) {
+      slot.bar.toggleMenu(panel, slot);
+      return;
+    }
     if (slot.kind === "tray" && slot.trayItem?.onlyMenu && slot.trayItem.hasMenu) {
       slot.bar.openMenu(slot);
       return;
@@ -164,47 +165,6 @@ Item {
       GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
     else
       slot.trayItem?.activate();
-  }
-
-  readonly property bool trayMenuOpen: trayMenu.active
-
-  function openTrayMenu() {
-    trayMenu.active = true;
-  }
-
-  function closeTrayMenu() {
-    trayMenu.item?.close();
-  }
-
-  // The menu provided by the application, with the Pin / Unpin entry
-  Loader {
-    id: trayMenu
-    active: false
-    sourceComponent: SysTrayMenu {
-      id: menuWindow
-      Component.onCompleted: this.open()
-      trayItemMenuHandle: slot.trayItem?.menu ?? null
-      trayItemId: slot.trayItem?.id ?? ""
-      anchor {
-        window: slot.QsWindow.window
-        item: slot
-        gravity: Edges.Bottom
-        edges: Edges.Bottom
-      }
-      onMenuOpened: window => GlobalFocusGrab.addDismissable(window)
-      onMenuClosed: {
-        GlobalFocusGrab.removeDismissable(menuWindow);
-        trayMenu.active = false;
-      }
-    }
-  }
-
-  Connections {
-    target: GlobalFocusGrab
-    enabled: trayMenu.active
-    function onDismissed() {
-      slot.closeTrayMenu();
-    }
   }
 
   PopupToolTip {

@@ -14,8 +14,6 @@ RippleButton {
   id: root
   required property SystemTrayItem item
   property bool targetMenuOpen: false
-  // Hover and the open menu light up the icon, there is no button background
-  readonly property bool lit: root.hovered || menu.active
   signal menuOpened(qsWindow: var)
   signal menuClosed
 
@@ -25,11 +23,12 @@ RippleButton {
   implicitWidth: 22 * 2
   implicitHeight: 18
 
-  rippleEnabled: false
   colBackground: "transparent"
-  colBackgroundHover: "transparent"
-  colBackgroundToggled: "transparent"
-  colBackgroundToggledHover: "transparent"
+  colBackgroundHover: Appearance.colors.colLayer1Hover
+  colRipple: Appearance.colors.colLayer1Active
+  colBackgroundToggled: Appearance.colors.colSecondaryContainer
+  colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
+  colRippleToggled: Appearance.colors.colSecondaryContainerActive
   toggled: menu.active
 
   downAction: () => {
@@ -77,7 +76,7 @@ RippleButton {
   IconImage {
     IconReload {}
     id: trayIcon
-    visible: !Config.options.tray.monochromeIcons && !root.lit
+    visible: !Config.options.tray.monochromeIcons
     source: root.item.icon
     anchors.centerIn: parent
     width: 18
@@ -85,7 +84,7 @@ RippleButton {
   }
 
   Loader {
-    active: Config.options.tray.monochromeIcons || root.lit
+    active: Config.options.tray.monochromeIcons
     anchors.fill: trayIcon
     sourceComponent: Item {
       Desaturate {
@@ -98,7 +97,7 @@ RippleButton {
       ColorOverlay {
         anchors.fill: desaturatedIcon
         source: desaturatedIcon
-        color: root.lit ? Appearance.colors.colMenubarHighlight : Appearance.colors.onMenubarBackground
+        color: Appearance.colors.onMenubarBackground
       }
     }
   }

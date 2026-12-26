@@ -88,18 +88,16 @@ Item {
       background.implicitWidth: 24
       background.implicitHeight: 24
       background.anchors.centerIn: this
-      // No button background, the icon itself is highlighted
-      rippleEnabled: false
-      colBackgroundHover: "transparent"
-      colBackgroundToggled: "transparent"
-      colBackgroundToggledHover: "transparent"
+      colBackgroundToggled: Appearance.colors.colSecondaryContainer
+      colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
+      colRippleToggled: Appearance.colors.colSecondaryContainerActive
 
       contentItem: MaterialSymbol {
         anchors.centerIn: parent
-        iconSize: 14
+        iconSize: Typography.pixelSize.larger
         text: "expand_more"
         horizontalAlignment: Text.AlignHCenter
-        color: trayOverflowButton.hovered || root.trayOverflowOpen ? Appearance.colors.colMenubarHighlight : Appearance.colors.onMenubarBackground
+        color: !Config.options.bar.background.enable ? Appearance.colors.onMenubarBackground : root.trayOverflowOpen ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer2
         rotation: (root.trayOverflowOpen ? 180 : 0) - (90 * root.vertical) + (180 * root.invertSide)
         Behavior on rotation {
           animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
