@@ -165,7 +165,7 @@ Singleton {
         property JsonObject vignette: JsonObject {
           property bool enable: true
           property real intensity: 0.5
-          property real radius: 0.4
+          property real radius: 0.5
         }
         property JsonObject autoHide: JsonObject {
           property bool enable: false

@@ -4,8 +4,8 @@ import Quickshell.Wayland
 import qs.modules.common
 
 /**
- * Vignette overlay for the bar
- * Provides an elegant gradient from top to bottom when bar has no background
+ * Vignette overlay for the top bar.
+ * Provides a smooth, non-blocking vertical gradient when the bar is transparent.
  */
 Variants {
   id: root
@@ -17,57 +17,49 @@ Variants {
 
     screen: modelData
 
-    // Layer above background but below bar
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "quickshell:barVignette"
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
+    // Pass all pointer events straight through
+    mask: Region {}
+
     color: "transparent"
 
-    readonly property bool vignetteEnabled: Config.options?.bar?.vignette?.enabled ?? true
-    readonly property real vignetteIntensity: Config.options?.bar?.vignette?.intensity ?? 0.4
-    readonly property real vignetteRadius: Config.options?.bar?.vignette?.radius ?? 0.5
+    readonly property var cfg: Config.options?.bar?.vignette
+    readonly property bool vignetteEnabled: cfg?.enabled ?? true
+    readonly property real vignetteIntensity: Math.max(0.0, Math.min(1.0, cfg?.intensity ?? 0.4))
+    readonly property real vignetteRadius: Math.max(0.05, Math.min(1.0, cfg?.radius ?? 0.5))
+    readonly property int minHeight: cfg?.minHeight ?? 120
 
-    // Vignette height: extends from top/bottom of screen
     readonly property int vignetteHeight: {
-      const screenHeight = modelData.height;
-      // Height is proportional to screen height, enough to create visible gradient
-      return Math.max(200, screenHeight * vignetteRadius);
+      const h = vignetteWindow.screen?.height ?? vignetteWindow.modelData?.height ?? 1080;
+      return Math.max(minHeight, Math.round(h * vignetteRadius));
     }
 
-    visible: vignetteEnabled
+    visible: vignetteEnabled && vignetteIntensity > 0.0
 
     anchors {
+      top: true
       left: true
       right: true
-      top: true
     }
 
     implicitHeight: vignetteHeight
 
-    // Vignette gradient effect
+    // Eased multi-stop gradient (avoids harsh linear cutoff + reduces banding)
     Rectangle {
       anchors.fill: parent
-      visible: vignetteWindow.vignetteEnabled
+      color: "transparent"
 
       gradient: Gradient {
         orientation: Gradient.Vertical
-
-        // For top bar: dark at top (0.0), transparent at bottom (1.0)
-        // For bottom bar: transparent at top (0.0), dark at bottom (1.0)
-        GradientStop {
-          position: 0.0
-          color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity)
-        }
-        GradientStop {
-          position: vignetteWindow.vignetteRadius
-          color: "transparent"
-        }
-        GradientStop {
-          position: 1.0
-          color: "transparent"
-        }
+        GradientStop { position: 0.00; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity) }
+        GradientStop { position: 0.25; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity * 0.55) }
+        GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity * 0.20) }
+        GradientStop { position: 0.82; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity * 0.04) }
+        GradientStop { position: 1.00; color: "transparent" }
       }
     }
   }
