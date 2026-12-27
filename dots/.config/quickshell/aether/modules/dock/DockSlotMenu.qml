@@ -9,6 +9,8 @@ import qs.modules.common.widgets
 PopupMenu {
   id: root
 
+  keepOpen: true
+
   // Attach at the icon top of the slot (slots and the separator expose iconTop)
   anchorInset: root.anchorItem?.iconTop ?? 0
 

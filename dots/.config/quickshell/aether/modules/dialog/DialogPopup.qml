@@ -75,7 +75,7 @@ Scope {
 
           Squircle {
             anchors.fill: parent
-            radius: Appearance.rounding.large
+            radius: Appearance.rounding.verylarge
           }
 
           // Keeps clicks on the dialog from cancelling it

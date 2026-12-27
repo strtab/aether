@@ -93,7 +93,7 @@ PopupMenu {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         height: 1
-        color: Appearance.colors.colOutlineVariant
+        color: Appearance.m3colors.m3surfaceContainerHigh
       }
     }
   }

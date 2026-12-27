@@ -40,7 +40,7 @@ Rectangle {
   Layout.fillWidth: true
   Layout.preferredHeight: 28
   radius: Appearance.rounding.unsharpen
-  color: area.containsMouse ? Appearance.colors.colLayer1Hover : "transparent"
+  color: area.containsMouse ? Appearance.m3colors.m3surfaceContainer : "transparent"
   opacity: item.enabled ? 1 : 0.45
 
   RowLayout {
@@ -61,7 +61,7 @@ Rectangle {
         anchors.centerIn: parent
         visible: item.checkable || item.iconSource.length === 0
         text: item.checkable ? item.mark : item.icon
-        iconSize: 12
+        iconSize: 11
         color: item.textColor
       }
       Loader {
@@ -86,7 +86,7 @@ Rectangle {
       visible: item.shortcut.length > 0
       Layout.leftMargin: 24
       text: item.shortcut
-      color: Appearance.colors.colSubtext
+      color: Appearance.m3colors.m3secondaryContainer
       style: Typography.style.menu
     }
 

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import qs
 import qs.services
 import qs.modules.common
 
@@ -23,8 +24,9 @@ PopupWindow {
 
   property bool open: false
 
-  // A click on a PopupMenuItem or PopupMenuToggle leaves the menu open. A row can override it with
-  // its own keepOpen, for example keepOpen: false on a row that opens a settings window.
+  // A click on a PopupMenuItem or PopupMenuToggle leaves the menu open, also when the row shows a
+  // dialog of DialogService. A row can override it with its own keepOpen, for example
+  // keepOpen: false on a row that opens a settings window.
   property bool keepOpen: false
 
   // Item the menu is attached to. Null once it is destroyed, which hides the menu.
@@ -56,7 +58,7 @@ PopupWindow {
   // Space between the menu border and the rows, px
   property real padding: 6
   // Corner radius of the background, concentric with the row highlight
-  property real radius: Appearance.rounding.normal + root.padding
+  property real radius: Appearance.rounding.small + root.padding
 
   // Children declared where the menu is used land in the menu column
   default property alias content: menuCol.data
@@ -136,14 +138,36 @@ PopupWindow {
   Connections {
     target: GlobalFocusGrab
     function onDismissed() {
+      // A dialog takes the keyboard, which ends the focus grab. A keepOpen menu stays behind it.
+      if (root.keepOpen && DialogService.request !== null)
+        return;
       root.open = false;
+    }
+  }
+
+  // The dialog is closed: take the grab again, so the next outside click closes the menu
+  Connections {
+    target: DialogService
+    enabled: root.open && root.keepOpen
+    function onRequestChanged() {
+      if (DialogService.request !== null)
+        return;
+      Qt.callLater(() => {
+        if (!root.open)
+          return;
+        // The dialog was cancelled by the lock screen
+        if (GlobalStates.screenLocked)
+          root.dismiss();
+        else
+          GlobalFocusGrab.addDismissable(root);
+      });
     }
   }
 
   Squircle {
     anchors.fill: parent
     radius: root.radius
-    // color: Appearance.colors.colLayer1Base
+    color: Appearance.m3colors.m3surface
   }
 
   ColumnLayout {

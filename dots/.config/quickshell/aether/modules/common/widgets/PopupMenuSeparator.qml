@@ -8,5 +8,5 @@ Rectangle {
   Layout.preferredHeight: 1
   Layout.topMargin: 3
   Layout.bottomMargin: 3
-  color: Appearance.colors.colOutlineVariant
+  color: Appearance.m3colors.m3surfaceContainerHighest
 }

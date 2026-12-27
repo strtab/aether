@@ -81,8 +81,13 @@ Item {
     id: area
     anchors.fill: parent
     hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     cursorShape: Qt.PointingHandCursor
-    onClicked: mouse => mouse.button === Qt.RightButton ? button.rightClicked() : button.clicked()
+    onClicked: mouse => {
+      if (mouse.button === Qt.LeftButton)
+        button.clicked()
+      else
+        button.rightClicked()
+    }
   }
 }

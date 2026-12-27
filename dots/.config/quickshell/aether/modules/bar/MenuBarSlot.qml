@@ -229,7 +229,7 @@ Item {
     id: area
     anchors.fill: parent
     hoverEnabled: true
-    acceptedButtons: Qt.LeftButton | Qt.RightButton
+    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     preventStealing: true
     cursorShape: area.isDragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
 
@@ -292,10 +292,10 @@ Item {
         area.dragOccurred = false;
         return;
       }
-      if (mouse.button === Qt.RightButton)
-        slot.bar.openMenu(slot);
-      else
+      if (mouse.button === Qt.LeftButton)
         slot.activate();
+      else
+        slot.bar.openMenu(slot);
     }
   }
 }

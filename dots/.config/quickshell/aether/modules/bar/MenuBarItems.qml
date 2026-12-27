@@ -126,7 +126,6 @@ Singleton {
       "powerProfile": powerProfileToggle,
       "easyEffects": easyEffectsToggle,
       "musicRecognition": musicRecognitionToggle,
-      "cloudflareWarp": cloudflareWarpToggle,
       "onScreenKeyboard": onScreenKeyboardToggle,
       "screenSnip": screenSnipToggle,
       "colorPicker": colorPickerToggle
