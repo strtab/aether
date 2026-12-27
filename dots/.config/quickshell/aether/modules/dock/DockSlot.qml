@@ -107,10 +107,9 @@ Item {
   // changes with the zoom itself, which would feed back into the zoom and make it jitter.
   // The resting layout uses the slot widths without zoom, so a collapsed slot takes no room.
   readonly property real restCenter: slot.dock.restCenters[slot.appId] ?? 0
-  // Distance from the pointer to the resting slot center, in resting slot widths. It follows the pointer
-  // at once, it decides which slot is hovered (tooltip, preview).
-  readonly property real distanceToCursor: slot.dock.zoomActive ? Math.abs(slot.dock.hoverOffset - slot.restCenter) / slot.dock.slotWidth : -1
-  readonly property bool hovered: slot.distanceToCursor >= 0 && slot.distanceToCursor < 0.5
+  // Decides which slot is hovered (tooltip, preview). Unlike the zoom it is tested against the icon
+  // on screen: it does not change any size, so there is no feedback. In a gap no slot is hovered.
+  readonly property bool hovered: slot.dock.pointerOnIcon(slot)
 
   // Magnetism reach, in resting slot widths: slots farther than this stay at normal size
   readonly property real zoomRadius: slot.dock.zoomRadius
@@ -351,6 +350,14 @@ Item {
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     preventStealing: true
+
+    // Clicks are taken only within the width of the icon, matching the hover (see Dock.pointerOnIcon).
+    // The full height of the slot is kept.
+    containmentMask: QtObject {
+      function contains(point: point): bool {
+        return point.y >= 0 && point.y <= mouseArea.height && Math.abs(point.x - mouseArea.width / 2) <= slot.iconPx / 2;
+      }
+    }
 
     property point pressPos: Qt.point(0, 0)
     property real grabX: 0

@@ -519,6 +519,13 @@ Scope {
         return capsule.x + dockRow.x + slot.x + slot.width / 2;
       }
 
+      // True when the pointer is within the width of a slot icon as it is drawn now (magnified and
+      // shifted by the zoom). The padding between two icons belongs to neither of them.
+      // Only plain property reads, so every binding that calls this stays live.
+      function pointerOnIcon(slot) {
+        return dockRoot.zoomActive && Math.abs(dockRoot.hoverOffset + dockRoot.width / 2 - dockRoot.iconCenterX(slot)) <= slot.iconPx / 2;
+      }
+
       // Slot under the cursor, or the trash or directory slot a file is dragged over, or null.
       // Reads each slot's own `hovered` and `dropping`, so it stays live.
       function findHoveredSlot() {

@@ -95,10 +95,9 @@ Item {
   // ---------------------------------------------------------- magnification
 
   // Same math as DockSlot: computed against the resting layout, so the zoom does not feed back.
-  // distanceToCursor follows the pointer at once (hover), the size comes from the smoothed state of the dock.
+  // The hover is tested against the icon on screen, the size comes from the smoothed state of the dock.
   readonly property real restCenter: slot.dock.restCenters[slot.slotKey] ?? 0
-  readonly property real distanceToCursor: slot.dock.zoomActive ? Math.abs(slot.dock.hoverOffset - slot.restCenter) / slot.dock.slotWidth : -1
-  readonly property bool hovered: slot.distanceToCursor >= 0 && slot.distanceToCursor < 0.5
+  readonly property bool hovered: slot.dock.pointerOnIcon(slot)
 
   readonly property real zoomRadius: slot.dock.zoomRadius
   readonly property real zoomPlateau: slot.dock.zoomPlateau
@@ -174,6 +173,14 @@ Item {
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     preventStealing: true
+
+    // Clicks are taken only within the width of the icon, matching the hover (see Dock.pointerOnIcon).
+    // The full height of the slot is kept.
+    containmentMask: QtObject {
+      function contains(point: point): bool {
+        return point.y >= 0 && point.y <= mouseArea.height && Math.abs(point.x - mouseArea.width / 2) <= slot.iconPx / 2;
+      }
+    }
 
     property point pressPos: Qt.point(0, 0)
     property real grabX: 0
