@@ -1,10 +1,12 @@
 import QtQuick
 import Quickshell
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 
-// Menu bar button without a background: hover, or its open panel, lights up the content.
-// Children bind their color to the `color` of the button.
+// Menu bar button without a background: hover, or its open panel, blooms the content.
+// Children bind their color to the `color` of the button, which stays at the base color;
+// the lit state is shown as a bloom halo around the content instead.
 Item {
   id: button
 
@@ -12,7 +14,8 @@ Item {
   property bool active: false
   property string tooltipText: ""
   readonly property bool hovered: area.containsMouse
-  property color color: (button.hovered || button.active) ? Appearance.colors.colMenubarHighlight : Appearance.colors.onMenubarBackground
+  readonly property bool lit: button.hovered || button.active
+  readonly property color color: Appearance.colors.onMenubarBackground
 
   default property alias content: holder.data
 
@@ -23,15 +26,49 @@ Item {
   implicitHeight: Appearance.sizes.barHeight
   opacity: area.pressed ? 0.6 : 1
 
-  Behavior on color {
-    animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
+  // Wrapper sized with padding so the bloom halo has room around the content
+  Item {
+    id: glowLayer
+    anchors.centerIn: parent
+    width: holder.width + 12
+    height: holder.height + 12
+
+    Item {
+      id: holder
+      anchors.centerIn: parent
+      width: childrenRect.width
+      height: childrenRect.height
+    }
   }
 
-  Item {
-    id: holder
+  // Renders the content into a texture so the shader can bloom it
+  ShaderEffectSource {
+    id: glowSource
+    sourceItem: glowLayer
+    live: true
+  }
+
+  ShaderEffect {
     anchors.centerIn: parent
-    width: childrenRect.width
-    height: childrenRect.height
+    width: glowLayer.width
+    height: glowLayer.height
+    // Sampler uniforms bind to a property of the same name; the value must be an
+    // Image or ShaderEffectSource, not an arbitrary item
+    property var source: glowSource
+
+    property real glow: button.lit ? 1 : 0
+    Behavior on glow {
+      NumberAnimation {
+        duration: Appearance.animation.hover.duration
+      }
+    }
+
+    property vector4d glowColor: Qt.vector4d(Appearance.colors.colMenubarHighlight.r, Appearance.colors.colMenubarHighlight.g, Appearance.colors.colMenubarHighlight.b, 1)
+    property vector2d texelSize: Qt.vector2d(1 / width, 1 / height)
+    property real radius: 1.5
+    property real intensity: glow
+
+    fragmentShader: Qt.resolvedUrl(FileUtils.trimFileProtocol(`${Directories.assetsPath}/shaders/bloom.frag.qsb`))
   }
 
   PopupToolTip {

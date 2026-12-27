@@ -9,6 +9,7 @@ import qs
 import qs.services
 import qs.modules.bar
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 
 // One menu bar extra: a tray icon, a system toggle, an indicator or the collapse arrow.
@@ -45,11 +46,8 @@ Item {
   readonly property bool modeOn: (slot.toggle?.toggled ?? false) && MenuBarItems.modeToggles.includes(slot.name)
   readonly property bool lit: slot.hovered || slot.modeOn || slot.dragged || slot.bar.menuSlot === slot
 
-  property color color: slot.lit ? Appearance.colors.colMenubarHighlight : Appearance.colors.onMenubarBackground
-
-  Behavior on color {
-    animation: Appearance.animation.elementMoveFast.colorAnimation.createObject(this)
-  }
+  // The icon keeps its base color; the lit state is shown as a bloom halo around it
+  readonly property color color: Appearance.colors.onMenubarBackground
 
   // ------------------------------------------------------------ drag shift
 
@@ -88,18 +86,56 @@ Item {
 
   // --------------------------------------------------------------- content
 
-  Loader {
-    id: content
+  // Wrapper sized with padding so the bloom halo has room around the icon
+  Item {
+    id: glowLayer
     anchors.centerIn: parent
-    sourceComponent: {
-      if (slot.kind === "arrow")
-        return arrowContent;
-      if (slot.kind === "tray")
-        return trayContent;
-      if (slot.kind === "toggle")
-        return toggleContent;
-      return slot.name === "battery" ? batteryContent : keyboardContent;
+    width: content.implicitWidth + 12
+    height: content.implicitHeight + 12
+
+    Loader {
+      id: content
+      anchors.centerIn: parent
+      sourceComponent: {
+        if (slot.kind === "arrow")
+          return arrowContent;
+        if (slot.kind === "tray")
+          return trayContent;
+        if (slot.kind === "toggle")
+          return toggleContent;
+        return slot.name === "battery" ? batteryContent : keyboardContent;
+      }
     }
+  }
+
+  // Renders the content into a texture so the shader can bloom it
+  ShaderEffectSource {
+    id: glowSource
+    sourceItem: glowLayer
+    live: true
+  }
+
+  ShaderEffect {
+    anchors.centerIn: parent
+    width: glowLayer.width
+    height: glowLayer.height
+    // Sampler uniforms bind to a property of the same name; the value must be an
+    // Image or ShaderEffectSource, not an arbitrary item
+    property var source: glowSource
+
+    property real glow: slot.lit ? 1 : 0
+    Behavior on glow {
+      NumberAnimation {
+        duration: Appearance.animation.hover.duration
+      }
+    }
+
+    property vector4d glowColor: Qt.vector4d(Appearance.colors.colMenubarHighlight.r, Appearance.colors.colMenubarHighlight.g, Appearance.colors.colMenubarHighlight.b, 1)
+    property vector2d texelSize: Qt.vector2d(1 / width, 1 / height)
+    property real radius: 1.5
+    property real intensity: glow
+
+    fragmentShader: Qt.resolvedUrl(FileUtils.trimFileProtocol(`${Directories.assetsPath}/shaders/bloom.frag.qsb`))
   }
 
   Component {
@@ -116,7 +152,7 @@ Item {
     id: trayContent
     Item {
       id: trayIconBox
-      readonly property bool tinted: Config.options.tray.monochromeIcons || slot.lit
+      readonly property bool tinted: Config.options.tray.monochromeIcons
       implicitWidth: 16
       implicitHeight: 16
 
