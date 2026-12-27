@@ -249,6 +249,7 @@ Item { // Bar content region
       icon: "lock"
       label: Translation.tr("Lock Screen")
       onTriggered: Session.lock()
+      shortcut: "⌃⌘Q"
     }
     PopupMenuItem {
       icon: "logout"
