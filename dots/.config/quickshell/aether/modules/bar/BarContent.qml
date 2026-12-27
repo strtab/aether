@@ -110,7 +110,7 @@ Item { // Bar content region
         ColorOverlay {
           anchors.fill: icon
           source: icon
-          color: "#ffffff"
+          color: Appearance.colors.onMenubarBackground
         }
       }
     }
@@ -173,7 +173,6 @@ Item { // Bar content region
       id: controlCenterButton
       Layout.fillHeight: true
       active: GlobalStates.sidebarRightOpen || statusSlots.editing
-      tooltipText: Translation.tr("Control center | Right-click to edit the menu bar")
       onClicked: {
         root.closeMenus();
         GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;

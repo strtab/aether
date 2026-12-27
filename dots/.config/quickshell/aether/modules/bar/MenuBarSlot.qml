@@ -123,16 +123,16 @@ Item {
     // Image or ShaderEffectSource, not an arbitrary item
     property var source: glowSource
 
-    property real glow: slot.lit ? 1 : 0
+    property real glow: slot.lit ? 0.5 : 0
     Behavior on glow {
       NumberAnimation {
         duration: Appearance.animation.hover.duration
       }
     }
 
-    property vector4d glowColor: Qt.vector4d(Appearance.colors.colMenubarHighlight.r, Appearance.colors.colMenubarHighlight.g, Appearance.colors.colMenubarHighlight.b, 1)
+    property vector4d glowColor: Qt.vector4d(Appearance.colors.colMenubarHighlight.r, Appearance.colors.colMenubarHighlight.g, Appearance.colors.colMenubarHighlight.b, 0.5)
     property vector2d texelSize: Qt.vector2d(1 / width, 1 / height)
-    property real radius: 1.5
+    property real radius: 0.5
     property real intensity: glow
 
     fragmentShader: Qt.resolvedUrl(FileUtils.trimFileProtocol(`${Directories.assetsPath}/shaders/bloom.frag.qsb`))
