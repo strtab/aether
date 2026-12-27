@@ -56,7 +56,7 @@ Singleton {
   readonly property string trashIcon: AppSearch.resolveIcon(root.trashFull ? "user-trash-full" : "user-trash", "user-trash")
 
   // Files with these suffixes are shown as their own picture instead of a type icon
-  readonly property var previewSuffixes: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "svg"]
+  readonly property var previewSuffixes: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "svg", "heic"]
 
   readonly property var _suffixIcons: {
     const groups = {

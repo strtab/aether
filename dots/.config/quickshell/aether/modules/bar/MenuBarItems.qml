@@ -11,13 +11,15 @@ import qs.modules.common.models.quickToggles
 /**
  * Model of the menu bar extras (right side of the bar), the counterpart of DockApps.
  * Keys are "tray:<id>", "toggle:<type>" and "indicator:<name>", plus "arrow".
- * Config.options.bar.statusItems stores their order and which toggles and indicators are shown.
+ * Config.options.bar.statusItems stores their order and which toggles and indicators are shown,
+ * Config.options.bar.showCollapseArrow whether the arrow is shown.
  */
 Singleton {
   id: root
 
   // Items offered in the menu bar editor
   readonly property var catalog: [
+    { "key": "arrow", "label": Translation.tr("Collapse arrow") },
     { "key": "toggle:network", "label": Translation.tr("Internet") },
     { "key": "toggle:bluetooth", "label": Translation.tr("Bluetooth") },
     { "key": "toggle:audio", "label": Translation.tr("Audio output") },
@@ -63,10 +65,10 @@ Singleton {
   // Keys shown on the bar, left to right
   readonly property var keys: {
     const tray = Object.keys(root.trayByKey);
-    const known = root.catalog.map(entry => entry.key).concat(root.arrowKey);
+    const known = root.catalog.map(entry => entry.key);
     // New tray icons appear at the left, like in the macOS menu bar
     const fresh = tray.filter(key => !root.saved.includes(key));
-    return fresh.concat(root.saved.filter(key => tray.includes(key) || known.includes(key)));
+    return fresh.concat(root.saved.filter(key => tray.includes(key) || (known.includes(key) && root.has(key))));
   }
 
   function move(key, index) {
@@ -84,12 +86,16 @@ Singleton {
   }
 
   function has(key) {
-    return root.saved.includes(key);
+    return key === root.arrowKey ? Config.options.bar.showCollapseArrow : root.saved.includes(key);
   }
 
   function add(key) {
     if (root.has(key))
       return;
+    if (key === root.arrowKey) {
+      Config.options.bar.showCollapseArrow = true;
+      return;
+    }
     // Right of the arrow, so a new item is not hidden
     const order = Array.from(root.saved);
     order.splice(order.indexOf(root.arrowKey) + 1, 0, key);
@@ -97,6 +103,12 @@ Singleton {
   }
 
   function remove(key) {
+    if (key === root.arrowKey) {
+      // Its place stays in statusItems, so it comes back where it was, expanded
+      Config.options.bar.showCollapseArrow = false;
+      Config.options.bar.collapseStatusItems = false;
+      return;
+    }
     Config.options.bar.statusItems = root.saved.filter(k => k !== key);
   }
 

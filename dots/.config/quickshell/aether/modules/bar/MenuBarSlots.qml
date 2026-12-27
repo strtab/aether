@@ -18,7 +18,7 @@ Item {
   property bool dragRemoving: false
   // True for a moment when a slot is released, see Dock.beginDragSettle()
   property bool dragSnap: false
-  // Toggles and indicators can be dragged off the bar, tray icons and the arrow cannot
+  // Every slot but a tray icon can be dragged off the bar
   property bool dragRemovable: false
 
   // Slots left of the arrow are hidden while collapsed. A drag or the editor shows them all.

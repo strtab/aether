@@ -24,7 +24,7 @@ Item {
   readonly property string kind: slot.key.split(":")[0]
   readonly property string name: slot.key.slice(slot.kind.length + 1)
   readonly property SystemTrayItem trayItem: MenuBarItems.trayByKey[slot.key] ?? null
-  readonly property bool removable: slot.kind === "toggle" || slot.kind === "indicator"
+  readonly property bool removable: slot.kind !== "tray"
   // Hidden behind the collapse arrow
   readonly property bool tucked: slot.bar.hiding && slot.index < slot.bar.arrowIndex
   // QuickToggleModel, created for toggle slots only

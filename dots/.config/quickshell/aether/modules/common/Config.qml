@@ -208,10 +208,11 @@ Singleton {
           property bool showDate: true
         }
         // Menu bar extras from left to right, reordered by dragging. Tray icons ("tray:<id>") and the
-        // collapse arrow ("arrow") are added automatically.
+        // collapse arrow ("arrow", see showCollapseArrow) are added automatically.
         property list<string> statusItems: ["toggle:idleInhibitor", "toggle:mic", "toggle:bluetooth", "toggle:network", "toggle:audio", "indicator:keyboard", "indicator:battery"]
         // Hides the menu bar extras left of the arrow
         property bool collapseStatusItems: false
+        property bool showCollapseArrow: true
       }
 
       property JsonObject battery: JsonObject {
