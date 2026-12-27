@@ -68,7 +68,7 @@ PopupMenu {
       Layout.preferredHeight: entry.separator ? 7 : 28
       enabled: !entry.separator && entry.modelData.enabled
       opacity: entry.separator || entry.enabled ? 1 : 0.45
-      keepOpen: entry.modelData.hasChildren
+      keepOpen: entry.modelData.hasChildren || root.keepOpen
       label: entry.separator ? "" : entry.modelData.text
       checkable: entry.modelData.buttonType !== QsMenuButtonType.None
       mark: {

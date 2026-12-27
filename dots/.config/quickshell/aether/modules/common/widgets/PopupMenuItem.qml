@@ -10,8 +10,8 @@ Rectangle {
 
   property string label: ""
   property bool danger: false
-  // A click leaves the menu open
-  property bool keepOpen: false
+  // A click leaves the menu open. Follows keepOpen of the menu unless the row sets its own.
+  property bool keepOpen: item.menu?.keepOpen ?? false
   // Material Symbols ligature name for the left column
   property string icon: ""
   // Image url for the left column (tray and app icons), used instead of icon

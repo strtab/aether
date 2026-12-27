@@ -23,6 +23,10 @@ PopupWindow {
 
   property bool open: false
 
+  // A click on a PopupMenuItem or PopupMenuToggle leaves the menu open. A row can override it with
+  // its own keepOpen, for example keepOpen: false on a row that opens a settings window.
+  property bool keepOpen: false
+
   // Item the menu is attached to. Null once it is destroyed, which hides the menu.
   property Item anchorItem: null
   // Window that holds anchorItem. Found automatically, set it only for unusual setups.
