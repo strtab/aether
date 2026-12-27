@@ -213,12 +213,11 @@ Item { // Bar content region
     });
   }
 
-  // The left-most menu, in the place of the Apple menu
+  // The left-most menu, in the place of the menu
   PopupMenu {
     id: powerMenu
     edge: Edges.Bottom
-    gap: 0
-    minMenuWidth: 220
+    keepOpen: true
 
     PopupMenuItem {
       icon: "bedtime"
