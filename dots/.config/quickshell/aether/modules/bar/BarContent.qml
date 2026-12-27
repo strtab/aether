@@ -208,30 +208,36 @@ Item { // Bar content region
     id: powerMenu
     edge: Edges.Bottom
     gap: 0
-    menuWidth: 220
+    minMenuWidth: 220
 
     PopupMenuItem {
+      icon: "bedtime"
       label: Translation.tr("Sleep")
       onTriggered: Session.suspend()
     }
     PopupMenuItem {
+      icon: "restart_alt"
       label: Translation.tr("Restart...")
       onTriggered: Session.suspend()
     }
     PopupMenuItem {
+      icon: "power_settings_new"
       label: Translation.tr("Shut Down...")
       onTriggered: Session.suspend()
     }
     PopupMenuItem {
+      icon: "memory"
       label: Translation.tr("Reboot to firmware...")
       onTriggered: Session.suspend()
     }
     PopupMenuSeparator {}
     PopupMenuItem {
+      icon: "lock"
       label: Translation.tr("Lock Screen")
       onTriggered: Session.lock()
     }
     PopupMenuItem {
+      icon: "logout"
       label: Translation.tr("Log Out")
     }
   }

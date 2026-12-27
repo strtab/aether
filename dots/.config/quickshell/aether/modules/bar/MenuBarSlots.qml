@@ -2,8 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
-import Quickshell.Services.SystemTray
-import Quickshell.Widgets
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -20,10 +18,16 @@ Item {
   property bool dragRemoving: false
   // True for a moment when a slot is released, see Dock.beginDragSettle()
   property bool dragSnap: false
+  // Toggles and indicators can be dragged off the bar, tray icons and the arrow cannot
+  property bool dragRemovable: false
+
+  // Slots left of the arrow are hidden while collapsed. A drag or the editor shows them all.
+  readonly property bool hiding: Config.options.bar.collapseStatusItems && root.dragSourceIndex === -1 && !root.editing && !(root.menuSlot?.index < root.arrowIndex)
+  readonly property int arrowIndex: MenuBarItems.keys.indexOf(MenuBarItems.arrowKey)
 
   // The menu bar editor is open
   readonly property bool editing: editMenu.open
-  readonly property var menus: [slotMenu, editMenu, trayMenu, overflowMenu, soundMenu, bluetoothMenu]
+  readonly property var menus: [slotMenu, editMenu, trayMenu, soundMenu, bluetoothMenu]
   // Slot with an open menu or panel, it stays highlighted
   readonly property Item menuSlot: {
     for (const menu of [slotMenu, trayMenu, soundMenu, bluetoothMenu]) {
@@ -39,19 +43,22 @@ Item {
   // Emitted when the menus of the bar outside of this item have to close
   signal closeOtherMenus
 
-  implicitWidth: content.implicitWidth
+  implicitWidth: row.implicitWidth
   implicitHeight: Appearance.sizes.barHeight
 
-  function beginDrag(index, width) {
+  function beginDrag(index, width, removable) {
     root.dismissMenus();
     root.dragWidth = width;
     root.dragTargetIndex = index;
+    root.dragRemovable = removable;
     root.dragSourceIndex = index;
+    // Places the hidden slots that just appeared before the cursor is mapped to them
+    row.forceLayout();
   }
 
   // x, y: cursor in row coordinates
   function updateDrag(x, y) {
-    root.dragRemoving = y > row.height + 8;
+    root.dragRemoving = root.dragRemovable && y > row.height + 8;
     root.dragTargetIndex = root.indexAt(x);
   }
 
@@ -118,12 +125,14 @@ Item {
     menu.openFor(anchor);
   }
 
-  // Right click on a slot: the menu of the application, or Configure / Remove
+  // Right click on a slot: the menu of the application, or Remove
   function openMenu(slot) {
     if (slot.kind === "tray" && slot.trayItem?.hasMenu)
       root.openTrayMenu(slot.trayItem, slot);
-    else
+    else if (slot.removable)
       root.toggleMenu(slotMenu, slot);
+    else
+      root.closeMenus();
   }
 
   function openTrayMenu(trayItem, anchor) {
@@ -143,40 +152,20 @@ Item {
   }
 
   Row {
-    id: content
+    id: row
     height: root.height
+    spacing: root.spacing
 
-    // Tray icons that are not pinned to the bar
-    BarButton {
-      id: overflowButton
-      visible: TrayService.unpinnedItems.length > 0
-      height: content.height
-      active: overflowMenu.open || (trayMenu.open && trayMenu.anchorItem === overflowButton)
-      onClicked: root.toggleMenu(overflowMenu, overflowButton)
-
-      MaterialSymbol {
-        text: "expand_more"
-        iconSize: 14
-        color: overflowButton.color
+    Repeater {
+      id: repeater
+      model: ScriptModel {
+        id: slotModel
       }
-    }
-
-    Row {
-      id: row
-      height: content.height
-      spacing: root.spacing
-
-      Repeater {
-        id: repeater
-        model: ScriptModel {
-          id: slotModel
-        }
-        delegate: MenuBarSlot {
-          required property string modelData
-          key: modelData
-          bar: root
-          height: row.height
-        }
+      delegate: MenuBarSlot {
+        required property string modelData
+        key: modelData
+        bar: root
+        height: row.height
       }
     }
   }
@@ -206,50 +195,9 @@ Item {
   }
 
   PopupMenu {
-    id: overflowMenu
-    edge: Edges.Bottom
-
-    Repeater {
-      model: ScriptModel {
-        values: TrayService.unpinnedItems
-      }
-      delegate: PopupMenuItem {
-        id: overflowRow
-
-        required property SystemTrayItem modelData
-        labelLeftMargin: 32
-        label: overflowRow.modelData.title || overflowRow.modelData.tooltipTitle || overflowRow.modelData.id
-        onTriggered: {
-          if (overflowRow.modelData.onlyMenu && overflowRow.modelData.hasMenu)
-            root.openTrayMenu(overflowRow.modelData, overflowButton);
-          else
-            overflowRow.modelData.activate();
-        }
-
-        IconImage {
-          anchors.left: parent.left
-          anchors.leftMargin: 9
-          anchors.verticalCenter: parent.verticalCenter
-          implicitSize: 16
-          source: overflowRow.modelData.icon
-          IconReload {}
-        }
-        MouseArea {
-          anchors.fill: parent
-          acceptedButtons: Qt.RightButton
-          onClicked: {
-            if (overflowRow.modelData.hasMenu)
-              root.openTrayMenu(overflowRow.modelData, overflowButton);
-          }
-        }
-      }
-    }
-  }
-
-  PopupMenu {
     id: slotMenu
     edge: Edges.Bottom
-    menuWidth: 85
+    minMenuWidth: 85
 
     readonly property Item slot: slotMenu.anchorItem
 
@@ -263,7 +211,6 @@ Item {
   PopupMenu {
     id: editMenu
     edge: Edges.Bottom
-    menuWidth: 200
 
     Repeater {
       model: MenuBarItems.catalog

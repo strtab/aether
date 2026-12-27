@@ -10,7 +10,7 @@ import qs.modules.common.models.quickToggles
 
 /**
  * Model of the menu bar extras (right side of the bar), the counterpart of DockApps.
- * Keys are "tray:<id>", "toggle:<type>" and "indicator:<name>".
+ * Keys are "tray:<id>", "toggle:<type>" and "indicator:<name>", plus "arrow".
  * Config.options.bar.statusItems stores their order and which toggles and indicators are shown.
  */
 Singleton {
@@ -39,14 +39,21 @@ Singleton {
   // Toggles that switch a special mode: their icon stays highlighted while they are on
   readonly property var modeToggles: ["nightLight", "idleInhibitor", "powerProfile", "easyEffects", "musicRecognition", "onScreenKeyboard"]
 
-  // Saved order without repeated entries
-  readonly property var saved: [...new Set(Array.from(Config.options.bar.statusItems))]
+  // Slots left of this one are hidden while the bar is collapsed
+  readonly property string arrowKey: "arrow"
 
-  // Pinned tray items by key. Tray ids are not always unique, so repeats get a suffix.
+  // Saved order without repeated entries. Until the arrow is moved it is left of everything saved,
+  // so only tray icons that were never moved can be hidden.
+  readonly property var saved: {
+    const list = [...new Set(Array.from(Config.options.bar.statusItems))];
+    return list.includes(root.arrowKey) ? list : [root.arrowKey, ...list];
+  }
+
+  // Tray items by key. Tray ids are not always unique, so repeats get a suffix.
   readonly property var trayByKey: {
     const result = {};
     const seen = {};
-    for (const item of TrayService.pinnedItems) {
+    for (const item of TrayService.items) {
       seen[item.id] = (seen[item.id] ?? 0) + 1;
       result[seen[item.id] > 1 ? `tray:${item.id}#${seen[item.id]}` : `tray:${item.id}`] = item;
     }
@@ -56,7 +63,7 @@ Singleton {
   // Keys shown on the bar, left to right
   readonly property var keys: {
     const tray = Object.keys(root.trayByKey);
-    const known = root.catalog.map(entry => entry.key);
+    const known = root.catalog.map(entry => entry.key).concat(root.arrowKey);
     // New tray icons appear at the left, like in the macOS menu bar
     const fresh = tray.filter(key => !root.saved.includes(key));
     return fresh.concat(root.saved.filter(key => tray.includes(key) || known.includes(key)));
@@ -81,16 +88,16 @@ Singleton {
   }
 
   function add(key) {
-    if (!root.has(key))
-      Config.options.bar.statusItems = [key].concat(root.saved);
+    if (root.has(key))
+      return;
+    // Right of the arrow, so a new item is not hidden
+    const order = Array.from(root.saved);
+    order.splice(order.indexOf(root.arrowKey) + 1, 0, key);
+    Config.options.bar.statusItems = order;
   }
 
   function remove(key) {
-    const tray = root.trayByKey[key];
-    if (tray)
-      TrayService.togglePin(tray.id); // Moves it to the overflow popup
-    else
-      Config.options.bar.statusItems = root.saved.filter(k => k !== key);
+    Config.options.bar.statusItems = root.saved.filter(k => k !== key);
   }
 
   // ---------------------------------------------------------------- toggles

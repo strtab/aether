@@ -207,8 +207,11 @@ Singleton {
           property bool enable: true
           property bool showDate: true
         }
-        // Menu bar extras from left to right, reordered by dragging. Tray icons ("tray:<id>") are added automatically.
+        // Menu bar extras from left to right, reordered by dragging. Tray icons ("tray:<id>") and the
+        // collapse arrow ("arrow") are added automatically.
         property list<string> statusItems: ["toggle:idleInhibitor", "toggle:mic", "toggle:bluetooth", "toggle:network", "toggle:audio", "indicator:keyboard", "indicator:battery"]
+        // Hides the menu bar extras left of the arrow
+        property bool collapseStatusItems: false
       }
 
       property JsonObject battery: JsonObject {
@@ -389,8 +392,6 @@ Singleton {
       property JsonObject tray: JsonObject {
         property bool monochromeIcons: true
         property bool showItemId: false
-        property bool invertPinnedItems: true // Makes the below a whitelist for the tray and blacklist for the pinned area
-        property list<var> pinnedItems: ["Fcitx"]
         property bool filterPassive: true
       }
 

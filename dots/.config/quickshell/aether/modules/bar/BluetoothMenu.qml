@@ -18,7 +18,7 @@ PopupMenu {
   // list a device twice for a moment, and ScriptModel needs unique values.
   readonly property var devices: root.powered ? Bluetooth.devices.values.filter(d => d.paired || d.connected).sort(BluetoothStatus.sortFunction) : []
 
-  menuWidth: 290
+  minMenuWidth: 290
 
   PopupMenuSwitch {
     header: true

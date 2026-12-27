@@ -17,6 +17,7 @@ Rectangle {
   property bool header: false
   signal toggled
 
+  implicitWidth: Math.ceil(row.implicitWidth) + row.anchors.leftMargin + row.anchors.rightMargin
   Layout.fillWidth: true
   Layout.preferredHeight: item.description.length > 0 ? 42 : 32
   radius: Appearance.rounding.unsharpen
@@ -24,6 +25,7 @@ Rectangle {
   opacity: item.enabled ? 1 : 0.45
 
   RowLayout {
+    id: row
     anchors.fill: parent
     anchors.leftMargin: 10
     anchors.rightMargin: 8

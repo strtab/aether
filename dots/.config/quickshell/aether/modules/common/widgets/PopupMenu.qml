@@ -13,7 +13,7 @@ import qs.modules.common
 //   PopupMenu {
 //     id: menu
 //     edge: Edges.Bottom
-//     PopupMenuItem { label: "Open"; onTriggered: doSomething() }
+//     PopupMenuItem { icon: "folder_open"; label: "Open"; shortcut: "⌘O"; onTriggered: doSomething() }
 //     PopupMenuSeparator {}
 //     PopupMenuToggle { label: "Flag"; checked: flag; onTriggered: flag = !flag }
 //   }
@@ -34,7 +34,21 @@ PopupWindow {
   // Moves the attach point from the edge of anchorItem towards its inside, px.
   // For example a dock slot attaches at its icon top, not at the top of the slot.
   property real anchorInset: 0
-  property real menuWidth: 200
+  // The menu is as wide as its widest row, kept between these two limits, px
+  property real minMenuWidth: 180
+  property real maxMenuWidth: 420
+  // Every row reserves the left column once one row uses it, so the labels line up
+  property bool alignLabels: true
+  readonly property bool leadingColumn: {
+    if (!root.alignLabels)
+      return false;
+    const rows = menuCol.children;
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].visible && rows[i].hasLeading)
+        return true;
+    }
+    return false;
+  }
   // Space between the menu border and the rows, px
   property real padding: 6
   // Corner radius of the background, concentric with the row highlight
@@ -102,7 +116,7 @@ PopupWindow {
   anchor.gravity: root.edge
   anchor.adjustment: PopupAdjustment.Slide
 
-  implicitWidth: root.menuWidth
+  implicitWidth: Math.ceil(Math.max(root.minMenuWidth, Math.min(root.maxMenuWidth, menuCol.implicitWidth + root.padding * 2)))
   implicitHeight: menuCol.implicitHeight + root.padding * 2
 
   visible: root.open && root.anchorItem !== null && root.anchorWindow !== null

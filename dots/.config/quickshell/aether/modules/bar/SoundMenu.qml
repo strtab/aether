@@ -10,7 +10,9 @@ import qs.modules.common.widgets
 PopupMenu {
   id: root
 
-  menuWidth: 290
+  minMenuWidth: 290
+  // A panel: rows without a check mark stay at the left edge
+  alignLabels: false
 
   // ---------------------------------------------------------------- output
 

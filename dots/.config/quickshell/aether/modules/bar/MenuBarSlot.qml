@@ -11,7 +11,7 @@ import qs.modules.bar
 import qs.modules.common
 import qs.modules.common.widgets
 
-// One menu bar extra: a tray icon, a system toggle or an indicator.
+// One menu bar extra: a tray icon, a system toggle, an indicator or the collapse arrow.
 // It has no button background, the icon or text itself is highlighted.
 Item {
   id: slot
@@ -24,6 +24,9 @@ Item {
   readonly property string kind: slot.key.split(":")[0]
   readonly property string name: slot.key.slice(slot.kind.length + 1)
   readonly property SystemTrayItem trayItem: MenuBarItems.trayByKey[slot.key] ?? null
+  readonly property bool removable: slot.kind === "toggle" || slot.kind === "indicator"
+  // Hidden behind the collapse arrow
+  readonly property bool tucked: slot.bar.hiding && slot.index < slot.bar.arrowIndex
   // QuickToggleModel, created for toggle slots only
   property QtObject toggle: null
 
@@ -32,7 +35,7 @@ Item {
       slot.toggle = MenuBarItems.createToggle(slot.name, slot);
   }
 
-  visible: slot.kind === "toggle" ? (slot.toggle?.available ?? false) : slot.key !== "indicator:battery" || Battery.available
+  visible: !slot.tucked && (slot.kind === "toggle" ? (slot.toggle?.available ?? false) : slot.key !== "indicator:battery" || Battery.available)
   implicitWidth: content.implicitWidth + 12
   width: implicitWidth
 
@@ -89,11 +92,23 @@ Item {
     id: content
     anchors.centerIn: parent
     sourceComponent: {
+      if (slot.kind === "arrow")
+        return arrowContent;
       if (slot.kind === "tray")
         return trayContent;
       if (slot.kind === "toggle")
         return toggleContent;
       return slot.name === "battery" ? batteryContent : keyboardContent;
+    }
+  }
+
+  Component {
+    id: arrowContent
+    MaterialSymbol {
+      // Points left while slots are hidden there, right while they can be hidden
+      text: slot.bar.hiding ? "chevron_left" : "chevron_right"
+      iconSize: 14
+      color: slot.color
     }
   }
 
@@ -149,6 +164,11 @@ Item {
 
   // Left click. Sound and Bluetooth open their panel, other toggles switch directly.
   function activate() {
+    if (slot.kind === "arrow") {
+      slot.bar.closeMenus();
+      Config.options.bar.collapseStatusItems = !Config.options.bar.collapseStatusItems;
+      return;
+    }
     const panel = slot.kind === "toggle" ? slot.bar.panelFor(slot.name) : null;
     if (panel) {
       slot.bar.toggleMenu(panel, slot);
@@ -205,7 +225,7 @@ Item {
           return;
         area.isDragging = true;
         area.dragOccurred = true;
-        slot.bar.beginDrag(slot.index, slot.width);
+        slot.bar.beginDrag(slot.index, slot.width, slot.removable);
       }
 
       // Mapped to the row, so it includes the translate of this slot and cannot feed back
