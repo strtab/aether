@@ -180,7 +180,7 @@ Item { // Bar content region
       onRightClicked: statusSlots.toggleEditMenu(controlCenterButton)
 
       MaterialSymbol {
-        text: "view_cozy"
+        text: "menu"
         iconSize: 14
         color: controlCenterButton.color
       }
