@@ -203,6 +203,17 @@ Item { // Bar content region
     }
   }
 
+  // Asks before a session action that closes all apps
+  function confirmSession(icon, title, confirmText, action) {
+    DialogService.show({
+      "icon": icon,
+      "title": title,
+      "message": Translation.tr("All open apps will be closed. Unsaved work may be lost."),
+      "confirmText": confirmText,
+      "action": action
+    });
+  }
+
   // The left-most menu, in the place of the Apple menu
   PopupMenu {
     id: powerMenu
@@ -218,17 +229,20 @@ Item { // Bar content region
     PopupMenuItem {
       icon: "restart_alt"
       label: Translation.tr("Restart...")
-      onTriggered: Session.suspend()
+      onTriggered: root.confirmSession("restart_alt", Translation.tr("Are you sure you want to restart your computer now?"),
+                                       Translation.tr("Restart"), () => Session.reboot())
     }
     PopupMenuItem {
       icon: "power_settings_new"
       label: Translation.tr("Shut Down...")
-      onTriggered: Session.suspend()
+      onTriggered: root.confirmSession("power_settings_new", Translation.tr("Are you sure you want to shut down your computer now?"),
+                                       Translation.tr("Shut Down"), () => Session.poweroff())
     }
     PopupMenuItem {
       icon: "memory"
       label: Translation.tr("Reboot to firmware...")
-      onTriggered: Session.suspend()
+      onTriggered: root.confirmSession("memory", Translation.tr("Are you sure you want to restart into the firmware setup?"),
+                                       Translation.tr("Restart"), () => Session.rebootToFirmware())
     }
     PopupMenuSeparator {}
     PopupMenuItem {
@@ -238,7 +252,9 @@ Item { // Bar content region
     }
     PopupMenuItem {
       icon: "logout"
-      label: Translation.tr("Log Out")
+      label: Translation.tr("Log Out...")
+      onTriggered: root.confirmSession("logout", Translation.tr("Are you sure you want to close all apps and log out now?"),
+                                       Translation.tr("Log Out"), () => Session.logout())
     }
   }
 }

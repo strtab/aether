@@ -25,6 +25,7 @@ import qs.modules.notificationCenter
 import qs.modules.mediaControls
 import qs.modules.notificationPopup
 import qs.modules.cheatsheet
+import qs.modules.dialog
 import qs.modules.onScreenDisplay
 import qs.modules.onScreenKeyboard
 // import qs.modules.overview
@@ -68,6 +69,9 @@ ShellRoot {
     }
     PanelLoader {
       component: Polkit {}
+    }
+    PanelLoader {
+      component: DialogPopup {}
     }
     PanelLoader {
       extraCondition: Config.options.search.enable
