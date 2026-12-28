@@ -39,8 +39,8 @@ Rectangle {
   implicitWidth: Math.ceil(row.implicitWidth) + row.anchors.leftMargin + row.anchors.rightMargin
   Layout.fillWidth: true
   Layout.preferredHeight: 28
-  radius: Appearance.rounding.unsharpen
-  color: area.containsMouse ? Appearance.m3colors.m3surfaceContainer : "transparent"
+  radius: Appearance.rounding.verysmall
+  color: area.containsMouse ? Appearance.m3colors.m3surfaceContainerHigh : "transparent"
   opacity: item.enabled ? 1 : 0.45
 
   RowLayout {
@@ -86,7 +86,7 @@ Rectangle {
       visible: item.shortcut.length > 0
       Layout.leftMargin: 24
       text: item.shortcut
-      color: Appearance.m3colors.m3secondaryContainer
+      color: area.containsMouse ? item.textColor : Appearance.m3colors.m3secondaryContainer
       style: Typography.style.menu
     }
 

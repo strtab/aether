@@ -41,7 +41,7 @@ PopupWindow {
   // For example a dock slot attaches at its icon top, not at the top of the slot.
   property real anchorInset: 0
   // The menu is as wide as its widest row, kept between these two limits, px
-  property real minMenuWidth: 180
+  property real minMenuWidth: 80
   property real maxMenuWidth: 420
   // Every row reserves the left column once one row uses it, so the labels line up
   property bool alignLabels: true
