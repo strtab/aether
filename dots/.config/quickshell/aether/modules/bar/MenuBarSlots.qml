@@ -197,7 +197,6 @@ Item {
   PopupMenu {
     id: slotMenu
     edge: Edges.Bottom
-    minMenuWidth: 85
 
     readonly property Item slot: slotMenu.anchorItem
 
@@ -210,6 +209,7 @@ Item {
   // Adds and removes toggles and indicators
   PopupMenu {
     id: editMenu
+    keepOpen: true
     edge: Edges.Bottom
 
     Repeater {
