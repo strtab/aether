@@ -51,7 +51,6 @@ PopupMenu {
 
   PopupMenuItem {
     visible: root.path.length > 0
-    keepOpen: true
     icon: "chevron_left"
     label: Translation.tr("Back")
     onTriggered: root.path = root.path.slice(0, -1)
