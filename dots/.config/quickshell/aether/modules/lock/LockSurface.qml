@@ -8,7 +8,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.modules.common.functions
 import qs.modules.common.panels.lock
-import qs.modules.bar.tray as Bar
 import Quickshell
 import Quickshell.Services.SystemTray
 
@@ -305,15 +304,6 @@ MouseArea {
           }
         }
       }
-    }
-
-    // Keyboard layout (Fcitx)
-    Bar.SysTray {
-      Layout.rightMargin: 10
-      Layout.alignment: Qt.AlignVCenter
-      showSeparator: false
-      items: SystemTray.items.values.filter(i => i.id == "Fcitx")
-      visible: items.length > 0
     }
   }
 

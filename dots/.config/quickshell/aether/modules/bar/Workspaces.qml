@@ -209,7 +209,7 @@ Item {
 
             anchors.centerIn: parent
             style: Typography.style.callout
-            font.family: Config.options?.bar.workspaces.useNerdFont ? Typography.family.iconNerd : defaultFont
+            font.family: Config.options?.bar.workspaces.useNerdFont ? Typography.family.iconNerd : Typography.family.main
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
             text: Config.options?.bar.workspaces.numberMap[button.workspaceValue - 1] || button.workspaceValue
