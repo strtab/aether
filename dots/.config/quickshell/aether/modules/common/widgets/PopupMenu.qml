@@ -19,6 +19,14 @@ import qs.modules.common
 //     PopupMenuToggle { label: "Flag"; checked: flag; onTriggered: flag = !flag }
 //   }
 //   MouseArea { onClicked: menu.toggleFor(parent) }
+//
+// Usage (context menu under the cursor):
+//   MouseArea {
+//     id: area
+//     anchors.fill: parent
+//     acceptedButtons: Qt.RightButton
+//     onClicked: mouse => menu.openAt(area, mouse.x, mouse.y)
+//   }
 PopupWindow {
   id: root
 
@@ -36,6 +44,11 @@ PopupWindow {
   property Item hoveredRow: null
   // True for a submenu that opens to the left or right of its row
   readonly property bool _beside: root.parentMenu !== null && (root.edge === Edges.Left || root.edge === Edges.Right)
+
+  // True while the menu is opened by openAt. Then edge, gap and anchorInset are not used.
+  property bool atCursor: false
+  // Attach point of openAt, window coordinates
+  property point _cursor: Qt.point(0, 0)
 
   // Item the menu is attached to. Null once it is destroyed, which hides the menu.
   property Item anchorItem: null
@@ -72,6 +85,20 @@ PopupWindow {
   default property alias content: menuCol.data
 
   function openFor(item) {
+    root.atCursor = false;
+    root.anchorItem = item;
+    root.open = true;
+  }
+
+  // Opens the menu with its corner at a point of item, usually the mouse position of an event of
+  // that item. It opens down and to the right, and flips when there is no room. Calling it again
+  // while the menu is open moves the menu.
+  function openAt(item, x, y) {
+    // A submenu would stay at the old place
+    root.activeSubmenu?.dismiss();
+    root.activeSubmenu = null;
+    root._cursor = item.mapToItem(null, x, y);
+    root.atCursor = true;
     root.anchorItem = item;
     root.open = true;
   }
@@ -163,6 +190,8 @@ PopupWindow {
   // A submenu is anchored to the whole width of the parent menu, so that flipping it puts it on
   // the other side of the parent. Its first row lines up with the row that opened it.
   readonly property rect _anchorRect: {
+    if (root.atCursor)
+      return Qt.rect(root._cursor.x, root._cursor.y, 1, 1);
     if (!root._beside || !root.anchorItem)
       return Qt.rect(root._point.x, root._point.y, 1, 1);
     const o = root.originOf(root.anchorItem);
@@ -175,10 +204,14 @@ PopupWindow {
   anchor.rect.y: root._anchorRect.y
   anchor.rect.width: root._anchorRect.width
   anchor.rect.height: root._anchorRect.height
-  anchor.edges: root._beside ? root.edge | Edges.Top : root.edge
-  anchor.gravity: root._beside ? root.edge | Edges.Bottom : root.edge
-  // A submenu moves to the other side when there is no room
-  anchor.adjustment: root._beside ? PopupAdjustment.FlipX | PopupAdjustment.SlideY : PopupAdjustment.Slide
+  anchor.edges: root.atCursor ? Edges.Top | Edges.Left : root._beside ? root.edge | Edges.Top : root.edge
+  anchor.gravity: root.atCursor ? Edges.Bottom | Edges.Right : root._beside ? root.edge | Edges.Bottom : root.edge
+  // A submenu moves to the other side when there is no room, a cursor menu to the other side of the cursor
+  anchor.adjustment: {
+    if (root.atCursor)
+      return PopupAdjustment.Flip | PopupAdjustment.Slide;
+    return root._beside ? PopupAdjustment.FlipX | PopupAdjustment.SlideY : PopupAdjustment.Slide;
+  }
 
   implicitWidth: Math.ceil(Math.max(root.minMenuWidth, Math.min(root.maxMenuWidth, menuCol.implicitWidth + root.padding * 2)))
   implicitHeight: menuCol.implicitHeight + root.padding * 2
