@@ -3,10 +3,16 @@ import QtQuick.Layouts
 import qs.modules.common
 
 // Thin line between groups of rows in a PopupMenu
-Rectangle {
+Item {
   Layout.fillWidth: true
-  Layout.preferredHeight: 1
-  Layout.topMargin: 3
-  Layout.bottomMargin: 3
-  color: Appearance.m3colors.m3surfaceContainerHighest
+  // The space around the line is part of the height, so it is kept inside a Loader
+  implicitHeight: 7
+
+  Rectangle {
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    height: 1
+    color: Appearance.m3colors.m3surfaceContainerHighest
+  }
 }

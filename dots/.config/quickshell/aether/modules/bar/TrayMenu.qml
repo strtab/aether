@@ -58,41 +58,65 @@ PopupMenu {
 
   Repeater {
     model: opener.children
-    delegate: PopupMenuItem {
-      id: entry
+    delegate: Loader {
+      id: entryLoader
 
       required property QsMenuEntry modelData
-      readonly property bool separator: entry.modelData.isSeparator
+      // Read by PopupMenu to line up the labels of all rows
+      readonly property bool hasLeading: item?.hasLeading ?? false
 
-      Layout.preferredHeight: entry.separator ? 7 : 28
-      enabled: !entry.separator && entry.modelData.enabled
-      opacity: entry.separator || entry.enabled ? 1 : 0.45
-      keepOpen: entry.modelData.hasChildren || root.keepOpen
-      label: entry.separator ? "" : entry.modelData.text
-      checkable: entry.modelData.buttonType !== QsMenuButtonType.None
-      mark: {
-        if (entry.modelData.buttonType === QsMenuButtonType.RadioButton)
-          return entry.modelData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
-        if (entry.modelData.checkState === Qt.Checked)
-          return "check";
-        return entry.modelData.checkState === Qt.PartiallyChecked ? "check_indeterminate_small" : "";
-      }
-      iconSource: entry.modelData.icon
-      submenu: entry.modelData.hasChildren
-      onTriggered: {
-        if (entry.modelData.hasChildren)
-          root.path = [...root.path, entry.modelData];
-        else
-          entry.modelData.triggered();
+      Layout.fillWidth: true
+      active: root.live
+      sourceComponent: modelData.isSeparator ? separatorComp : itemComp
+
+      onLoaded: {
+        if (modelData.isSeparator || !item)
+          return;
+        item.entryData = Qt.binding(() => entryLoader.modelData);
+        item.menuKeepOpen = Qt.binding(() => root.keepOpen);
       }
 
-      Rectangle {
-        visible: entry.separator
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        height: 1
-        color: Appearance.m3colors.m3surfaceContainerHigh
+      Component {
+        id: itemComp
+        PopupMenuItem {
+          id: itemEntry
+
+          property var entryData: null
+          property bool menuKeepOpen: false
+
+          signal navigateSubmenu(var entry)
+          signal activateEntry(var entry)
+
+          enabled: entryData ? entryData.enabled : false
+          opacity: enabled ? 1 : 0.45
+          keepOpen: (entryData ? entryData.hasChildren : false) || menuKeepOpen
+          label: entryData ? entryData.text : ""
+          checkable: entryData ? entryData.buttonType !== QsMenuButtonType.None : false
+          mark: {
+            if (!entryData)
+              return "";
+            if (entryData.buttonType === QsMenuButtonType.RadioButton)
+              return entryData.checkState === Qt.Checked ? "radio_button_checked" : "radio_button_unchecked";
+            if (entryData.checkState === Qt.Checked)
+              return "check";
+            return entryData.checkState === Qt.PartiallyChecked ? "check_indeterminate_small" : "";
+          }
+          iconSource: entryData ? entryData.icon : ""
+          submenu: entryData ? entryData.hasChildren : false
+          onTriggered: {
+            if (!entryData)
+              return;
+            if (entryData.hasChildren)
+              root.path = [...root.path, entryData];
+            else
+              entryData.triggered();
+          }
+        }
+      }
+
+      Component {
+        id: separatorComp
+        PopupMenuSeparator {}
       }
     }
   }

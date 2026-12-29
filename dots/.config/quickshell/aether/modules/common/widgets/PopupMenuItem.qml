@@ -21,8 +21,10 @@ Rectangle {
   property string mark: ""
   // Key hint at the right, for example "⌘Q". Display only, it does not bind the key.
   property string shortcut: ""
+  // PopupMenu opened beside this row while the pointer rests on it
+  property var subMenu: null
   // Shows an arrow at the right
-  property bool submenu: false
+  property bool submenu: item.subMenu !== null
   signal triggered
 
   readonly property bool hasLeading: item.checkable || item.icon.length > 0 || item.iconSource.length > 0
@@ -37,10 +39,11 @@ Rectangle {
   }
 
   implicitWidth: Math.ceil(row.implicitWidth) + row.anchors.leftMargin + row.anchors.rightMargin
+  // Also sizes the row inside a Loader, where Layout properties are ignored
+  implicitHeight: 28
   Layout.fillWidth: true
-  Layout.preferredHeight: 28
   radius: Appearance.rounding.verysmall
-  color: area.containsMouse ? Appearance.m3colors.m3surfaceContainerHigh : "transparent"
+  color: area.containsMouse || (item.subMenu?.open ?? false) ? Appearance.m3colors.m3surfaceContainerHigh : "transparent"
   opacity: item.enabled ? 1 : 0.45
 
   RowLayout {
@@ -103,9 +106,21 @@ Rectangle {
     id: area
     anchors.fill: parent
     hoverEnabled: true
+    onContainsMouseChanged: {
+      if (area.containsMouse)
+        item.menu?.hoverRow(item);
+    }
     onClicked: {
+      if (item.subMenu) {
+        item.menu?.showSubmenu(item);
+        return;
+      }
+      if (item.submenu) {
+        item.triggered();
+        return;
+      }
       if (!item.keepOpen)
-        item.menu?.dismiss();
+        item.menu?.dismissAll();
       item.triggered();
     }
   }

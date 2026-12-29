@@ -29,6 +29,14 @@ PopupWindow {
   // keepOpen: false on a row that opens a settings window.
   property bool keepOpen: false
 
+  // Set by the parent menu when this menu is opened as its submenu
+  property var parentMenu: null
+  // Submenu that is open now, and the hovered row that decides which one comes next
+  property var activeSubmenu: null
+  property Item hoveredRow: null
+  // True for a submenu that opens to the left or right of its row
+  readonly property bool _beside: root.parentMenu !== null && (root.edge === Edges.Left || root.edge === Edges.Right)
+
   // Item the menu is attached to. Null once it is destroyed, which hides the menu.
   property Item anchorItem: null
   // Window that holds anchorItem. Found automatically, set it only for unusual setups.
@@ -80,6 +88,45 @@ PopupWindow {
     root.open = false;
   }
 
+  // Closes the whole chain, from the top menu down
+  function dismissAll() {
+    if (root.parentMenu)
+      root.parentMenu.dismissAll();
+    else
+      root.dismiss();
+  }
+
+  // Called by a row under the pointer. The delay lets the pointer cross other rows on its way
+  // into an open submenu.
+  function hoverRow(row) {
+    // The pointer is inside this submenu, so the parent must keep it open
+    root.parentMenu?.holdSubmenu();
+    root.hoveredRow = row;
+    hoverTimer.restart();
+  }
+
+  function holdSubmenu() {
+    hoverTimer.stop();
+  }
+
+  function showSubmenu(row) {
+    hoverTimer.stop();
+    const next = row?.subMenu ?? null;
+    if (root.activeSubmenu && root.activeSubmenu !== next)
+      root.activeSubmenu.dismiss();
+    root.activeSubmenu = next;
+    if (next && !(next.open && next.anchorItem === row)) {
+      next.parentMenu = root;
+      next.openFor(row);
+    }
+  }
+
+  Timer {
+    id: hoverTimer
+    interval: 150
+    onTriggered: root.showSubmenu(root.hoveredRow)
+  }
+
   // Position of an item in window coordinates, summed up the parent chain. Only plain property
   // reads, so bindings that use it follow the item when it moves or resizes. Scale and rotation
   // of the ancestors are not taken into account.
@@ -113,14 +160,25 @@ PopupWindow {
     }
   }
 
+  // A submenu is anchored to the whole width of the parent menu, so that flipping it puts it on
+  // the other side of the parent. Its first row lines up with the row that opened it.
+  readonly property rect _anchorRect: {
+    if (!root._beside || !root.anchorItem)
+      return Qt.rect(root._point.x, root._point.y, 1, 1);
+    const o = root.originOf(root.anchorItem);
+    const side = root.parentMenu.padding;
+    return Qt.rect(o.x - side, o.y - root.padding, root.anchorItem.width + side * 2, root.anchorItem.height + root.padding * 2);
+  }
+
   anchor.window: root.anchorWindow
-  anchor.rect.x: root._point.x
-  anchor.rect.y: root._point.y
-  anchor.rect.width: 1
-  anchor.rect.height: 1
-  anchor.edges: root.edge
-  anchor.gravity: root.edge
-  anchor.adjustment: PopupAdjustment.Slide
+  anchor.rect.x: root._anchorRect.x
+  anchor.rect.y: root._anchorRect.y
+  anchor.rect.width: root._anchorRect.width
+  anchor.rect.height: root._anchorRect.height
+  anchor.edges: root._beside ? root.edge | Edges.Top : root.edge
+  anchor.gravity: root._beside ? root.edge | Edges.Bottom : root.edge
+  // A submenu moves to the other side when there is no room
+  anchor.adjustment: root._beside ? PopupAdjustment.FlipX | PopupAdjustment.SlideY : PopupAdjustment.Slide
 
   implicitWidth: Math.ceil(Math.max(root.minMenuWidth, Math.min(root.maxMenuWidth, menuCol.implicitWidth + root.padding * 2)))
   implicitHeight: menuCol.implicitHeight + root.padding * 2
@@ -129,10 +187,14 @@ PopupWindow {
   color: "transparent"
 
   onOpenChanged: {
-    if (root.open)
+    if (root.open) {
       GlobalFocusGrab.addDismissable(root);
-    else
+    } else {
       GlobalFocusGrab.removeDismissable(root);
+      hoverTimer.stop();
+      root.activeSubmenu?.dismiss();
+      root.activeSubmenu = null;
+    }
   }
 
   Connections {

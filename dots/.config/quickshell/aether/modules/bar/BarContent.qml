@@ -71,7 +71,7 @@ Item { // Bar content region
     }
   }
 
-  RowLayout { // Left side: power button and the active application
+  RowLayout { // Left side
     id: leadingGroup
 
     anchors {
@@ -226,19 +226,16 @@ Item { // Bar content region
     }
     PopupMenuItem {
       label: Translation.tr("Reboot...")
-      onTriggered: root.confirmSession("restart_alt", Translation.tr("Are you sure you want to restart your computer now?"),
-                                       Translation.tr("Restart"), () => Session.reboot())
+      onTriggered: root.confirmSession("restart_alt", Translation.tr("Are you sure you want to restart your computer now?"), Translation.tr("Restart"), () => Session.reboot())
     }
     PopupMenuItem {
       label: Translation.tr("Reboot to firmware...")
-      onTriggered: root.confirmSession("memory", Translation.tr("Are you sure you want to restart into the firmware setup?"),
-                                       Translation.tr("Restart"), () => Session.rebootToFirmware())
+      onTriggered: root.confirmSession("memory", Translation.tr("Are you sure you want to restart into the firmware setup?"), Translation.tr("Restart"), () => Session.rebootToFirmware())
     }
     PopupMenuItem {
       icon: "power_settings_new"
       label: Translation.tr("Shut Down...")
-      onTriggered: root.confirmSession("power_settings_new", Translation.tr("Are you sure you want to shut down your computer now?"),
-                                       Translation.tr("Shut Down"), () => Session.poweroff())
+      onTriggered: root.confirmSession("power_settings_new", Translation.tr("Are you sure you want to shut down your computer now?"), Translation.tr("Shut Down"), () => Session.poweroff())
     }
     PopupMenuSeparator {}
     PopupMenuItem {
@@ -250,8 +247,7 @@ Item { // Bar content region
     PopupMenuItem {
       icon: "account_circle"
       label: Translation.tr("Log Out...")
-      onTriggered: root.confirmSession("logout", Translation.tr("Are you sure you want to close all apps and log out now?"),
-                                       Translation.tr("Log Out"), () => Session.logout())
+      onTriggered: root.confirmSession("logout", Translation.tr("Are you sure you want to close all apps and log out now?"), Translation.tr("Log Out"), () => Session.logout())
     }
   }
 }

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -71,13 +72,23 @@ PopupMenu {
   }
 
   PopupMenuItem {
-    readonly property bool pinned: DockApps.isPinned(root.app.appId)
-    label: pinned ? Translation.tr("Remove from dock") : Translation.tr("Keep in dock")
-    onTriggered: {
-      if (pinned)
-        DockApps.unpinApp(root.app.appId);
-      else
-        DockApps.pinApp(root.app.appId);
+    label: Translation.tr("Options")
+    subMenu: optionsSubmenu
+  }
+
+  PopupMenu {
+    id: optionsSubmenu
+    edge: Edges.Right
+    keepOpen: root.keepOpen
+    PopupMenuItem {
+      readonly property bool pinned: DockApps.isPinned(root.app.appId)
+      label: pinned ? Translation.tr("Remove from dock") : Translation.tr("Keep in dock")
+      onTriggered: {
+        if (pinned)
+          DockApps.unpinApp(root.app.appId);
+        else
+          DockApps.pinApp(root.app.appId);
+      }
     }
   }
 
