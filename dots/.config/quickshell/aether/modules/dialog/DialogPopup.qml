@@ -7,12 +7,18 @@ import Quickshell.Wayland
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.common.functions
 import qs.modules.common.widgets
 
-// Window of DialogService: dims the screen and shows the dialog in its middle.
+// Window of DialogService: a macOS style alert in the middle of the screen.
 // Enter confirms, Escape or a click outside cancels.
 Scope {
   id: root
+
+  // Sizes of the alert, px
+  readonly property real dialogWidth: 268
+  readonly property real textMargin: 22
+  readonly property real buttonMargin: 16
 
   Connections {
     target: GlobalStates
@@ -41,9 +47,8 @@ Scope {
         right: true
       }
 
-      Rectangle {
+      Item {
         anchors.fill: parent
-        color: Appearance.colors.colScrim
         focus: true
 
         Keys.onPressed: event => {
@@ -63,8 +68,8 @@ Scope {
 
         Item {
           anchors.centerIn: parent
-          width: 280
-          height: column.implicitHeight + 40
+          width: root.dialogWidth
+          height: column.implicitHeight + 20 + root.buttonMargin
 
           NumberAnimation on scale {
             from: 0.94
@@ -73,9 +78,18 @@ Scope {
             easing.type: Easing.OutCubic
           }
 
+          StyledRectangularShadow {
+            target: background
+            blur: 32
+            offset: Qt.vector2d(0, 10)
+            color: ColorUtils.applyAlpha(Appearance.m3colors.m3shadow, 0.45)
+          }
+
           Squircle {
+            id: background
             anchors.fill: parent
-            radius: Appearance.rounding.verylarge
+            radius: 32
+            color: Appearance.m3colors.m3surfaceContainerHigh
           }
 
           // Keeps clicks on the dialog from cancelling it
@@ -88,38 +102,45 @@ Scope {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: 20
-            spacing: 8
+            anchors.topMargin: 20
+            spacing: 0
 
-            MaterialSymbol {
-              Layout.alignment: Qt.AlignHCenter
-              visible: text.length > 0
-              text: DialogService.request?.icon ?? ""
-              iconSize: 32
-              color: Appearance.colors.colPrimary
+            Rectangle {
+              Layout.leftMargin: root.textMargin
+              Layout.bottomMargin: 18
+              visible: glyph.text.length > 0
+              implicitWidth: 62
+              implicitHeight: 62
+              radius: width / 2
+              color: ColorUtils.applyAlpha(Appearance.m3colors.m3onSurface, 0.6)
+
+              MaterialSymbol {
+                id: glyph
+                anchors.centerIn: parent
+                text: DialogService.request?.icon ?? ""
+                iconSize: 33
+                font.variableAxes: ({ "FILL": 0, "wght": 250, "opsz": 48 })
+              }
             }
 
-            StyledText {
-              Layout.fillWidth: true
-              horizontalAlignment: Text.AlignHCenter
-              wrapMode: Text.Wrap
+            DialogText {
               text: DialogService.request?.title ?? ""
-              color: Appearance.colors.colOnLayer1
-              style: Typography.style.headline
+              font.weight: Font.Bold
             }
 
-            StyledText {
-              Layout.fillWidth: true
+            DialogText {
+              Layout.topMargin: 10
               visible: text.length > 0
-              horizontalAlignment: Text.AlignHCenter
-              wrapMode: Text.Wrap
-              text: DialogService.request?.message ?? ""
-              color: Appearance.colors.colSubtext
-              style: Typography.style.subheadline
+              text: {
+                const message = DialogService.request?.message ?? "";
+                return typeof message === "function" ? message(DialogService.remaining) : message;
+              }
             }
 
             RowLayout {
-              Layout.topMargin: 8
+              Layout.topMargin: 16
+              Layout.leftMargin: root.buttonMargin
+              Layout.rightMargin: root.buttonMargin
               spacing: 8
 
               ActionButton {
@@ -138,6 +159,17 @@ Scope {
     }
   }
 
+  component DialogText: StyledText {
+    Layout.fillWidth: true
+    Layout.leftMargin: root.textMargin
+    Layout.rightMargin: root.textMargin
+    horizontalAlignment: Text.AlignLeft
+    wrapMode: Text.Wrap
+    color: Appearance.m3colors.m3onSurface
+    style: Typography.style.menu
+    font.weight: Font.Normal
+  }
+
   component ActionButton: Rectangle {
     id: button
 
@@ -148,12 +180,12 @@ Scope {
     // Equal widths
     Layout.fillWidth: true
     Layout.preferredWidth: 1
-    Layout.preferredHeight: 30
+    Layout.preferredHeight: 28
     radius: height / 2
     color: {
       if (button.primary)
         return area.containsMouse ? Appearance.colors.colPrimaryHover : Appearance.colors.colPrimary;
-      return area.containsMouse ? Appearance.colors.colLayer2Hover : Appearance.colors.colLayer2;
+      return area.containsMouse ? Appearance.colors.colLayer3Hover : Appearance.colors.colLayer3;
     }
     opacity: area.pressed ? 0.8 : 1
 

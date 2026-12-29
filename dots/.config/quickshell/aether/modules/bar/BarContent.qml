@@ -202,12 +202,22 @@ Item { // Bar content region
     }
   }
 
-  // Asks before a session action that closes all apps
-  function confirmSession(icon, title, confirmText, action) {
+  // "1 second", "58 seconds", never wrapped between the number and the unit
+  function secondsText(seconds) {
+    const text = seconds === 1 ? Translation.tr("1 second") : Translation.tr("%1 seconds").arg(seconds);
+    return text.replace(" ", "\u00a0");
+  }
+
+  // Asks before a session action that closes all apps. As on macOS the action
+  // runs by itself when the countdown ends.
+  function confirmSession(icon, title, countdownText, confirmText, action) {
+    const timeout = Config.options.session.confirmTimeout;
+    const warning = Translation.tr("All open apps will be closed. Unsaved work may be lost.");
     DialogService.show({
       "icon": icon,
       "title": title,
-      "message": Translation.tr("All open apps will be closed. Unsaved work may be lost."),
+      "message": timeout > 0 ? seconds => countdownText.arg(root.secondsText(seconds)) : warning,
+      "timeout": timeout,
       "confirmText": confirmText,
       "action": action
     });
@@ -226,16 +236,16 @@ Item { // Bar content region
     }
     PopupMenuItem {
       label: Translation.tr("Reboot...")
-      onTriggered: root.confirmSession("restart_alt", Translation.tr("Are you sure you want to restart your computer now?"), Translation.tr("Restart"), () => Session.reboot())
+      onTriggered: root.confirmSession("restart_alt", Translation.tr("Are you sure you want to restart your computer now?"), Translation.tr("If you do nothing, the computer will restart automatically in %1."), Translation.tr("Restart"), () => Session.reboot())
     }
     PopupMenuItem {
       label: Translation.tr("Reboot to firmware...")
-      onTriggered: root.confirmSession("memory", Translation.tr("Are you sure you want to restart into the firmware setup?"), Translation.tr("Restart"), () => Session.rebootToFirmware())
+      onTriggered: root.confirmSession("memory", Translation.tr("Are you sure you want to restart into the firmware setup?"), Translation.tr("If you do nothing, the computer will restart into the firmware setup automatically in %1."), Translation.tr("Restart"), () => Session.rebootToFirmware())
     }
     PopupMenuItem {
       icon: "power_settings_new"
       label: Translation.tr("Shut Down...")
-      onTriggered: root.confirmSession("power_settings_new", Translation.tr("Are you sure you want to shut down your computer now?"), Translation.tr("Shut Down"), () => Session.poweroff())
+      onTriggered: root.confirmSession("power_settings_new", Translation.tr("Are you sure you want to shut down your computer now?"), Translation.tr("If you do nothing, the computer will shut down automatically in %1."), Translation.tr("Shut Down"), () => Session.poweroff())
     }
     PopupMenuSeparator {}
     PopupMenuItem {
@@ -247,7 +257,7 @@ Item { // Bar content region
     PopupMenuItem {
       icon: "account_circle"
       label: Translation.tr("Log Out...")
-      onTriggered: root.confirmSession("logout", Translation.tr("Are you sure you want to close all apps and log out now?"), Translation.tr("Log Out"), () => Session.logout())
+      onTriggered: root.confirmSession("logout", Translation.tr("Are you sure you want to close all apps and log out now?"), Translation.tr("If you do nothing, you will be logged out automatically in %1."), Translation.tr("Log Out"), () => Session.logout())
     }
   }
 }

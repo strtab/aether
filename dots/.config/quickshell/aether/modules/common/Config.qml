@@ -434,6 +434,10 @@ Singleton {
         }
       }
 
+      property JsonObject session: JsonObject {
+        property int confirmTimeout: 60 // Seconds until a power dialog of the bar confirms itself, 0 = never
+      }
+
       property JsonObject sidebar: JsonObject {
         property bool keepRightSidebarLoaded: true
         property JsonObject translator: JsonObject {
