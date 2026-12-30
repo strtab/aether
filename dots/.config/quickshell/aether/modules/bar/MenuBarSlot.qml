@@ -51,8 +51,6 @@ Item {
 
   // ------------------------------------------------------------ drag shift
 
-  property real dragXOffset: 0
-  property real dragYOffset: 0
   readonly property bool dragged: slot.index === slot.bar.dragSourceIndex
   property real shiftOffset: {
     const source = slot.bar.dragSourceIndex;
@@ -78,11 +76,9 @@ Item {
   }
 
   transform: Translate {
-    x: slot.dragged ? slot.dragXOffset : slot.shiftOffset
-    y: slot.dragged ? slot.dragYOffset : 0
+    x: slot.shiftOffset
   }
-  z: slot.dragged ? 100 : 0
-  opacity: slot.dragged && slot.bar.dragRemoving ? 0.35 : (area.pressed && !area.isDragging ? 0.6 : 1)
+  opacity: area.ghostShown ? 0 : (area.pressed && !area.dragging ? 0.6 : 1)
 
   // --------------------------------------------------------------- content
 
@@ -225,74 +221,36 @@ Item {
 
   // ----------------------------------------------------------------- input
 
-  MouseArea {
+  GlobalDragArea {
     id: area
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    preventStealing: true
-    cursorShape: area.isDragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
+    cursorShape: area.dragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
+    ghostItem: glowLayer
+    keys: ["menubar-item"]
+    payload: slot.key
 
-    property point pressPos: Qt.point(0, 0)
-    property bool isDragging: false
-    property bool dragOccurred: false
+    onDragStarted: slot.bar.beginDrag(slot.index, slot.width, slot.removable)
 
-    function resetDrag() {
-      area.isDragging = false;
-      slot.dragXOffset = 0;
-      slot.dragYOffset = 0;
-    }
-
-    onPressed: mouse => {
-      // A drag released outside of the slot gets no click, so the flag is cleared here
-      area.dragOccurred = false;
-      if (mouse.button !== Qt.LeftButton)
-        return;
-      area.pressPos = Qt.point(mouse.x, mouse.y);
-      area.isDragging = false;
-    }
-
-    onPositionChanged: mouse => {
-      if (!(mouse.buttons & Qt.LeftButton))
-        return;
-
-      if (!area.isDragging) {
-        if (Math.hypot(mouse.x - area.pressPos.x, mouse.y - area.pressPos.y) <= 8)
-          return;
-        area.isDragging = true;
-        area.dragOccurred = true;
-        slot.bar.beginDrag(slot.index, slot.width, slot.removable);
-      }
-
-      // Mapped to the row, so it includes the translate of this slot and cannot feed back
-      const cursor = slot.mapToItem(slot.parent, mouse.x, mouse.y);
-      slot.dragXOffset = cursor.x - slot.x - area.pressPos.x;
-      slot.dragYOffset = Math.max(0, Math.min(12, cursor.y - slot.y - area.pressPos.y));
+    onDragMoved: (x, y) => {
+      // Mapped to the row, the coordinates the bar measures the slots in
+      const cursor = slot.mapToItem(slot.parent, x, y);
       slot.bar.updateDrag(cursor.x, cursor.y);
+      DragService.ghostOpacity = slot.bar.dragRemoving ? 0.35 : 1;
     }
 
-    onReleased: mouse => {
-      if (mouse.button !== Qt.LeftButton || !area.isDragging)
-        return;
+    onDropped: {
       const bar = slot.bar;
       const key = slot.key;
       bar.beginDragSettle();
-      area.resetDrag();
       bar.drop(key);
     }
 
-    onCanceled: {
-      area.resetDrag();
-      area.dragOccurred = false;
-      slot.bar.endDrag();
-    }
+    onDragCanceled: slot.bar.endDrag()
 
-    onClicked: mouse => {
-      if (area.dragOccurred) {
-        area.dragOccurred = false;
-        return;
-      }
-      if (mouse.button === Qt.LeftButton)
+    onTapped: button => {
+      if (button === Qt.LeftButton)
         slot.activate();
       else
         slot.bar.openMenu(slot);

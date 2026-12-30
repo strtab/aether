@@ -304,7 +304,7 @@ Scope {
       readonly property bool dockHovered: hitArea.containsMouse || rowHover.hovered
 
       // A drag from another application sends no pointer hover events, so dropHover keeps the dock open
-      property bool reveal: root.pinned || (Config.options?.dock?.hoverToReveal?.enable && dockRoot.dockHovered) || dockRoot.menuOpen || dockRoot.dropHover || dockRoot.resizing || dockRoot.previewOpen || (!ToplevelManager.activeToplevel?.activated)
+      property bool reveal: root.pinned || (Config.options?.dock?.hoverToReveal?.enable && dockRoot.dockHovered) || dockRoot.menuOpen || dockRoot.dragSourceIndex !== -1 || dockRoot.dropHover || dockRoot.resizing || dockRoot.previewOpen || (!ToplevelManager.activeToplevel?.activated)
 
       // Where the capsule slides to, and whether it has actually arrived in the revealed position.
       // Tooltips wait for that: a popup created while the capsule is still sliding up sits in a

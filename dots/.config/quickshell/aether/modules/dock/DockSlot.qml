@@ -40,7 +40,7 @@ Item {
   Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.widthFactor)
   Layout.fillHeight: true
   scale: 0.7 + 0.3 * slot.presence
-  opacity: slot.presence
+  opacity: mouseArea.ghostShown ? 0 : slot.presence
 
   Behavior on presence {
     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
@@ -60,7 +60,6 @@ Item {
 
   // ------------------------------------------------------------ drag shift
 
-  property real dragXOffset: 0
   property real shiftOffset: {
     const source = slot.dock.dragSourceIndex;
     const target = slot.dock.dragTargetIndex;
@@ -95,10 +94,10 @@ Item {
   }
 
   transform: Translate {
-    x: (slot.index === slot.dock.dragSourceIndex ? slot.dragXOffset : slot.shiftOffset) + slot.gapOffset
+    x: slot.shiftOffset + slot.gapOffset
   }
 
-  z: slot.index === slot.dock.dragSourceIndex ? 100 : (slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0))
+  z: slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0)
 
   // ---------------------------------------------------------- magnification
 
@@ -145,7 +144,7 @@ Item {
   readonly property bool isActive: slot.app.toplevels.some(t => t === slot.dock.focusedToplevel)
   readonly property int focusedIndex: slot.app.toplevels.findIndex(t => t === slot.dock.focusedToplevel)
   readonly property bool menuTarget: slot.dock.menuOpen && slot.dock.menuAppId === slot.app.appId
-  readonly property bool pressed: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.isDragging
+  readonly property bool pressed: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.dragging
   readonly property bool dimmed: slot.menuTarget || slot.pressed
 
   property real bounceLift: 0.0
@@ -238,6 +237,7 @@ Item {
   // ---------------------------------------------------------------- icon
 
   Loader {
+    id: iconLoader
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.bottom
     anchors.bottomMargin: slot.dock.iconBottomMargin + slot.bounceLift
@@ -314,7 +314,7 @@ Item {
   // The count comes from the item data, so a leaving slot keeps its dots until they fade out.
   Row {
     id: dots
-    visible: !mouseArea.isDragging
+    visible: !mouseArea.dragging
     opacity: slot.dotsOpacity
     spacing: 3
     anchors.horizontalCenter: parent.horizontalCenter
@@ -344,12 +344,14 @@ Item {
 
   // ----------------------------------------------------------------- input
 
-  MouseArea {
+  GlobalDragArea {
     id: mouseArea
     enabled: !slot.leaving
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    preventStealing: true
+    ghostItem: iconLoader.item
+    keys: ["dock-app"]
+    payload: slot.appId
 
     // Clicks are taken only within the width of the icon, matching the hover (see Dock.pointerOnIcon).
     // The full height of the slot is kept.
@@ -359,58 +361,42 @@ Item {
       }
     }
 
-    property point pressPos: Qt.point(0, 0)
-    property real grabX: 0
-    property bool isDragging: false
-    property bool dragOccurred: false
-
     function endDrag() {
-      slot.dragXOffset = 0;
       slot.dock.dragSourceIndex = -1;
       slot.dock.dragTargetIndex = -1;
-      mouseArea.isDragging = false;
       DockApps.dragging = false;
     }
 
-    onPressed: mouse => {
+    onPressed: {
       // Any press closes the preview, it opens again after the cursor has left the slot.
       // The dock keeps its focus grab until the button is released (see Dock.previewPressHold).
       if (slot.dock.previewOpen)
         slot.dock.previewPressHold = true;
       slot.dock.dismissPreview();
-      if (mouse.button !== Qt.LeftButton)
-        return;
-      pressPos = Qt.point(mouse.x, mouse.y);
-      grabX = mouse.x;
-      isDragging = false;
-      dragOccurred = false;
     }
 
-    onPositionChanged: mouse => {
-      if (!(mouse.buttons & Qt.LeftButton))
-        return;
+    onReleased: slot.dock.previewPressHold = false
+    onCanceled: slot.dock.previewPressHold = false
 
-      if (!isDragging && Math.hypot(mouse.x - pressPos.x, mouse.y - pressPos.y) > 8) {
-        isDragging = true;
-        dragOccurred = true;
-        DockApps.dragging = true;
-        slot.dock.dragSourceIndex = slot.index;
+    onDragStarted: {
+      DockApps.dragging = true;
+      slot.dock.dragSourceIndex = slot.index;
+      slot.dock.dragTargetIndex = slot.index;
+    }
+
+    onDragMoved: (x, y) => {
+      const cursor = slot.mapToItem(slot.parent, x, y);
+      // Well above the dock the icon is off it, a release there changes nothing
+      if (cursor.y < -slot.dock.slotWidth) {
         slot.dock.dragTargetIndex = slot.index;
+        return;
       }
-
-      if (isDragging) {
-        const cursorX = slot.mapToItem(slot.parent, mouse.x, 0).x;
-        slot.dragXOffset = cursorX - slot.x - grabX;
-        // Pinned apps stay inside the pinned area; a running-only app may land right after it
-        const maxIndex = slot.app.pinned ? DockApps.pinnedCount - 1 : DockApps.pinnedCount;
-        slot.dock.dragTargetIndex = Math.max(0, Math.min(maxIndex, slot.dock.slotIndexAt(cursorX)));
-      }
+      // Pinned apps stay inside the pinned area; a running-only app may land right after it
+      const maxIndex = slot.app.pinned ? DockApps.pinnedCount - 1 : DockApps.pinnedCount;
+      slot.dock.dragTargetIndex = Math.max(0, Math.min(maxIndex, slot.dock.slotIndexAt(cursor.x)));
     }
 
-    onReleased: mouse => {
-      slot.dock.previewPressHold = false;
-      if (mouse.button !== Qt.LeftButton || !isDragging)
-        return;
+    onDropped: {
       const source = slot.dock.dragSourceIndex;
       const target = slot.dock.dragTargetIndex;
       const appId = slot.app.appId;
@@ -420,18 +406,10 @@ Item {
         DockApps.moveToPinnedIndex(appId, target);
     }
 
-    onCanceled: {
-      slot.dock.previewPressHold = false;
-      endDrag();
-      dragOccurred = false;
-    }
+    onDragCanceled: endDrag()
 
-    onClicked: mouse => {
-      if (dragOccurred) {
-        dragOccurred = false;
-        return;
-      }
-      if (mouse.button === Qt.RightButton || mouse.button === Qt.MiddleButton) {
+    onTapped: button => {
+      if (button === Qt.RightButton || button === Qt.MiddleButton) {
         slot.dock.openSlotMenu(slot);
       } else if (slot.running) {
         DockApps.focus(slot.app);

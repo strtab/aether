@@ -18,6 +18,7 @@ import qs.modules.common
 import qs.modules.background
 import qs.modules.bar
 import qs.modules.dock
+import qs.modules.drag
 import qs.modules.lock
 import qs.modules.search
 import qs.modules.vignette
@@ -66,6 +67,9 @@ ShellRoot {
     PanelLoader {
       extraCondition: Config.options.dock.enable
       component: Dock {}
+    }
+    PanelLoader {
+      component: DragOverlay {}
     }
     PanelLoader {
       component: Polkit {}

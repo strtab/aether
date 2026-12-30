@@ -5,6 +5,7 @@ import QtQuick.Effects
 import QtQuick.Layouts
 import qs.services
 import qs.modules.common
+import qs.modules.common.widgets
 
 // One slot of the file section: a file or a directory from the config list, or the trash.
 // Follows the same layout and magnification protocol as DockSlot (restCenters, iconPx, widthFactor).
@@ -50,11 +51,11 @@ Item {
   clip: slot.widthFactor < 1.0
   Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.widthFactor)
   Layout.fillHeight: true
-  z: slot.sortKey === slot.dock.dragSourceIndex ? 100 : (slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0))
+  z: slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0)
+  opacity: mouseArea.ghostShown ? 0 : 1
 
   // ------------------------------------------------------------ drag shift
 
-  property real dragXOffset: 0
   property real shiftOffset: {
     const source = slot.dock.dragSourceIndex;
     const target = slot.dock.dragTargetIndex;
@@ -89,7 +90,7 @@ Item {
   }
 
   transform: Translate {
-    x: (slot.sortKey === slot.dock.dragSourceIndex ? slot.dragXOffset : slot.shiftOffset) + slot.gapOffset
+    x: slot.shiftOffset + slot.gapOffset
   }
 
   // ---------------------------------------------------------- magnification
@@ -127,7 +128,7 @@ Item {
   // ---------------------------------------------------------------- state
 
   readonly property bool menuTarget: slot.dock.menuOpen && slot.dock.menuFileKey === slot.slotKey
-  readonly property bool pressedLeft: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.isDragging
+  readonly property bool pressedLeft: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.dragging
   readonly property bool dimmed: slot.menuTarget || slot.pressedLeft || slot.dropping
   readonly property bool desaturate: slot.dock.monochrome && !slot.isPreview
 
@@ -168,11 +169,15 @@ Item {
       DockFiles.open(slot.itemPath);
   }
 
-  MouseArea {
+  GlobalDragArea {
     id: mouseArea
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    preventStealing: true
+    ghostItem: icon
+    keys: ["dock-file"]
+    payload: slot.itemPath
+    // The trash stays at the end and cannot be dragged
+    dragEnabled: !slot.isTrash
 
     // Clicks are taken only within the width of the icon, matching the hover (see Dock.pointerOnIcon).
     // The full height of the slot is kept.
@@ -182,73 +187,39 @@ Item {
       }
     }
 
-    property point pressPos: Qt.point(0, 0)
-    property real grabX: 0
-    property bool isDragging: false
-    property bool dragOccurred: false
-
     function endDrag() {
-      slot.dragXOffset = 0;
       slot.dock.dragSourceIndex = -1;
       slot.dock.dragTargetIndex = -1;
-      mouseArea.isDragging = false;
     }
 
-    onPressed: mouse => {
-      if (mouse.button !== Qt.LeftButton)
-        return;
-      mouseArea.pressPos = Qt.point(mouse.x, mouse.y);
-      mouseArea.grabX = mouse.x;
-      mouseArea.isDragging = false;
-      mouseArea.dragOccurred = false;
+    onDragStarted: {
+      slot.dock.dragSourceIndex = slot.sortKey;
+      slot.dock.dragTargetIndex = slot.sortKey;
     }
 
-    // The trash stays at the end and cannot be dragged
-    onPositionChanged: mouse => {
-      if (slot.isTrash || !(mouse.buttons & Qt.LeftButton))
-        return;
-
-      if (!mouseArea.isDragging && Math.hypot(mouse.x - mouseArea.pressPos.x, mouse.y - mouseArea.pressPos.y) > 8) {
-        mouseArea.isDragging = true;
-        mouseArea.dragOccurred = true;
-        slot.dock.dragSourceIndex = slot.sortKey;
-        slot.dock.dragTargetIndex = slot.sortKey;
-      }
-
-      if (mouseArea.isDragging) {
-        const cursorX = slot.mapToItem(slot.parent, mouse.x, 0).x;
-        slot.dragXOffset = cursorX - slot.x - mouseArea.grabX;
-        slot.dock.dragTargetIndex = 1000 + slot.dock.fileSlotIndexAt(cursorX);
-      }
+    onDragMoved: (x, y) => {
+      const cursor = slot.mapToItem(slot.parent, x, y);
+      // Well above the dock the icon is off it, a release there changes nothing
+      slot.dock.dragTargetIndex = cursor.y < -slot.dock.slotWidth ? slot.sortKey : 1000 + slot.dock.fileSlotIndexAt(cursor.x);
     }
 
-    onReleased: mouse => {
-      if (mouse.button !== Qt.LeftButton || !mouseArea.isDragging)
-        return;
+    onDropped: {
       const source = slot.dock.dragSourceIndex;
       const target = slot.dock.dragTargetIndex;
       const path = slot.itemPath;
       slot.dock.beginDragSettle();
-      mouseArea.endDrag();
+      endDrag();
       if (target !== -1 && target !== source)
         DockFiles.move(path, target - 1000);
     }
 
-    onCanceled: {
-      mouseArea.endDrag();
-      mouseArea.dragOccurred = false;
-    }
+    onDragCanceled: endDrag()
 
-    onClicked: mouse => {
-      if (mouseArea.dragOccurred) {
-        mouseArea.dragOccurred = false;
-        return;
-      }
-      if (mouse.button === Qt.LeftButton)
+    onTapped: button => {
+      if (button === Qt.LeftButton)
         slot.activate();
       else
         slot.dock.openFileMenu(slot);
     }
   }
-
 }
