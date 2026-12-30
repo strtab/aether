@@ -19,28 +19,29 @@ Aether is a desktop shell built with Quickshell, a QML-based framework for Wayla
 
 Modules are mapped to the `qs.modules.*` import namespace by Quickshell's module resolution. Each top-level module directory corresponds to a UI component:
 
-| Module               | Purpose                                                                 |
-| -------------------- | ----------------------------------------------------------------------- |
-| `bar`                | Top panel (active window, workspaces, tray, clock, battery)             |
-| `dock`               | Magnifying dock with app slots, file slots, trash                       |
-| `background`         | Desktop background widgets (clock, weather)                             |
-| `search`             | Application/search launcher popup                                       |
-| `notificationCenter` | Notification center panel                                               |
-| `notificationPopup`  | Individual notification popups                                          |
-| `mediaControls`      | MPRIS media controls widget                                             |
-| `sidebarRight`       | Right-side quick settings panel (toggles, wifi, volume mixer, calendar) |
-| `onScreenDisplay`    | OSD for brightness/volume                                               |
-| `onScreenKeyboard`   | On-screen keyboard                                                      |
-| `regionSelector`     | Screenshot region selector                                              |
-| `polkit`             | Polkit authentication dialogs                                           |
-| `sessionScreen`      | Session screen (lock, logout, etc.)                                     |
-| `lock`               | Lock screen with PAM integration                                        |
-| `cheatsheet`         | Keybind cheatsheet                                                      |
-| `wallpaperSelector`  | Wallpaper picker                                                        |
-| `screenCorners`      | Screen corner masks for Hyprland                                        |
-| `vignette`           | Gradient overlay behind the bar when it is transparent                  |
-| `dialog`             | `DialogPopup` -- confirm/cancel dialogs driven by `DialogService`       |
-| `overview`           | Workspace overview window (currently commented out of `shell.qml`)      |
+| Module               | Purpose                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `bar`                | Top panel: active window, workspaces, clock, battery, status slots (tray/toggles/indicators) |
+| `dock`               | Magnifying dock with app slots, file slots, trash                                            |
+| `background`         | Desktop background widgets (clock, weather)                                                  |
+| `search`             | Application/search launcher popup                                                            |
+| `notificationCenter` | Notification center panel                                                                    |
+| `notificationPopup`  | Individual notification popups                                                               |
+| `mediaControls`      | MPRIS media controls widget                                                                  |
+| `sidebarRight`       | Right-side quick settings panel (toggles, wifi, volume mixer, calendar)                      |
+| `onScreenDisplay`    | OSD for brightness/volume                                                                    |
+| `onScreenKeyboard`   | On-screen keyboard                                                                           |
+| `regionSelector`     | Screenshot region selector                                                                   |
+| `polkit`             | Polkit authentication dialogs                                                                |
+| `sessionScreen`      | Session screen (lock, logout, etc.)                                                          |
+| `lock`               | Lock screen with PAM integration                                                             |
+| `cheatsheet`         | Keybind cheatsheet                                                                           |
+| `wallpaperSelector`  | Wallpaper picker                                                                             |
+| `screenCorners`      | Screen corner masks for Hyprland                                                             |
+| `vignette`           | Gradient overlay behind the bar when it is transparent                                       |
+| `dialog`             | `DialogPopup` -- confirm/cancel dialogs driven by `DialogService`                            |
+| `drag`               | `DragOverlay` -- transparent overlay drawing the dragged-item snapshot above all windows     |
+| `overview`           | Workspace overview window (currently commented out of `shell.qml`)                           |
 
 Each module uses `Scope`, `PanelLoader`, or `Variants` to manage visibility. Visibility is controlled through `GlobalStates`.
 
@@ -53,35 +54,37 @@ Each module uses `Scope`, `PanelLoader`, or `Variants` to manage visibility. Vis
 - `models/` -- shared data models (`IndexModel`, `NestableObject`, `QuickToggleModel`, `HyprlandConfigOption`, etc.)
 - `Typography.qml` -- singleton with the M3 typography scale (split out of `Appearance.qml`)
 - `functions/` -- utility QML objects (`DateUtils`, `Fuzzy`, `ColorUtils`, `StringUtils`, `Session`, `NotificationUtils`, etc.) with embedded `.js` files for fuzzy sorting and Levenshtein distance
-- `widgets/` -- reusable UI components (`StyledFlickable`, `StyledListView`, `StyledSlider`, `StyledTextInput`, `PopupMenu`, `CalendarView`, `WaveVisualizer`, `AddressBreadcrumb`, etc.)
+- `widgets/` -- reusable UI components (`StyledFlickable`, `StyledListView`, `StyledSlider`, `StyledTextInput`, `PopupMenu`, `CalendarView`, `WaveVisualizer`, `AddressBreadcrumb`, `GlobalDragArea`/`GlobalDropArea`, etc.)
 - `utils/` -- process wrappers (`MultiTurnProcess`, `ScreenshotAction`, `TempScreenshotProcess`, `ImageDownloaderProcess`)
 
 ### Services (`services/`)
 
 Singletons that interface with system services via IPC, D-Bus, or shell commands:
 
-| Service                                                                                                                | Purpose                                                      |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `HyprlandData`                                                                                                         | Hyprland client/workspace state (IPC)                        |
-| `HyprlandKeybinds`                                                                                                     | Keybind management                                           |
-| `HyprlandConfig`                                                                                                       | Hyprland config reading/writing                              |
-| `Audio`                                                                                                                | PulseAudio/PipeWire audio control                            |
-| `Notifications`                                                                                                        | D-Bus notification handling                                  |
-| `Network` / `BluetoothStatus`                                                                                          | Network/bluetooth state                                      |
-| `Battery` / `Brightness`                                                                                               | Hardware sensors                                             |
-| `MprisController`                                                                                                      | MPRIS DBus interface for media                               |
-| `PolkitService`                                                                                                        | Polkit authentication                                        |
-| `LauncherApps` / `AppSearch` / `LauncherSearch` / `ActionSearch`                                                       | Application launching and search                             |
-| `Weather` / `Updates` / `SystemInfo` / `ResourceUsage`                                                                 | System info services                                         |
-| `EasyEffects` / `Hyprsunset` / `Idle`                                                                                  | Audio effects, color temperature, idle management            |
-| `Todo` / `TimerService` / `TrayService`                                                                                | Domain-specific services                                     |
-| `DialogService`                                                                                                        | One-at-a-time confirm dialogs (rendered by `modules/dialog`) |
-| `Cliphist`                                                                                                             | Clipboard history via `cliphist` binary                      |
-| `Translation` / `DateTime`                                                                                             | i18n strings; clock/date string wrappers                     |
-| `MaterialThemeLoader`                                                                                                  | Regenerates and hot-reloads generated M3 color themes        |
-| `Privacy`                                                                                                              | Screen-sharing / mic activity from PipeWire link groups      |
-| `Ydotool`                                                                                                              | Synthetic keyboard input (modifier shift modes)              |
-| `SongRec` / `Wallpapers` / `ConflictKiller` / `GlobalFocusGrab` / `HyprlandXkb` / `KeyringStorage` / `SessionWarnings` | Misc helpers                                                 |
+| Service                                                                                                                | Purpose                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `HyprlandData`                                                                                                         | Hyprland client/workspace state (IPC)                                             |
+| `HyprlandKeybinds`                                                                                                     | Keybind management                                                                |
+| `HyprlandConfig`                                                                                                       | Hyprland config reading/writing                                                   |
+| `Audio`                                                                                                                | PulseAudio/PipeWire audio control                                                 |
+| `Notifications`                                                                                                        | D-Bus notification handling                                                       |
+| `Network` / `BluetoothStatus`                                                                                          | Network/bluetooth state                                                           |
+| `Battery` / `Brightness`                                                                                               | Hardware sensors                                                                  |
+| `MprisController`                                                                                                      | MPRIS DBus interface for media                                                    |
+| `PolkitService`                                                                                                        | Polkit authentication                                                             |
+| `LauncherApps` / `AppSearch` / `LauncherSearch` / `ActionSearch`                                                       | Application launching and search                                                  |
+| `Weather` / `Updates` / `SystemInfo` / `ResourceUsage`                                                                 | System info services                                                              |
+| `EasyEffects` / `Hyprsunset` / `Idle`                                                                                  | Audio effects, color temperature, idle management                                 |
+| `Todo` / `TimerService`                                                                                                | Domain-specific services                                                          |
+| `DialogService`                                                                                                        | One-at-a-time confirm dialogs (rendered by `modules/dialog`)                      |
+| `Cliphist`                                                                                                             | Clipboard history via `cliphist` binary                                           |
+| `Translation` / `DateTime`                                                                                             | i18n strings; clock/date string wrappers                                          |
+| `MaterialThemeLoader`                                                                                                  | Regenerates and hot-reloads generated M3 color themes                             |
+| `Privacy`                                                                                                              | Screen-sharing / mic activity from PipeWire link groups                           |
+| `Ydotool`                                                                                                              | Synthetic keyboard input (modifier shift modes)                                   |
+| `DragService`                                                                                                          | Cross-window drag-and-drop state shared by all shell windows                      |
+| `TrayService`                                                                                                          | System tray items from `SystemTray.items`, optional smart filter of passive icons |
+| `SongRec` / `Wallpapers` / `ConflictKiller` / `GlobalFocusGrab` / `HyprlandXkb` / `KeyringStorage` / `SessionWarnings` | Misc helpers                                                                      |
 
 ### Search Engine (`services/search/`)
 
@@ -106,6 +109,17 @@ Singleton tracking UI visibility state: bar open/closed, sidebar, search popup, 
 3. **Config binding** -- all user-facing properties are read through `Config.options.*`. Writes go through the debounced JSON adapter. The `Appearance` singleton reads from config for colors/typography.
 4. **Animation system** -- `Appearance.animation` provides pre-configured `NumberAnimation`/`ColorAnimation` components with M3-style easing curves. Use `Appearance.animation.elementMoveFast.numberAnimation.createObject(this)` to create instances.
 5. **Material design tokens** -- colors are accessed as `Appearance.colors.col*`, primary as `Appearance.m3colors.*`. Wallpaper-derived vibrancy auto-adjusts transparency.
+6. **Drag and drop** -- a layer surface cannot draw outside itself and a Qt `DropArea` only sees drags of its own window. `DragService` (singleton) owns drag state in compositor coordinates; `GlobalDragArea` (press/threshold/tap detection, hides original while the `DragOverlay` ghost follows the cursor) and `GlobalDropArea` (hit-tested against `keys`) wrap it. Drags may be handed off to other applications as native Wayland copy-only drags with mime type `application/x-aether-drag`. Windows hosting a `GlobalDragArea` take `WlrKeyboardFocus.OnDemand` so Hyprland keeps the pointer on the pressed window.
+7. **Popup menus** -- `PopupMenu` can be anchored to an item or opened at explicit coordinates (`openAt(item, x, y)`, used by tray icons); `keepOpen` keeps it open behind dialogs.
+
+### Bar Extras (`modules/bar/`)
+
+- `MenuBarItems.qml` -- singleton model of the right-side extras (counterpart of DockApps). Keys are `tray:<id>`, `toggle:<type>`, `indicator:<name>` plus `arrow`; order and contents live in `Config.options.bar.statusItems`
+- `MenuBarSlots.qml` -- the extras row: drag-to-reorder, drag-off-bar-to-remove (same drag protocol as the dock), collapse arrow hides slots left of it (`collapseStatusItems`)
+- `MenuBarSlot.qml` -- one extra; lit state is a bloom halo around the icon, not a recolor
+- Tray: `TrayMenu.qml` renders a `SystemTrayItem`'s `QsMenuOpener` tree as a `PopupMenu`, with submenus as a path stack + Back entry. A holding `QsMenuOpener` keeps the menu alive while a submenu is shown, otherwise Quickshell destroys it. The old hand-rolled `modules/bar/tray/SysTray*` files were removed in favor of this
+- `TrayService.qml` -- filters `SystemTray.items` by status (`tray.filterPassive`); tooltip building
+- Middle-click works on `BarButton` alongside left/right
 
 ## Styling
 
