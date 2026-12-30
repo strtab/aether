@@ -174,7 +174,7 @@ Scope {
       WlrLayershell.namespace: "quickshell:dock"
       WlrLayershell.layer:  WlrLayer.Top
       // The preview takes the keyboard while it is shown (Escape closes it, see previewGrab)
-      WlrLayershell.keyboardFocus: dockRoot.previewShown ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+      WlrLayershell.keyboardFocus: dockRoot.previewShown ? WlrKeyboardFocus.OnDemand : DragService.windowKeyboardFocus
       color: "transparent"
 
       // Cursor offset from the center of the resting capsule, in px. It is a physical offset, so

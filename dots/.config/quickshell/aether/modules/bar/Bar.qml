@@ -61,6 +61,7 @@ Scope {
         exclusiveZone: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows)) ? 0 : Appearance.sizes.baseBarHeight
         WlrLayershell.namespace: "quickshell:bar"
         WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.keyboardFocus: DragService.windowKeyboardFocus
         implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
         mask: Region {
           item: hoverMaskRegion

@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 // Drag and drop across the whole screen, shared by all windows of the shell.
 // A layer surface cannot draw outside of itself and a Qt DropArea only sees drags of its own
@@ -12,6 +13,12 @@ import Quickshell
 // Use GlobalDragArea and GlobalDropArea instead of calling this directly.
 Singleton {
   id: root
+
+  // WlrLayershell.keyboardFocus for every window that has a GlobalDragArea.
+  // Hyprland keeps the pointer on the pressed window only while some surface has keyboard focus.
+  // With no focused window the drag window has to take it, otherwise the pointer is lost as soon
+  // as it leaves the input region. OnDemand is safe then, there is no window to steal focus from.
+  readonly property int windowKeyboardFocus: ToplevelManager.activeToplevel?.activated ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand
 
   // The GlobalDragArea of the running drag
   property Item source: null
