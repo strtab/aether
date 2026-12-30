@@ -14,6 +14,9 @@ Item {
   property int dragSourceIndex: -1
   property int dragTargetIndex: -1
   property real dragWidth: 0
+  // The dragged slot is below the bar. Releasing it there removes it, or changes nothing for a
+  // slot that cannot be removed.
+  property bool dragOffBar: false
   // The dragged slot is below the bar and is removed on release
   property bool dragRemoving: false
   // True for a moment when a slot is released, see Dock.beginDragSettle()
@@ -58,8 +61,9 @@ Item {
 
   // x, y: cursor in row coordinates
   function updateDrag(x, y) {
-    root.dragRemoving = root.dragRemovable && y > row.height + 8;
-    root.dragTargetIndex = root.indexAt(x);
+    root.dragOffBar = y > row.height + 8;
+    root.dragRemoving = root.dragRemovable && root.dragOffBar;
+    root.dragTargetIndex = root.dragOffBar ? root.dragSourceIndex : root.indexAt(x);
   }
 
   // Index of the slot at x. item.x is the resting position (the shift of a slot is a transform),
@@ -87,6 +91,7 @@ Item {
     root.dragSourceIndex = -1;
     root.dragTargetIndex = -1;
     root.dragRemoving = false;
+    root.dragOffBar = false;
   }
 
   function drop(key) {

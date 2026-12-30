@@ -16,8 +16,9 @@ MouseArea {
   property real threshold: 8
 
   readonly property bool dragging: root.isDragging
-  // The snapshot is on screen, so the original can be hidden
-  readonly property bool ghostShown: root.isDragging && DragService.source === root && DragService.ghostReady
+  // A snapshot of the item follows the cursor, so the original has to be hidden. This also holds
+  // while a drag handed to other applications is running.
+  readonly property bool ghostShown: (root.isDragging && DragService.source === root && DragService.ghostReady) || root.Drag.active
 
   // Internal state
   property bool isDragging: false

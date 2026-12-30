@@ -237,7 +237,7 @@ Item {
       // Mapped to the row, the coordinates the bar measures the slots in
       const cursor = slot.mapToItem(slot.parent, x, y);
       slot.bar.updateDrag(cursor.x, cursor.y);
-      DragService.ghostOpacity = slot.bar.dragRemoving ? 0.35 : 1;
+      DragService.ghostOpacity = slot.bar.dragOffBar ? 0.35 : 1;
     }
 
     onDropped: {
