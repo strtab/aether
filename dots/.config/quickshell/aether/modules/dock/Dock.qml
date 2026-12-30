@@ -786,6 +786,11 @@ Scope {
         anchors.fill: hitArea
         keys: ["text/uri-list"]
         onEntered: drag => {
+          // A slot of the dock dragged out and back: it must not be added again or trashed
+          if (drag.formats.includes(DragService.mimeType)) {
+            drag.accepted = false;
+            return;
+          }
           drag.accept(Qt.CopyAction);
           dockRoot.dropHover = true;
           // No magnification while a file is dragged over: it would widen the slots instead of

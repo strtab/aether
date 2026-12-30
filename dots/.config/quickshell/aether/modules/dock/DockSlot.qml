@@ -19,6 +19,8 @@ Item {
   required property var dock
 
   readonly property var app: DockApps.itemFor(slot.appId)
+  // .desktop file of a pinned app. Empty for a running-only app, the dock has no file for it.
+  readonly property string filePath: slot.app.file
 
   // ------------------------------------------------------------- presence
 
@@ -144,7 +146,7 @@ Item {
   readonly property bool isActive: slot.app.toplevels.some(t => t === slot.dock.focusedToplevel)
   readonly property int focusedIndex: slot.app.toplevels.findIndex(t => t === slot.dock.focusedToplevel)
   readonly property bool menuTarget: slot.dock.menuOpen && slot.dock.menuAppId === slot.app.appId
-  readonly property bool pressed: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.dragging
+  readonly property bool pressed: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.wasDragged
   readonly property bool dimmed: slot.menuTarget || slot.pressed
 
   property real bounceLift: 0.0
@@ -351,7 +353,10 @@ Item {
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     ghostItem: iconLoader.item
     keys: ["dock-app"]
-    payload: slot.appId
+    payload: ({
+        "appId": slot.appId,
+        "path": slot.filePath
+      })
 
     // Clicks are taken only within the width of the icon, matching the hover (see Dock.pointerOnIcon).
     // The full height of the slot is kept.
@@ -386,9 +391,11 @@ Item {
 
     onDragMoved: (x, y) => {
       const cursor = slot.mapToItem(slot.parent, x, y);
-      // Well above the dock the icon is off it, a release there changes nothing
+      // Well above the dock the icon is off it: the file can be dropped into other applications.
+      // Without a file (running-only app) a release there changes nothing.
       if (cursor.y < -slot.dock.slotWidth) {
         slot.dock.dragTargetIndex = slot.index;
+        mouseArea.startExternalDrag(slot.filePath);
         return;
       }
       // Pinned apps stay inside the pinned area; a running-only app may land right after it
@@ -406,7 +413,11 @@ Item {
         DockApps.moveToPinnedIndex(appId, target);
     }
 
-    onDragCanceled: endDrag()
+    onDragCanceled: {
+      // No release arrives after the drag was handed to other applications
+      slot.dock.previewPressHold = false;
+      endDrag();
+    }
 
     onTapped: button => {
       if (button === Qt.RightButton || button === Qt.MiddleButton) {

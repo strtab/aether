@@ -20,6 +20,9 @@ Singleton {
   // as it leaves the input region. OnDemand is safe then, there is no window to steal focus from.
   readonly property int windowKeyboardFocus: ToplevelManager.activeToplevel?.activated ? WlrKeyboardFocus.None : WlrKeyboardFocus.OnDemand
 
+  // Marks native drags started by the shell, so its own DropAreas can ignore them
+  readonly property string mimeType: "application/x-aether-drag"
+
   // The GlobalDragArea of the running drag
   property Item source: null
   readonly property bool active: root.source !== null

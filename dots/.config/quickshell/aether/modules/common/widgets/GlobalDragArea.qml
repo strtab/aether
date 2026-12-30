@@ -23,6 +23,16 @@ MouseArea {
   property bool isDragging: false
   property bool wasDragged: false
   property point pressPos
+  property bool exporting: false
+  property var exportImage: null
+  // No new drag from the same press after it was handed to other applications
+  property bool handedOff: false
+
+  // Copy only: a target must never move or delete the file behind the dragged item
+  Drag.dragType: Drag.Automatic
+  Drag.supportedActions: Qt.CopyAction
+  Drag.proposedAction: Qt.CopyAction
+  Drag.onDragFinished: root.exporting = false
 
   signal dragStarted
   // x, y: cursor in the coordinates of this area, it may be outside of it
@@ -35,15 +45,49 @@ MouseArea {
 
   preventStealing: true
 
+  // Turns the running drag into a native one that other applications accept, offering the file
+  // as text/uri-list. There is no way back: the compositor takes the pointer, so this area gets
+  // no more events for this press and dragCanceled() ends the drag inside of the shell.
+  function startExternalDrag(path) {
+    if (!root.isDragging || root.exporting || !path || !root.ghostItem)
+      return;
+    root.exporting = true;
+    const serial = DragService.serial;
+    const url = "file://" + path.split("/").map(encodeURIComponent).join("/");
+    // A separate snapshot in logical pixels, the one of the ghost is scaled for the screen
+    root.ghostItem.grabToImage(result => {
+      // The button was released while the snapshot was taken
+      if (!root.isDragging || serial !== DragService.serial) {
+        root.exporting = false;
+        return;
+      }
+      root.exportImage = result;
+      root.Drag.imageSource = result.url;
+      root.Drag.hotSpot = DragService.hotSpot;
+      root.Drag.mimeData = {
+        "text/uri-list": url + "\r\n",
+        "text/plain": path,
+        [DragService.mimeType]: path
+      };
+      root.handedOff = true;
+      root.isDragging = false;
+      DragService.cancel(root);
+      root.dragCanceled();
+      root.Drag.active = true;
+    });
+  }
+
   onPressed: mouse => {
     if (!root.isDragging)
       root.wasDragged = false;
+    if (mouse.button === Qt.LeftButton)
+      root.handedOff = false;
     if (mouse.button === Qt.LeftButton)
       root.pressPos = Qt.point(mouse.x, mouse.y);
   }
 
   onPositionChanged: mouse => {
-    if (!root.dragEnabled || !(mouse.buttons & Qt.LeftButton))
+    if (root.handedOff || !root.dragEnabled || !(mouse.buttons & Qt.LeftButton))
       return;
 
     if (!root.isDragging) {

@@ -27,6 +27,8 @@ Item {
   property bool isPreview: false
   // Path of the file or directory. Empty for the trash.
   property string itemPath: ""
+  // What the slot stands for on disk, for the trash it is the trash directory
+  readonly property string filePath: slot.isTrash ? DockFiles.trashDir : slot.itemPath
   // The slot is a directory: files dropped on it are copied into it
   property bool isDir: false
 
@@ -128,7 +130,7 @@ Item {
   // ---------------------------------------------------------------- state
 
   readonly property bool menuTarget: slot.dock.menuOpen && slot.dock.menuFileKey === slot.slotKey
-  readonly property bool pressedLeft: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.dragging
+  readonly property bool pressedLeft: mouseArea.pressed && (mouseArea.pressedButtons & Qt.LeftButton) !== 0 && !mouseArea.wasDragged
   readonly property bool dimmed: slot.menuTarget || slot.pressedLeft || slot.dropping
   readonly property bool desaturate: slot.dock.monochrome && !slot.isPreview
 
@@ -175,7 +177,9 @@ Item {
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     ghostItem: icon
     keys: ["dock-file"]
-    payload: slot.itemPath
+    payload: ({
+        "path": slot.filePath
+      })
     // The trash stays at the end and cannot be dragged
     dragEnabled: !slot.isTrash
 
@@ -199,8 +203,13 @@ Item {
 
     onDragMoved: (x, y) => {
       const cursor = slot.mapToItem(slot.parent, x, y);
-      // Well above the dock the icon is off it, a release there changes nothing
-      slot.dock.dragTargetIndex = cursor.y < -slot.dock.slotWidth ? slot.sortKey : 1000 + slot.dock.fileSlotIndexAt(cursor.x);
+      // Well above the dock the icon is off it: the file can be dropped into other applications
+      if (cursor.y < -slot.dock.slotWidth) {
+        slot.dock.dragTargetIndex = slot.sortKey;
+        mouseArea.startExternalDrag(slot.filePath);
+        return;
+      }
+      slot.dock.dragTargetIndex = 1000 + slot.dock.fileSlotIndexAt(cursor.x);
     }
 
     onDropped: {
