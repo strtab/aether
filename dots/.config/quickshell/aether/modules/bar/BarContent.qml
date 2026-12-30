@@ -63,7 +63,6 @@ Item { // Bar content region
     ScrollHint {
       reveal: leading.hovered
       icon: Hyprsunset.gamma === 100 ? "light_mode" : "wb_twilight"
-      tooltipText: Translation.tr("Scroll to change brightness")
       side: "left"
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
@@ -143,7 +142,6 @@ Item { // Bar content region
     ScrollHint {
       reveal: trailing.hovered
       icon: "volume_up"
-      tooltipText: Translation.tr("Scroll to change volume")
       side: "right"
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
