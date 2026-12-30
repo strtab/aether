@@ -24,22 +24,21 @@ Singleton {
     { "key": "toggle:bluetooth", "label": Translation.tr("Bluetooth") },
     { "key": "toggle:audio", "label": Translation.tr("Audio output") },
     { "key": "toggle:mic", "label": Translation.tr("Audio input") },
+    { "key": "indicator:battery", "label": Translation.tr("Battery") },
     { "key": "toggle:nightLight", "label": Translation.tr("Night Light") },
     { "key": "toggle:darkMode", "label": Translation.tr("Dark Mode") },
     { "key": "toggle:idleInhibitor", "label": Translation.tr("Keep awake") },
     { "key": "toggle:notifications", "label": Translation.tr("Notifications") },
     { "key": "toggle:powerProfile", "label": Translation.tr("Power Profile") },
-    { "key": "toggle:easyEffects", "label": Translation.tr("EasyEffects") },
     { "key": "toggle:musicRecognition", "label": Translation.tr("Identify Music") },
     { "key": "toggle:onScreenKeyboard", "label": Translation.tr("Virtual Keyboard") },
     { "key": "toggle:screenSnip", "label": Translation.tr("Screen snip") },
     { "key": "toggle:colorPicker", "label": Translation.tr("Color picker") },
-    { "key": "indicator:keyboard", "label": Translation.tr("Keyboard layout") },
-    { "key": "indicator:battery", "label": Translation.tr("Battery") }
+    { "key": "indicator:keyboard", "label": Translation.tr("Keyboard layout") }
   ]
 
   // Toggles that switch a special mode: their icon stays highlighted while they are on
-  readonly property var modeToggles: ["nightLight", "idleInhibitor", "powerProfile", "easyEffects", "musicRecognition", "onScreenKeyboard"]
+  readonly property var modeToggles: ["nightLight", "idleInhibitor", "powerProfile", "musicRecognition", "onScreenKeyboard"]
 
   // Slots left of this one are hidden while the bar is collapsed
   readonly property string arrowKey: "arrow"
