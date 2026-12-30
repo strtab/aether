@@ -3,12 +3,46 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import qs.services
 
 // Draws the dragged item above all windows. It exists only while something is dragged
 // and takes no input.
 Scope {
+  // The shell gets no pointer events during a native drag, so the cursor is asked from Hyprland.
+  // It answers one request per connection with "x, y" and closes it.
+  Socket {
+    id: cursorSocket
+    path: Hyprland.requestSocketPath
+    onConnectionStateChanged: {
+      if (cursorSocket.connected) {
+        cursorSocket.write("cursorpos");
+        cursorSocket.flush();
+      }
+    }
+    parser: SplitParser {
+      splitMarker: ""
+      onRead: data => {
+        const [x, y] = data.split(",").map(Number);
+        if (Number.isFinite(x) && Number.isFinite(y))
+          DragService.moveExternal(x, y);
+      }
+    }
+  }
+
+  Timer {
+    interval: 8
+    repeat: true
+    triggeredOnStart: true
+    running: DragService.external
+    onTriggered: {
+      if (!cursorSocket.connected)
+        cursorSocket.connected = true;
+    }
+  }
+
   Variants {
     model: Quickshell.screens
 

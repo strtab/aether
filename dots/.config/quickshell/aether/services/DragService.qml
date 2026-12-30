@@ -36,6 +36,8 @@ Singleton {
   property var ghostResult: null
   readonly property bool ghostReady: root.ghostResult !== null
   property real ghostOpacity: 1
+  // The drag goes on as a native one, see GlobalDragArea.startExternalDrag()
+  property bool external: false
 
   // The GlobalDropArea under the cursor
   property Item target: null
@@ -101,6 +103,21 @@ Singleton {
     root.setTarget(root.dropAreaAt(root.position));
   }
 
+  // Keeps the ghost on screen while the compositor runs the drag. Drop areas of the shell
+  // are not tracked anymore.
+  function handOver(area) {
+    if (root.source !== area)
+      return;
+    root.setTarget(null);
+    root.external = true;
+  }
+
+  // Cursor in compositor coordinates, the source window gets no events during a native drag
+  function moveExternal(x, y) {
+    if (root.external)
+      root.position = Qt.point(x, y);
+  }
+
   // Ends the drag. Returns the GlobalDropArea it was dropped on, or null.
   function finish(area) {
     if (root.source !== area)
@@ -129,6 +146,7 @@ Singleton {
     root.keys = [];
     root.ghostResult = null;
     root.ghostOpacity = 1;
+    root.external = false;
   }
 
   // The area registered last wins where areas overlap

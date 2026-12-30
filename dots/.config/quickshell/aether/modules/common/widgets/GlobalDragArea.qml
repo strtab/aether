@@ -24,8 +24,6 @@ MouseArea {
   property bool isDragging: false
   property bool wasDragged: false
   property point pressPos
-  property bool exporting: false
-  property var exportImage: null
   // No new drag from the same press after it was handed to other applications
   property bool handedOff: false
 
@@ -33,7 +31,7 @@ MouseArea {
   Drag.dragType: Drag.Automatic
   Drag.supportedActions: Qt.CopyAction
   Drag.proposedAction: Qt.CopyAction
-  Drag.onDragFinished: root.exporting = false
+  Drag.onDragFinished: DragService.cancel(root)
 
   signal dragStarted
   // x, y: cursor in the coordinates of this area, it may be outside of it
@@ -49,33 +47,23 @@ MouseArea {
   // Turns the running drag into a native one that other applications accept, offering the file
   // as text/uri-list. There is no way back: the compositor takes the pointer, so this area gets
   // no more events for this press and dragCanceled() ends the drag inside of the shell.
+  // The native drag has no icon of its own: Qt loses its hot spot on Wayland, which would put it
+  // beside the cursor. DragOverlay goes on drawing the snapshot with the same grab point.
   function startExternalDrag(path) {
-    if (!root.isDragging || root.exporting || !path || !root.ghostItem)
+    // Without the snapshot there would be no icon at all, a later move tries again
+    if (!root.isDragging || !path || !DragService.ghostReady)
       return;
-    root.exporting = true;
-    const serial = DragService.serial;
     const url = "file://" + path.split("/").map(encodeURIComponent).join("/");
-    // A separate snapshot in logical pixels, the one of the ghost is scaled for the screen
-    root.ghostItem.grabToImage(result => {
-      // The button was released while the snapshot was taken
-      if (!root.isDragging || serial !== DragService.serial) {
-        root.exporting = false;
-        return;
-      }
-      root.exportImage = result;
-      root.Drag.imageSource = result.url;
-      root.Drag.hotSpot = DragService.hotSpot;
-      root.Drag.mimeData = {
-        "text/uri-list": url + "\r\n",
-        "text/plain": path,
-        [DragService.mimeType]: path
-      };
-      root.handedOff = true;
-      root.isDragging = false;
-      DragService.cancel(root);
-      root.dragCanceled();
-      root.Drag.active = true;
-    });
+    root.Drag.mimeData = {
+      "text/uri-list": url + "\r\n",
+      "text/plain": path,
+      [DragService.mimeType]: path
+    };
+    root.handedOff = true;
+    root.isDragging = false;
+    DragService.handOver(root);
+    root.dragCanceled();
+    root.Drag.active = true;
   }
 
   onPressed: mouse => {
