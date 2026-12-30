@@ -36,11 +36,11 @@
     "dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1798625855,
-        "narHash": "sha256-TQ0Z8PCVzvZexHeqpunjHFKozcmut7JIIYAYtDWNqQY=",
+        "lastModified": 1798635818,
+        "narHash": "sha256-BSn+ZscM6MIXm0vOzdEBYUTWZrHGCLRVt6AxQ37BgzQ=",
         "owner": "strtab",
         "repo": "aether",
-        "rev": "90a6045ed752ab03c2ae5656a6602321eed3c62a",
+        "rev": "8a6fc3132087a6171fd167bad17da79025ac9f51",
         "type": "github"
       },
       "original": {
