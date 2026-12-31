@@ -19,6 +19,8 @@ Item {
 
   required property string key
   required property int index
+  // The key is gone and the slot plays its leave animation
+  required property bool leaving
   // MenuBarSlots: drag state and menus
   required property var bar
 
@@ -26,19 +28,103 @@ Item {
   readonly property string name: slot.key.slice(slot.kind.length + 1)
   readonly property SystemTrayItem trayItem: MenuBarItems.trayByKey[slot.key] ?? null
   readonly property bool removable: slot.kind !== "tray"
+  // Place among the shown keys, -1 while leaving. index also counts leaving slots.
+  readonly property int position: MenuBarItems.keys.indexOf(slot.key)
   // Hidden behind the collapse arrow
-  readonly property bool tucked: slot.bar.hiding && slot.index < slot.bar.arrowIndex
+  readonly property bool tucked: slot.bar.hiding && slot.position >= 0 && slot.position < slot.bar.arrowIndex
   // QuickToggleModel, created for toggle slots only
   property QtObject toggle: null
+  // Outlives the tray item, so the icon is there while the slot leaves
+  property string lastTrayIcon: ""
+
+  Binding {
+    target: slot
+    property: "lastTrayIcon"
+    value: slot.trayItem?.icon ?? ""
+    when: slot.trayItem !== null
+    restoreMode: Binding.RestoreNone
+  }
+
+  // ------------------------------------------------------------- presence
+
+  readonly property bool available: slot.kind === "toggle" ? (slot.toggle?.available ?? false) : slot.key !== "indicator:battery" || Battery.available
+  // On the bar: not removed, not behind the arrow and backed by the system
+  readonly property bool shown: !slot.leaving && !slot.tucked && slot.available
+  // Ready to be removed from the model
+  readonly property bool gone: slot.leaving && slot.widthFactor === 0
+  // Width at rest, the spacing between the slots is a part of it
+  readonly property real fullWidth: content.implicitWidth + 12 + slot.bar.spacing
+  // Same as in the dock: presence drives opacity and scale, widthFactor the room in the row
+  property real presence: 1.0
+  property real widthFactor: 0.0
+  // 0 while the slot is dragged and its ghost is on screen
+  property real liftFactor: (slot.bar.dragLifted && slot.bar.dragSlot === slot) ? 0.0 : 1.0
+
+  visible: slot.widthFactor > 0
+  width: Math.round(slot.fullWidth * slot.widthFactor * slot.liftFactor)
+  implicitWidth: slot.width
+  clip: slot.widthFactor < 1.0 || slot.liftFactor < 1.0
+  scale: 0.7 + 0.3 * slot.presence
+
+  Behavior on presence {
+    enabled: slot.bar.populated
+    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+  }
+
+  Behavior on widthFactor {
+    enabled: slot.bar.populated
+    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+  }
+
+  Behavior on liftFactor {
+    enabled: !slot.bar.dragSnap
+    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+  }
+
+  // Grows in, or fades out first and then gives up its room
+  function applyShown() {
+    if (slot.shown) {
+      collapseTimer.stop();
+      slot.presence = 1.0;
+      slot.widthFactor = 1.0;
+    } else if (slot.widthFactor > 0) {
+      slot.presence = 0.0;
+      collapseTimer.restart();
+    }
+  }
+
+  // Set once the slot may animate, shown changes already while the slot is being created
+  property bool born: false
+
+  function appear() {
+    slot.born = true;
+    slot.applyShown();
+  }
+
+  onShownChanged: {
+    if (slot.born)
+      slot.applyShown();
+  }
+  onGoneChanged: {
+    if (slot.gone)
+      Qt.callLater(slot.bar.purge);
+  }
+
+  Timer {
+    id: collapseTimer
+    interval: Appearance.animation.elementMoveFast.duration
+    onTriggered: slot.widthFactor = 0.0
+  }
 
   Component.onCompleted: {
     if (slot.kind === "toggle")
       slot.toggle = MenuBarItems.createToggle(slot.name, slot);
+    // A slot added later is shown a moment later, the Behaviors do not animate before that
+    if (slot.bar.populated)
+      Qt.callLater(() => slot.appear());
+    else
+      slot.appear();
   }
-
-  visible: !slot.tucked && (slot.kind === "toggle" ? (slot.toggle?.available ?? false) : slot.key !== "indicator:battery" || Battery.available)
-  implicitWidth: content.implicitWidth + 12
-  width: implicitWidth
 
   // ------------------------------------------------------------- highlight
 
@@ -49,25 +135,13 @@ Item {
   // The icon keeps its base color; the lit state is shown as a bloom halo around it
   readonly property color color: Appearance.colors.onMenubarBackground
 
-  // ------------------------------------------------------------ drag shift
+  // ------------------------------------------------------------------- drag
 
-  readonly property bool dragged: slot.index === slot.bar.dragSourceIndex
-  property real shiftOffset: {
-    const source = slot.bar.dragSourceIndex;
-    const target = slot.bar.dragTargetIndex;
-    if (source === -1 || slot.dragged)
-      return 0;
-    // Dragged off the bar: the slots close up towards the right edge
-    if (slot.bar.dragRemoving)
-      return slot.index < source ? slot.bar.dragWidth : 0;
-    if (slot.index > source && slot.index <= target)
-      return -slot.bar.dragWidth;
-    if (slot.index >= target && slot.index < source)
-      return slot.bar.dragWidth;
-    return 0;
-  }
+  readonly property bool dragged: slot.bar.dragSlot === slot
+  // Slides aside for the gap: the slots left of it move further left
+  property real gapOffset: (slot.bar.gapIndex >= 0 && slot.index < slot.bar.gapIndex) ? -slot.bar.dragWidth : 0
 
-  Behavior on shiftOffset {
+  Behavior on gapOffset {
     enabled: !slot.bar.dragSnap
     NumberAnimation {
       duration: Appearance.animation.hover.duration
@@ -76,9 +150,9 @@ Item {
   }
 
   transform: Translate {
-    x: slot.shiftOffset
+    x: slot.gapOffset
   }
-  opacity: area.ghostShown ? 0 : (area.pressed && !area.dragging ? 0.6 : 1)
+  opacity: area.ghostShown ? 0 : slot.presence * (area.pressed && !area.dragging ? 0.6 : 1)
 
   // --------------------------------------------------------------- content
 
@@ -155,7 +229,7 @@ Item {
       IconImage {
         id: trayIcon
         anchors.fill: parent
-        source: slot.trayItem?.icon ?? ""
+        source: slot.lastTrayIcon
         visible: !trayIconBox.tinted
         IconReload {}
       }
@@ -226,28 +300,26 @@ Item {
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-    cursorShape: area.dragging ? Qt.ClosedHandCursor : Qt.ArrowCursor
+    enabled: !slot.leaving
     ghostItem: glowLayer
     keys: ["menubar-item"]
     payload: slot.key
 
-    onDragStarted: slot.bar.beginDrag(slot.index, slot.width, slot.removable)
+    onDragStarted: slot.bar.beginDrag(slot)
+
+    onGhostShownChanged: {
+      if (area.ghostShown)
+        slot.bar.liftSlot();
+    }
 
     onDragMoved: (x, y) => {
-      // Mapped to the row, the coordinates the bar measures the slots in
-      const cursor = slot.mapToItem(slot.parent, x, y);
+      const cursor = slot.mapToItem(slot.bar, x, y);
       slot.bar.updateDrag(cursor.x, cursor.y);
       DragService.ghostOpacity = slot.bar.dragOffBar ? 0.35 : 1;
     }
 
-    onDropped: {
-      const bar = slot.bar;
-      const key = slot.key;
-      bar.beginDragSettle();
-      bar.drop(key);
-    }
-
-    onDragCanceled: slot.bar.endDrag()
+    onDropped: slot.bar.finishDrag(true)
+    onDragCanceled: slot.bar.finishDrag(false)
 
     onTapped: button => {
       if (button === Qt.LeftButton)

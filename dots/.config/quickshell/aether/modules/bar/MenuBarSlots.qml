@@ -11,21 +11,33 @@ import qs.modules.common.widgets
 Item {
   id: root
 
-  property int dragSourceIndex: -1
-  property int dragTargetIndex: -1
+  // The dragged slot
+  property Item dragSlot: null
+  // Its ghost is on screen: the slot takes no room anymore and the gap shows where it would land
+  property bool dragLifted: false
+  // The gap is before the slot with this model index (model count: after the last), -1: no gap
+  property int gapIndex: -1
+  // Width of the dragged slot
   property real dragWidth: 0
   // The dragged slot is below the bar. Releasing it there removes it, or changes nothing for a
   // slot that cannot be removed.
   property bool dragOffBar: false
-  // The dragged slot is below the bar and is removed on release
-  property bool dragRemoving: false
-  // True for a moment when a slot is released, see Dock.beginDragSettle()
+  // True for a moment when the layout changes with nothing moving on screen
   property bool dragSnap: false
-  // Every slot but a tray icon can be dragged off the bar
-  property bool dragRemovable: false
+  // Set once the first slots exist, what happens to slots later is animated
+  property bool populated: false
+
+  property real gapWidth: root.gapIndex >= 0 ? root.dragWidth : 0
+  Behavior on gapWidth {
+    enabled: !root.dragSnap
+    NumberAnimation {
+      duration: Appearance.animation.hover.duration
+      easing.type: Easing.OutQuad
+    }
+  }
 
   // Slots left of the arrow are hidden while collapsed. A drag or the editor shows them all.
-  readonly property bool hiding: Config.options.bar.collapseStatusItems && root.dragSourceIndex === -1 && !root.editing && !(root.menuSlot?.index < root.arrowIndex)
+  readonly property bool hiding: Config.options.bar.collapseStatusItems && !root.dragSlot && !root.editing && !(root.menuSlot?.position < root.arrowIndex)
   readonly property int arrowIndex: MenuBarItems.keys.indexOf(MenuBarItems.arrowKey)
 
   // The menu bar editor is open
@@ -39,70 +51,153 @@ Item {
     }
     return null;
   }
-  readonly property bool busy: root.dragSourceIndex !== -1 || root.menus.some(menu => menu.open)
+  readonly property bool busy: root.dragSlot !== null || root.menus.some(menu => menu.open)
 
   property int spacing: 10
 
   // Emitted when the menus of the bar outside of this item have to close
   signal closeOtherMenus
 
-  implicitWidth: row.implicitWidth
+  // Every slot carries its spacing, so a collapsing slot takes it along. The outer halves of the
+  // first and last one stick out of this item.
+  implicitWidth: Math.max(0, row.implicitWidth - root.spacing) + root.gapWidth
   implicitHeight: Appearance.sizes.barHeight
 
-  function beginDrag(index, width, removable) {
+  // ------------------------------------------------------------------ model
+
+  // Follows MenuBarItems.keys. A removed key stays as "leaving" until its slot has collapsed.
+  function syncModel() {
+    // Frozen while a slot is dragged, so a new tray icon cannot shift the slots
+    if (root.dragSlot)
+      return;
+    const keys = MenuBarItems.keys;
+    for (let i = 0; i < slotModel.count; i++) {
+      const entry = slotModel.get(i);
+      const wanted = keys.includes(entry.key);
+      if (entry.leaving === wanted)
+        slotModel.setProperty(i, "leaving", !wanted);
+    }
+    let at = 0;
+    for (const key of keys) {
+      while (at < slotModel.count && slotModel.get(at).leaving)
+        at++;
+      let from = -1;
+      for (let i = at; i < slotModel.count && from === -1; i++) {
+        if (slotModel.get(i).key === key)
+          from = i;
+      }
+      if (from === -1)
+        slotModel.insert(at, {
+          "key": key,
+          "leaving": false
+        });
+      else if (from !== at)
+        slotModel.move(from, at, 1);
+      at++;
+    }
+  }
+
+  // Removes the slots whose leave animation is over
+  function purge() {
+    if (root.dragSlot)
+      return;
+    for (let i = slotModel.count - 1; i >= 0; i--) {
+      if (slotModel.get(i).leaving && repeater.itemAt(i)?.gone)
+        slotModel.remove(i);
+    }
+  }
+
+  // ------------------------------------------------------------------- drag
+
+  function beginDrag(slot) {
     root.dismissMenus();
-    root.dragWidth = width;
-    root.dragTargetIndex = index;
-    root.dragRemovable = removable;
-    root.dragSourceIndex = index;
-    // Places the hidden slots that just appeared before the cursor is mapped to them
-    row.forceLayout();
+    root.dragWidth = slot.fullWidth;
+    root.dragOffBar = false;
+    root.dragLifted = false;
+    root.gapIndex = -1;
+    root.dragSlot = slot;
   }
 
-  // x, y: cursor in row coordinates
-  function updateDrag(x, y) {
-    root.dragOffBar = y > row.height + 8;
-    root.dragRemoving = root.dragRemovable && root.dragOffBar;
-    root.dragTargetIndex = root.dragOffBar ? root.dragSourceIndex : root.indexAt(x);
-  }
-
-  // Index of the slot at x. item.x is the resting position (the shift of a slot is a transform),
-  // so the answer cannot oscillate while the slots move.
-  function indexAt(x) {
-    let last = root.dragSourceIndex;
+  // The other slots that are on the bar, left to right
+  function dragSiblings() {
+    const items = [];
     for (let i = 0; i < repeater.count; i++) {
       const item = repeater.itemAt(i);
-      if (!item || !item.visible)
-        continue;
-      last = i;
-      if (x < item.x + item.width)
-        break;
+      if (item && item !== root.dragSlot && item.shown)
+        items.push(item);
     }
-    return last;
+    return items;
   }
 
-  // The model is reordered in the same moment, the layout moves the neighbours by itself
-  function beginDragSettle() {
+  // Takes the dragged slot out of the row and puts the gap in its place, nothing moves on screen
+  function liftSlot() {
+    if (!root.dragSlot || root.dragLifted)
+      return;
     root.dragSnap = true;
+    root.dragLifted = true;
+    root.gapIndex = root.dragSlot.index + 1;
+    row.forceLayout();
     Qt.callLater(() => root.dragSnap = false);
   }
 
-  function endDrag() {
-    root.dragSourceIndex = -1;
-    root.dragTargetIndex = -1;
-    root.dragRemoving = false;
-    root.dragOffBar = false;
+  // x, y: cursor in the coordinates of this item
+  function updateDrag(x, y) {
+    root.dragOffBar = y > row.height + 8;
+    if (!root.dragLifted)
+      return;
+    // Off the bar the row closes, on it the gap follows the cursor
+    if (root.dragOffBar) {
+      root.gapIndex = -1;
+      return;
+    }
+    // Measured from the right edge, which does not move, against the resting widths, so the
+    // answer cannot oscillate while the slots move
+    const others = root.dragSiblings();
+    const distance = root.width - x + root.spacing / 2 - root.dragWidth / 2;
+    let right = 0;
+    let next = null;
+    for (let i = others.length - 1; i >= 0; i--) {
+      if (right + others[i].fullWidth / 2 > distance)
+        break;
+      next = others[i];
+      right += next.fullWidth;
+    }
+    root.gapIndex = next ? next.index : slotModel.count;
   }
 
-  function drop(key) {
-    const source = root.dragSourceIndex;
-    const target = root.dragTargetIndex;
-    const removing = root.dragRemoving;
-    root.endDrag();
-    if (removing)
+  // commit: the slot was released, not canceled
+  function finishDrag(commit) {
+    const slot = root.dragSlot;
+    if (!slot)
+      return;
+    const key = slot.key;
+    const removing = commit && root.dragOffBar && slot.removable;
+    let target = -1;
+    if (commit && !root.dragOffBar && root.gapIndex >= 0) {
+      const keys = MenuBarItems.keys.filter(other => other !== key);
+      const next = root.dragSiblings().find(item => item.index >= root.gapIndex);
+      target = next ? keys.indexOf(next.key) : keys.length;
+    }
+    // The slot takes the place of the gap, or is gone already: nothing to animate. Otherwise it
+    // returns and the row opens for it.
+    const snap = removing || target >= 0;
+    if (snap)
+      root.dragSnap = true;
+    root.gapIndex = -1;
+    root.dragSlot = null;
+    root.dragLifted = false;
+    root.dragOffBar = false;
+    if (removing) {
+      slotModel.remove(slot.index);
       MenuBarItems.remove(key);
-    else if (target !== source)
+    } else if (target >= 0) {
       MenuBarItems.move(key, target);
+    }
+    root.syncModel();
+    root.purge();
+    row.forceLayout();
+    if (snap)
+      Qt.callLater(() => root.dragSnap = false);
   }
 
   function dismissMenus() {
@@ -158,30 +253,32 @@ Item {
 
   Row {
     id: row
+    anchors.right: parent.right
+    anchors.rightMargin: -root.spacing / 2
     height: root.height
-    spacing: root.spacing
 
     Repeater {
       id: repeater
-      model: ScriptModel {
+      model: ListModel {
         id: slotModel
       }
       delegate: MenuBarSlot {
-        required property string modelData
-        key: modelData
         bar: root
         height: row.height
       }
     }
   }
 
-  // Frozen while a slot is dragged, so a new tray icon cannot shift the indices
-  Binding {
-    target: slotModel
-    property: "values"
-    value: MenuBarItems.keys
-    when: root.dragSourceIndex === -1
-    restoreMode: Binding.RestoreNone
+  Connections {
+    target: MenuBarItems
+    function onKeysChanged() {
+      root.syncModel();
+    }
+  }
+
+  Component.onCompleted: {
+    root.syncModel();
+    Qt.callLater(() => root.populated = true);
   }
 
   SoundMenu {

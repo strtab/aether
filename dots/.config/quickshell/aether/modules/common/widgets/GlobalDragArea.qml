@@ -121,5 +121,20 @@ MouseArea {
       root.tapped(mouse.button);
   }
 
+  // The closed hand has to stay when the pointer leaves this area, and Qt takes the cursor from
+  // the item under the pointer. So while dragging an item is put on top of the window, much larger
+  // than the window so that it covers the pointer outside of it too. It takes no input.
+  MouseArea {
+    parent: root.isDragging ? root.Window.contentItem : root
+    visible: root.isDragging
+    x: -20000
+    y: -20000
+    width: 40000
+    height: 40000
+    z: 100000
+    acceptedButtons: Qt.NoButton
+    cursorShape: Qt.ClosedHandCursor
+  }
+
   Component.onDestruction: DragService.cancel(root)
 }
