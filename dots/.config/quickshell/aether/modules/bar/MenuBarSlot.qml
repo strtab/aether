@@ -30,8 +30,9 @@ Item {
   readonly property bool removable: slot.kind !== "tray"
   // Place among the shown keys, -1 while leaving. index also counts leaving slots.
   readonly property int position: MenuBarItems.keys.indexOf(slot.key)
-  // Hidden behind the collapse arrow
-  readonly property bool tucked: slot.bar.hiding && slot.position >= 0 && slot.position < slot.bar.arrowIndex
+  // Hidden behind the collapse arrow, at once and without animation. It goes by the place in the
+  // model, so a leaving slot stays hidden.
+  readonly property bool tucked: slot.bar.hiding && slot.index < slot.bar.arrowSlot
   // QuickToggleModel, created for toggle slots only
   property QtObject toggle: null
   // Outlives the tray item, so the icon is there while the slot leaves
@@ -48,19 +49,19 @@ Item {
   // ------------------------------------------------------------- presence
 
   readonly property bool available: slot.kind === "toggle" ? (slot.toggle?.available ?? false) : slot.key !== "indicator:battery" || Battery.available
-  // On the bar: not removed, not behind the arrow and backed by the system
-  readonly property bool shown: !slot.leaving && !slot.tucked && slot.available
+  // On the bar: not removed and backed by the system. Collapsing is not a part of it.
+  readonly property bool shown: !slot.leaving && slot.available
   // Ready to be removed from the model
   readonly property bool gone: slot.leaving && slot.widthFactor === 0
   // Width at rest, the spacing between the slots is a part of it
   readonly property real fullWidth: content.implicitWidth + 12 + slot.bar.spacing
   // Same as in the dock: presence drives opacity and scale, widthFactor the room in the row
-  property real presence: 1.0
+  property real presence: 0.0
   property real widthFactor: 0.0
   // 0 while the slot is dragged and its ghost is on screen
   property real liftFactor: (slot.bar.dragLifted && slot.bar.dragSlot === slot) ? 0.0 : 1.0
 
-  visible: slot.widthFactor > 0
+  visible: slot.widthFactor > 0 && !slot.tucked
   width: Math.round(slot.fullWidth * slot.widthFactor * slot.liftFactor)
   implicitWidth: slot.width
   clip: slot.widthFactor < 1.0 || slot.liftFactor < 1.0
@@ -81,15 +82,23 @@ Item {
     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
   }
 
-  // Grows in, or fades out first and then gives up its room
+  // A removed slot zooms and fades out, then gives up its room. A created one does the same
+  // backwards: it makes room first, then zooms and fades in.
   function applyShown() {
+    collapseTimer.stop();
+    zoomInTimer.stop();
     if (slot.shown) {
-      collapseTimer.stop();
-      slot.presence = 1.0;
+      // No waiting for the first slots, or when the room is still there
+      const instant = !slot.bar.populated || slot.widthFactor === 1.0;
       slot.widthFactor = 1.0;
-    } else if (slot.widthFactor > 0) {
+      if (instant)
+        slot.presence = 1.0;
+      else
+        zoomInTimer.restart();
+    } else {
       slot.presence = 0.0;
-      collapseTimer.restart();
+      if (slot.widthFactor > 0)
+        collapseTimer.restart();
     }
   }
 
@@ -114,6 +123,12 @@ Item {
     id: collapseTimer
     interval: Appearance.animation.elementMoveFast.duration
     onTriggered: slot.widthFactor = 0.0
+  }
+
+  Timer {
+    id: zoomInTimer
+    interval: Appearance.animation.elementMoveFast.duration
+    onTriggered: slot.presence = 1.0
   }
 
   Component.onCompleted: {

@@ -39,6 +39,8 @@ Item {
   // Slots left of the arrow are hidden while collapsed. A drag or the editor shows them all.
   readonly property bool hiding: Config.options.bar.collapseStatusItems && !root.dragSlot && !root.editing && !(root.menuSlot?.position < root.arrowIndex)
   readonly property int arrowIndex: MenuBarItems.keys.indexOf(MenuBarItems.arrowKey)
+  // Model index of the arrow, which also counts leaving slots
+  property int arrowSlot: -1
 
   // The menu bar editor is open
   readonly property bool editing: editMenu.open
@@ -95,6 +97,17 @@ Item {
         slotModel.move(from, at, 1);
       at++;
     }
+    root.updateArrowSlot();
+  }
+
+  function updateArrowSlot() {
+    let at = -1;
+    for (let i = 0; i < slotModel.count && at === -1; i++) {
+      const entry = slotModel.get(i);
+      if (entry.key === MenuBarItems.arrowKey && !entry.leaving)
+        at = i;
+    }
+    root.arrowSlot = at;
   }
 
   // Removes the slots whose leave animation is over
@@ -105,6 +118,7 @@ Item {
       if (slotModel.get(i).leaving && repeater.itemAt(i)?.gone)
         slotModel.remove(i);
     }
+    root.updateArrowSlot();
   }
 
   // ------------------------------------------------------------------- drag
