@@ -31,7 +31,10 @@ MouseArea {
   Drag.dragType: Drag.Automatic
   Drag.supportedActions: Qt.CopyAction
   Drag.proposedAction: Qt.CopyAction
-  Drag.onDragFinished: DragService.cancel(root)
+  Drag.onDragFinished: {
+    DragService.cancel(root);
+    root.externalDragFinished();
+  }
 
   signal dragStarted
   // x, y: cursor in the coordinates of this area, it may be outside of it
@@ -39,6 +42,9 @@ MouseArea {
   // dropArea is the GlobalDropArea under the cursor, or null
   signal dropped(Item dropArea)
   signal dragCanceled
+  // The drag goes on as a native one, see startExternalDrag()
+  signal externalDragStarted
+  signal externalDragFinished
   // A click that was not a drag
   signal tapped(int button)
 
@@ -46,7 +52,7 @@ MouseArea {
 
   // Turns the running drag into a native one that other applications accept, offering the file
   // as text/uri-list. There is no way back: the compositor takes the pointer, so this area gets
-  // no more events for this press and dragCanceled() ends the drag inside of the shell.
+  // no more events for this press: externalDragStarted() and externalDragFinished() follow.
   // The native drag has no icon of its own: Qt loses its hot spot on Wayland, which would put it
   // beside the cursor. DragOverlay goes on drawing the snapshot with the same grab point.
   function startExternalDrag(path) {
@@ -62,7 +68,7 @@ MouseArea {
     root.handedOff = true;
     root.isDragging = false;
     DragService.handOver(root);
-    root.dragCanceled();
+    root.externalDragStarted();
     root.Drag.active = true;
   }
 

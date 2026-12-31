@@ -136,7 +136,7 @@ Scope {
       function liveRowWidth() {
         let w = Math.round(dockRoot.separatorWidth) + dockRoot.dropGap;
         for (const item of dockRoot.slotItems())
-          w += Math.round(dockRoot.slotWidth * (item.iconPx / dockRoot.iconSize) * item.widthFactor);
+          w += Math.round(dockRoot.slotWidth * (item.iconPx / dockRoot.iconSize) * item.layoutFactor);
         return w;
       }
 
@@ -144,7 +144,7 @@ Scope {
       function restRowWidth() {
         let w = Math.round(dockRoot.separatorWidth) + dockRoot.dropGap;
         for (const item of dockRoot.slotItems())
-          w += Math.round(dockRoot.slotWidth * item.widthFactor);
+          w += Math.round(dockRoot.slotWidth * item.layoutFactor);
         return w;
       }
 
@@ -181,7 +181,12 @@ Scope {
       // it stays valid while the capsule moves, grows or shrinks and when slots come and go.
       property real hoverOffset: 0
       property bool hoverActive: false
-      property int dragSourceIndex: -1
+      // A slot of the dock that is being dragged
+      property Item dragSlot: null
+      // The ghost of the dragged slot is on screen: the slot takes no room in the row anymore,
+      // and the gap shows where it would land
+      property bool dragLifted: false
+      // Position in its section the dragged slot would land at, -1 while it is not over the dock
       property int dragTargetIndex: -1
       // A file from another application is dragged over the dock
       property bool dropHover: false
@@ -196,14 +201,12 @@ Scope {
       property bool dropHold: false
       // True for a moment when the new slot replaces the gap, so both change without animation
       property bool dropSnap: false
-      // True for a moment when a dragged slot is released, see beginDragSettle()
-      property bool dragSnap: false
 
       // Gap opening. delay: how long the cursor must rest before the gap opens, moveDelay: before it
       // moves to another position, duration: how long it takes to open, close or move. All in ms.
       readonly property int gapDelay: Config.options?.dock?.dropGap?.delay ?? 250
       readonly property int gapMoveDelay: Config.options?.dock?.dropGap?.moveDelay ?? 120
-      readonly property int gapDuration: Config.options?.dock?.dropGap?.duration ?? 420
+      readonly property int gapDuration: dockRoot.dragSlot ? Appearance.animation.hover.duration : (Config.options?.dock?.dropGap?.duration ?? 420)
       // The gap is one slot wide
       readonly property real gapSize: Math.round(dockRoot.slotWidth)
       // Slot order the cursor points at (dropOrder is the one the gap is open at)
@@ -230,7 +233,7 @@ Scope {
       // Magnification is disabled only while dragging. With an open menu the last position is kept.
       // Half width of the separator input area. It only widens the grab area and does not affect the layout.
       readonly property real separatorZone: Math.max(10, dockRoot.slotWidth * 0.22)
-      readonly property bool zoomActive: dockRoot.hoverActive && dockRoot.zoomArmed && dockRoot.dragSourceIndex === -1 && !dockRoot.resizing && !dockRoot.dropHover
+      readonly property bool zoomActive: dockRoot.hoverActive && dockRoot.zoomArmed && !dockRoot.dragSlot && !dockRoot.resizing && !dockRoot.dropHover
 
       // True once the entry delay has passed. Reset as soon as the cursor leaves.
       property bool zoomArmed: false
@@ -304,7 +307,7 @@ Scope {
       readonly property bool dockHovered: hitArea.containsMouse || rowHover.hovered
 
       // A drag from another application sends no pointer hover events, so dropHover keeps the dock open
-      property bool reveal: root.pinned || (Config.options?.dock?.hoverToReveal?.enable && dockRoot.dockHovered) || dockRoot.menuOpen || dockRoot.dragSourceIndex !== -1 || dockRoot.dropHover || dockRoot.resizing || dockRoot.previewOpen || (!ToplevelManager.activeToplevel?.activated)
+      property bool reveal: root.pinned || (Config.options?.dock?.hoverToReveal?.enable && dockRoot.dockHovered) || dockRoot.menuOpen || dockRoot.dragSlot !== null || dockRoot.dropHover || dockRoot.resizing || dockRoot.previewOpen || (!ToplevelManager.activeToplevel?.activated)
 
       // Where the capsule slides to, and whether it has actually arrived in the revealed position.
       // Tooltips wait for that: a popup created while the capsule is still sliding up sits in a
@@ -321,7 +324,7 @@ Scope {
           entries.push({
             "id": item.slotKey ?? item.appId,
             "order": item.sortKey ?? item.index,
-            "w": Math.round(dockRoot.slotWidth * item.widthFactor)
+            "w": Math.round(dockRoot.slotWidth * item.layoutFactor)
           });
         }
         // Order by the model index. Reading the index also re-evaluates this function when a slot
@@ -354,24 +357,6 @@ Scope {
         // so its own coordinates would feed the movement back into the magnification.
         dockRoot.hoverOffset = rowHover.point.scenePosition.x - dockRoot.width / 2;
         dockRoot.hoverActive = true;
-      }
-
-      // Index of the slot of a repeater at x (row coordinates), clamped to the ends of the section
-      function indexIn(repeater, x) {
-        for (let i = 0; i < repeater.count; i++) {
-          const item = repeater.itemAt(i);
-          if (item && x < item.x + item.width)
-            return i;
-        }
-        return Math.max(0, repeater.count - 1);
-      }
-
-      function slotIndexAt(x) {
-        return dockRoot.indexIn(slotRepeater, x);
-      }
-
-      function fileSlotIndexAt(x) {
-        return dockRoot.indexIn(fileRepeater, x);
       }
 
       // Cursor offset from the center of the capsule, for a point in the drop area. Like hoverOffset it
@@ -483,12 +468,116 @@ Scope {
           dockRoot.releaseDropGap(true);
       }
 
-      // A dragged slot is released and the model is reordered in the same moment. The layout moves
-      // the neighbours by itself, so their drag shift must drop to zero at once. Animating it would
-      // push them a slot away from their place and slide them back, which looked like a twitch.
-      function beginDragSettle() {
-        dockRoot.dragSnap = true;
-        Qt.callLater(() => dockRoot.dragSnap = false);
+      // ---------------------------------------------------------- slot drag
+
+      function startSlotDrag(slot) {
+        dockRoot.releaseDropGap(false);
+        dockRoot.dragLifted = false;
+        dockRoot.dragTargetIndex = -1;
+        dockRoot.dragSlot = slot;
+        DockApps.dragging = true;
+      }
+
+      // The other slots of the section the dragged slot belongs to, in row order
+      function dragSiblings() {
+        const repeater = dockRoot.dragSlot.sortKey !== undefined ? fileRepeater : slotRepeater;
+        const items = [];
+        for (let i = 0; i < repeater.count; i++) {
+          const item = repeater.itemAt(i);
+          if (item && item !== dockRoot.dragSlot)
+            items.push(item);
+        }
+        return items;
+      }
+
+      function dragSourcePosition() {
+        const order = dockRoot.dragSlot.sortKey ?? dockRoot.dragSlot.index;
+        return dockRoot.dragSiblings().filter(item => (item.sortKey ?? item.index) < order).length;
+      }
+
+      // Opens the gap for the dragged slot at a position of its section, -1 closes it
+      function setDragTarget(position) {
+        let order = -1;
+        if (position >= 0) {
+          const next = dockRoot.dragSiblings()[position];
+          if (next)
+            order = next.sortKey ?? next.index;
+          else
+            order = dockRoot.dragSlot.sortKey !== undefined ? 1000 + fileRepeater.count : slotRepeater.count;
+        }
+        gapDelayTimer.stop();
+        dockRoot.dragTargetIndex = position;
+        dockRoot.dropTarget = order;
+        dockRoot.dropOrder = order;
+      }
+
+      // Takes the dragged slot out of the row and puts the gap in its place, nothing moves on screen
+      function liftSlot() {
+        if (!dockRoot.dragSlot || dockRoot.dragLifted)
+          return;
+        const position = dockRoot.dragSourcePosition();
+        dockRoot.dropSnap = true;
+        dockRoot.dragLifted = true;
+        dockRoot.setDragTarget(position);
+        Qt.callLater(() => dockRoot.dropSnap = false);
+      }
+
+      // point: the cursor in window coordinates. Returns true when it is far above the dock.
+      function moveSlotDrag(point) {
+        if (!dockRoot.dragSlot)
+          return false;
+        const local = dockRow.mapFromItem(null, point.x, point.y);
+        const above = local.y < -dockRoot.slotWidth;
+        if (!dockRoot.dragLifted)
+          return above;
+        // Off the dock the row closes, over it the gap follows the cursor
+        const reach = dockRoot.capsulePadding + dockRoot.slotWidth;
+        if (above || local.x < -reach || local.x > dockRow.width + reach) {
+          dockRoot.setDragTarget(-1);
+          return above;
+        }
+        // Against the resting layout, like the drop of files (see slotsBefore)
+        const offset = local.x - dockRow.width / 2 + dockRoot.capsuleOffset;
+        const siblings = dockRoot.dragSiblings();
+        let position = 0;
+        for (let i = 0; i < siblings.length; i++) {
+          if (offset > (dockRoot.restCenters[siblings[i].slotKey ?? siblings[i].appId] ?? 0))
+            position = i + 1;
+        }
+        // Pinned apps stay inside the pinned area, a running-only app may land right after it
+        if (dockRoot.dragSlot.sortKey === undefined)
+          position = Math.max(0, Math.min(position, dockRoot.dragSlot.app.pinned ? DockApps.pinnedCount - 1 : DockApps.pinnedCount));
+        dockRoot.setDragTarget(position);
+        return above;
+      }
+
+      // Ends the drag of a slot. commit: it was released and moves to the gap, if one is open.
+      function finishSlotDrag(commit) {
+        const slot = dockRoot.dragSlot;
+        if (!slot)
+          return;
+        const target = dockRoot.dragTargetIndex;
+        // With a gap the slot takes its place, both change at once. Without one the slot returns to
+        // its old place and the row opens for it.
+        const landing = commit && target >= 0;
+        const move = landing && target !== dockRoot.dragSourcePosition();
+        const isFile = slot.sortKey !== undefined;
+        const key = isFile ? slot.itemPath : slot.appId;
+        if (landing)
+          dockRoot.dropSnap = true;
+        dockRoot.setDragTarget(-1);
+        dockRoot.dragSlot = null;
+        dockRoot.dragLifted = false;
+        // The model is frozen while dragging, release it before the reorder
+        DockApps.dragging = false;
+        if (move) {
+          if (isFile)
+            DockFiles.move(key, target);
+          else
+            DockApps.moveToPinnedIndex(key, target);
+        }
+        if (landing)
+          Qt.callLater(() => dockRoot.dropSnap = false);
       }
 
       Timer {
@@ -606,7 +695,7 @@ Scope {
         onTriggered: dockRoot.previewPressHold = false
       }
 
-      readonly property bool previewAllowed: dockRoot.previewEnabled && dockRoot.dragSourceIndex === -1 && !dockRoot.resizing && !dockRoot.dropHover && !dockRoot.menuOpen
+      readonly property bool previewAllowed: dockRoot.previewEnabled && !dockRoot.dragSlot && !dockRoot.resizing && !dockRoot.dropHover && !dockRoot.menuOpen
 
       // App slot under the cursor that has at least one window. File slots have no app.
       readonly property Item previewCandidate: {
@@ -786,9 +875,16 @@ Scope {
         anchors.fill: hitArea
         keys: ["text/uri-list"]
         onEntered: drag => {
-          // A slot of the dock dragged out and back: it must not be added again or trashed
+          // A slot of the dock dragged out and back: it is only reordered, never added or trashed
           if (drag.formats.includes(DragService.mimeType)) {
-            drag.accepted = false;
+            if (!dockRoot.dragSlot) {
+              drag.accepted = false;
+              return;
+            }
+            drag.accept(Qt.CopyAction);
+            dockRoot.dropHover = true;
+            dockRoot.hoverActive = false;
+            dockRoot.moveSlotDrag(dockDrop.mapToItem(null, drag.x, drag.y));
             return;
           }
           drag.accept(Qt.CopyAction);
@@ -801,11 +897,20 @@ Scope {
           dockRoot.updateDropGap(dockRoot.dropOffset(drag.x, drag.y));
         }
         onPositionChanged: drag => {
+          if (dockRoot.dragSlot) {
+            dockRoot.moveSlotDrag(dockDrop.mapToItem(null, drag.x, drag.y));
+            return;
+          }
           if (!dockRoot.dropKindKnown)
             dockRoot.resolveDropKind(drag);
           dockRoot.updateDropGap(dockRoot.dropOffset(drag.x, drag.y));
         }
         onExited: {
+          if (dockRoot.dragSlot) {
+            dockRoot.dropHover = false;
+            dockRoot.setDragTarget(-1);
+            return;
+          }
           dockRoot.dropIntoKey = "";
           dockRoot.dropHover = false;
           if (!dockRoot.dropHold)
@@ -813,6 +918,12 @@ Scope {
         }
         onDropped: drop => {
           dockRoot.dropHover = false;
+          if (dockRoot.dragSlot) {
+            drop.accept(Qt.CopyAction);
+            dockRoot.moveSlotDrag(dockDrop.mapToItem(null, drop.x, drop.y));
+            dockRoot.finishSlotDrag(true);
+            return;
+          }
           if (!drop.hasUrls) {
             dockRoot.releaseDropGap(false);
             return;

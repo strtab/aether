@@ -46,37 +46,27 @@ Item {
 
   Component.onCompleted: slot.widthFactor = 1.0
 
+  // 0 while the slot is dragged and its ghost is on screen: it takes no room then
+  property real liftFactor: (slot.dock.dragLifted && slot.dock.dragSlot === slot) ? 0.0 : 1.0
+  // Share of the full width the slot takes in the row
+  readonly property real layoutFactor: slot.widthFactor * slot.liftFactor
+
+  Behavior on liftFactor {
+    enabled: !slot.dock.dropSnap
+    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+  }
+
   Behavior on widthFactor {
     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
   }
 
-  clip: slot.widthFactor < 1.0
-  Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.widthFactor)
+  clip: slot.layoutFactor < 1.0
+  Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.layoutFactor)
   Layout.fillHeight: true
   z: slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0)
   opacity: mouseArea.ghostShown ? 0 : 1
 
-  // ------------------------------------------------------------ drag shift
-
-  property real shiftOffset: {
-    const source = slot.dock.dragSourceIndex;
-    const target = slot.dock.dragTargetIndex;
-    if (source === -1 || target === -1 || slot.sortKey === source)
-      return 0;
-    if (source < target)
-      return (slot.sortKey > source && slot.sortKey <= target) ? -slot.dock.slotWidth : 0;
-    if (source > target)
-      return (slot.sortKey >= target && slot.sortKey < source) ? slot.dock.slotWidth : 0;
-    return 0;
-  }
-
-  Behavior on shiftOffset {
-    enabled: !slot.dock.dragSnap
-    NumberAnimation {
-      duration: Appearance.animation.hover.duration
-      easing.type: Easing.OutQuad
-    }
-  }
+  // ------------------------------------------------------------ drop gap
 
   // Slides aside for the gap while a file from another application is over the dock. A transform,
   // not a layout width: it moves smoothly in sub-pixel steps, and the capsule width stays the same
@@ -92,7 +82,7 @@ Item {
   }
 
   transform: Translate {
-    x: slot.shiftOffset + slot.gapOffset
+    x: slot.gapOffset
   }
 
   // ---------------------------------------------------------- magnification
@@ -191,38 +181,22 @@ Item {
       }
     }
 
-    function endDrag() {
-      slot.dock.dragSourceIndex = -1;
-      slot.dock.dragTargetIndex = -1;
-    }
+    onDragStarted: slot.dock.startSlotDrag(slot)
 
-    onDragStarted: {
-      slot.dock.dragSourceIndex = slot.sortKey;
-      slot.dock.dragTargetIndex = slot.sortKey;
+    onGhostShownChanged: {
+      if (mouseArea.ghostShown)
+        slot.dock.liftSlot();
     }
 
     onDragMoved: (x, y) => {
-      const cursor = slot.mapToItem(slot.parent, x, y);
-      // Well above the dock the icon is off it: the file can be dropped into other applications
-      if (cursor.y < -slot.dock.slotWidth) {
-        slot.dock.dragTargetIndex = slot.sortKey;
+      // Far above the dock the file can be dropped into other applications
+      if (slot.dock.moveSlotDrag(mouseArea.mapToItem(null, x, y)))
         mouseArea.startExternalDrag(slot.filePath);
-        return;
-      }
-      slot.dock.dragTargetIndex = 1000 + slot.dock.fileSlotIndexAt(cursor.x);
     }
 
-    onDropped: {
-      const source = slot.dock.dragSourceIndex;
-      const target = slot.dock.dragTargetIndex;
-      const path = slot.itemPath;
-      slot.dock.beginDragSettle();
-      endDrag();
-      if (target !== -1 && target !== source)
-        DockFiles.move(path, target - 1000);
-    }
-
-    onDragCanceled: endDrag()
+    onDropped: slot.dock.finishSlotDrag(true)
+    onDragCanceled: slot.dock.finishSlotDrag(false)
+    onExternalDragFinished: slot.dock.finishSlotDrag(false)
 
     onTapped: button => {
       if (button === Qt.LeftButton)

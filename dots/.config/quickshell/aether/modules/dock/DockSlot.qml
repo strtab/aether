@@ -36,15 +36,25 @@ Item {
   transformOrigin: Item.Center
   // While the slot is narrower than its icon, the icon is revealed from the center instead of
   // overlapping the neighbours. Off at full width, so a magnified icon can rise above the slot.
-  clip: slot.widthFactor < 1.0
+  clip: slot.layoutFactor < 1.0
   // The slot is as wide as its icon is large, so the padding around the icon grows
   // with the magnification and the capsule grows with the slots.
-  Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.widthFactor)
+  Layout.preferredWidth: Math.round(slot.dock.slotWidth * (slot.iconPx / slot.dock.iconSize) * slot.layoutFactor)
   Layout.fillHeight: true
   scale: 0.7 + 0.3 * slot.presence
   opacity: mouseArea.ghostShown ? 0 : slot.presence
 
   Behavior on presence {
+    animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+  }
+
+  // 0 while the slot is dragged and its ghost is on screen: it takes no room then
+  property real liftFactor: (slot.dock.dragLifted && slot.dock.dragSlot === slot) ? 0.0 : 1.0
+  // Share of the full width the slot takes in the row
+  readonly property real layoutFactor: slot.widthFactor * slot.liftFactor
+
+  Behavior on liftFactor {
+    enabled: !slot.dock.dropSnap
     animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
   }
 
@@ -60,27 +70,7 @@ Item {
     onTriggered: slot.widthFactor = 0.0
   }
 
-  // ------------------------------------------------------------ drag shift
-
-  property real shiftOffset: {
-    const source = slot.dock.dragSourceIndex;
-    const target = slot.dock.dragTargetIndex;
-    if (source === -1 || target === -1 || slot.index === source)
-      return 0;
-    if (source < target)
-      return (slot.index > source && slot.index <= target) ? -slot.dock.slotWidth : 0;
-    if (source > target)
-      return (slot.index >= target && slot.index < source) ? slot.dock.slotWidth : 0;
-    return 0;
-  }
-
-  Behavior on shiftOffset {
-    enabled: !slot.dock.dragSnap
-    NumberAnimation {
-      duration: Appearance.animation.hover.duration
-      easing.type: Easing.OutQuad
-    }
-  }
+  // ------------------------------------------------------------ drop gap
 
   // Slides aside for the gap while a file from another application is over the dock. A transform,
   // not a layout width: it moves smoothly in sub-pixel steps, and the capsule width stays the same
@@ -96,7 +86,7 @@ Item {
   }
 
   transform: Translate {
-    x: slot.shiftOffset + slot.gapOffset
+    x: slot.gapOffset
   }
 
   z: slot.hovered ? 20 : (slot.growSize > 0.01 ? 10 : 0)
@@ -366,12 +356,6 @@ Item {
       }
     }
 
-    function endDrag() {
-      slot.dock.dragSourceIndex = -1;
-      slot.dock.dragTargetIndex = -1;
-      DockApps.dragging = false;
-    }
-
     onPressed: {
       // Any press closes the preview, it opens again after the cursor has left the slot.
       // The dock keeps its focus grab until the button is released (see Dock.previewPressHold).
@@ -383,41 +367,23 @@ Item {
     onReleased: slot.dock.previewPressHold = false
     onCanceled: slot.dock.previewPressHold = false
 
-    onDragStarted: {
-      DockApps.dragging = true;
-      slot.dock.dragSourceIndex = slot.index;
-      slot.dock.dragTargetIndex = slot.index;
+    onDragStarted: slot.dock.startSlotDrag(slot)
+
+    onGhostShownChanged: {
+      if (mouseArea.ghostShown)
+        slot.dock.liftSlot();
     }
 
     onDragMoved: (x, y) => {
-      const cursor = slot.mapToItem(slot.parent, x, y);
-      // Well above the dock the icon is off it: the file can be dropped into other applications.
-      // Without a file (running-only app) a release there changes nothing.
-      if (cursor.y < -slot.dock.slotWidth) {
-        slot.dock.dragTargetIndex = slot.index;
+      // Far above the dock the file can be dropped into other applications
+      if (slot.dock.moveSlotDrag(mouseArea.mapToItem(null, x, y)))
         mouseArea.startExternalDrag(slot.filePath);
-        return;
-      }
-      // Pinned apps stay inside the pinned area; a running-only app may land right after it
-      const maxIndex = slot.app.pinned ? DockApps.pinnedCount - 1 : DockApps.pinnedCount;
-      slot.dock.dragTargetIndex = Math.max(0, Math.min(maxIndex, slot.dock.slotIndexAt(cursor.x)));
     }
 
-    onDropped: {
-      const source = slot.dock.dragSourceIndex;
-      const target = slot.dock.dragTargetIndex;
-      const appId = slot.app.appId;
-      slot.dock.beginDragSettle();
-      endDrag();
-      if (target !== -1 && target !== source)
-        DockApps.moveToPinnedIndex(appId, target);
-    }
-
-    onDragCanceled: {
-      // No release arrives after the drag was handed to other applications
-      slot.dock.previewPressHold = false;
-      endDrag();
-    }
+    onDropped: slot.dock.finishSlotDrag(true)
+    onDragCanceled: slot.dock.finishSlotDrag(false)
+    onExternalDragStarted: slot.dock.previewPressHold = false
+    onExternalDragFinished: slot.dock.finishSlotDrag(false)
 
     onTapped: button => {
       if (button === Qt.RightButton || button === Qt.MiddleButton) {
