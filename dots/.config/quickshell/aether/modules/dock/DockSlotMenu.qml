@@ -79,7 +79,6 @@ PopupMenu {
   PopupMenu {
     id: optionsSubmenu
     edge: Edges.Right
-    keepOpen: root.keepOpen
     PopupMenuItem {
       readonly property bool pinned: DockApps.isPinned(root.app.appId)
       label: pinned ? Translation.tr("Remove from dock") : Translation.tr("Keep in dock")
@@ -88,6 +87,12 @@ PopupMenu {
           DockApps.unpinApp(root.app.appId);
         else
           DockApps.pinApp(root.app.appId);
+      }
+    }
+    PopupMenuItem {
+      label: Translation.tr("Show in folder")
+      onTriggered: {
+        DockApps.open(root.app.file)
       }
     }
   }

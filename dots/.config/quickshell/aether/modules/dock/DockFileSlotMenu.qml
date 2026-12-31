@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -24,6 +25,41 @@ PopupMenu {
   }
 
   PopupMenuItem {
+    label: Translation.tr("Empty Trash")
+    danger: true
+    visible: root.isTrash && DockFiles.trashFull
+    onTriggered: DockFiles.emptyTrash()
+  }
+
+  PopupMenuSeparator {
+    visible: root.isTrash && DockFiles.trashFull
+  }
+
+  PopupMenuItem {
+    visible: !root.isTrash
+    label: Translation.tr("Options")
+    subMenu: optionsSubmenu
+  }
+
+  PopupMenu {
+    id: optionsSubmenu
+    edge: Edges.Right
+    keepOpen: root.keepOpen
+    PopupMenuItem {
+      label: Translation.tr("Remove from dock")
+      visible: !root.isTrash
+      onTriggered: DockFiles.remove(root.itemPath)
+    }
+    PopupMenuItem {
+      label: Translation.tr("Show in folder")
+      visible: !root.isTrash
+      onTriggered: DockFiles.showInFolder(root.itemPath)
+    }
+  }
+
+  // PopupMenuSeparator {}
+
+  PopupMenuItem {
     label: Translation.tr("Open")
     onTriggered: {
       if (root.isTrash)
@@ -31,28 +67,5 @@ PopupMenu {
       else
         DockFiles.open(root.itemPath);
     }
-  }
-
-  PopupMenuItem {
-    label: Translation.tr("Show in folder")
-    visible: !root.isTrash
-    onTriggered: DockFiles.showInFolder(root.itemPath)
-  }
-
-  PopupMenuSeparator {
-    visible: !root.isTrash || DockFiles.trashFull
-  }
-
-  PopupMenuItem {
-    label: Translation.tr("Remove from dock")
-    visible: !root.isTrash
-    onTriggered: DockFiles.remove(root.itemPath)
-  }
-
-  PopupMenuItem {
-    label: Translation.tr("Empty Trash")
-    danger: true
-    visible: root.isTrash && DockFiles.trashFull
-    onTriggered: DockFiles.emptyTrash()
   }
 }

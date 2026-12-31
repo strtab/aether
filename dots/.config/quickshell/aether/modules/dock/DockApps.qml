@@ -9,6 +9,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.Pipewire
 import qs.modules.common
+import qs.modules.common.functions
 import qs.services
 
 /**
@@ -253,6 +254,18 @@ Singleton {
 
   function _writeOrder(list) {
     Config.options.dock.pinnedOrder = list;
+  }
+
+  function open(file) {
+    if (!file)
+      return;
+
+    const clean = FileUtils.trimFileProtocol(file);
+    const dir = FileUtils.parentDirectory(clean);
+    if (!dir)
+      return;
+
+    Quickshell.execDetached(["xdg-open", dir]);
   }
 
   // ------------------------------------------------------------- items
