@@ -56,7 +56,7 @@ Scope {
       // Largest size the dock can have. The window is sized for it and never resizes during the animation.
       readonly property real maxIconSize: Math.max(dockRoot.iconSizeMax, dockRoot.committedIconSize)
       // Fixed raster size of the icon images, so neither magnification nor resizing reloads them
-      readonly property real rasterSize: dockRoot.maxIconSize + dockRoot.zoomPx
+      readonly property real rasterSize: dockRoot.maxIconSize + dockRoot.zoomStrength
       readonly property bool monochrome: Config.options?.dock?.monochromeIcons ?? true
 
       // Window preview (Config.options.dock.preview). The logic is below, next to hoveredSlot.
@@ -68,10 +68,12 @@ Scope {
       readonly property int previewMaxColumns: Math.max(1, Config.options?.dock?.preview?.maxColumns ?? 4)
       readonly property int previewMaxRows: Math.max(1, Config.options?.dock?.preview?.maxRows ?? 2)
       // Upper bound for the height of the preview panel (thumbnail, title, paddings). The window is
-      // sized for it, so it never resizes when the preview opens.
-      readonly property real previewHeadroom: dockRoot.previewEnabled ? dockRoot.previewMaxRows * (dockRoot.previewThumbHeight + 30) + (dockRoot.previewMaxRows - 1) * 14 + 28 + 64 : 0
+      // sized for it even when the preview is disabled, so it never resizes when the preview opens
+      // or is toggled.
+      readonly property real previewHeadroom: dockRoot.previewMaxRows * (dockRoot.previewThumbHeight + 30) + (dockRoot.previewMaxRows - 1) * 14 + 28 + 64
       // Extra icon size at the cursor. Set Config.options.dock.magnification to false to disable.
-      readonly property real zoomPx: (Config.options?.dock?.magnification.enable ?? true) ? (Config.options?.dock?.magnification.strength ?? 30) : 0
+      readonly property real zoomStrength: Config.options?.dock?.magnification.strength ?? 30
+      readonly property real zoomPx: (Config.options?.dock?.magnification.enable ?? true) ? dockRoot.zoomStrength : 0
       // Magnetism reach in resting slot widths
       readonly property real zoomRadius: Config.options?.dock?.magnification.radius ?? 2.5
       readonly property real zoomPlateau: Config.options?.dock?.magnification.plateau ?? 0.5
@@ -162,13 +164,14 @@ Scope {
       }
       readonly property real tooltipHeadroom: 34
 
-      // The window spans the whole screen width and never resizes, so slots coming and going
-      // cannot move the capsule. The capsule is centered by an anchor, and the input mask
-      // limits input to the capsule.
+      // The window spans the whole screen width and does not resize for slots or menu toggles:
+      // Hyprland moves a resized layer before it is redrawn, and the dock would jump up the screen.
+      // A fixed size also means slots coming and going cannot move the capsule. The capsule is
+      // centered by an anchor, and the input mask limits input to the capsule.
       anchors.left: true
       anchors.right: true
       anchors.bottom: true
-      implicitHeight: dockRoot.maxIconSize * 1.5 + dockRoot.zoomPx + dockRoot.tooltipHeadroom + dockRoot.previewHeadroom + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut
+      implicitHeight: dockRoot.maxIconSize * 1.5 + dockRoot.zoomStrength + dockRoot.tooltipHeadroom + dockRoot.previewHeadroom + Appearance.sizes.elevationMargin + Appearance.sizes.hyprlandGapsOut
       exclusiveZone: root.pinned ? dockRoot.committedIconSize * 1.5 + Appearance.sizes.hyprlandGapsOut * 2 : 0
 
       WlrLayershell.namespace: "quickshell:dock"
