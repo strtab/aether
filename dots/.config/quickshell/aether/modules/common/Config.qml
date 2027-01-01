@@ -226,8 +226,6 @@ Singleton {
       property JsonObject cheatsheet: JsonObject {
         property string superKey: "󰘳"
         property bool useMacSymbol: true
-        property bool useMouseSymbol: false
-        property bool useFnSymbol: false
       }
 
       property JsonObject conflictKiller: JsonObject {

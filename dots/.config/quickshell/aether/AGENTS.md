@@ -52,7 +52,7 @@ Each module uses `Scope`, `PanelLoader`, or `Variants` to manage visibility. Vis
 - `Directories.qml` -- singleton providing filesystem paths (XDG dirs, cache, scripts)
 - `BarColors.qml` -- singleton picking the menu bar foreground, background and vignette colors (`bar.colors`, `bar.vignette.color`) from the wallpaper strip under the bar
 - `Persistent.qml` -- persistent key-value storage
-- `models/` -- shared data models (`IndexModel`, `NestableObject`, `QuickToggleModel`, `HyprlandConfigOption`, etc.)
+- `models/` -- shared data models (`IndexModel`, `NestableObject`, `QuickToggleModel`, etc.)
 - `Typography.qml` -- singleton with the M3 typography scale (split out of `Appearance.qml`)
 - `functions/` -- utility QML objects (`DateUtils`, `Fuzzy`, `ColorUtils`, `StringUtils`, `Session`, `NotificationUtils`, etc.) with embedded `.js` files for fuzzy sorting and Levenshtein distance
 - `widgets/` -- reusable UI components (`StyledFlickable`, `StyledListView`, `StyledSlider`, `StyledTextInput`, `PopupMenu`, `CalendarView`, `WaveVisualizer`, `AddressBreadcrumb`, `GlobalDragArea`/`GlobalDropArea`, etc.)
@@ -66,7 +66,6 @@ Singletons that interface with system services via IPC, D-Bus, or shell commands
 | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `HyprlandData`                                                                                                         | Hyprland client/workspace state (IPC)                                             |
 | `HyprlandKeybinds`                                                                                                     | Keybind management                                                                |
-| `HyprlandConfig`                                                                                                       | Hyprland config reading/writing                                                   |
 | `Audio`                                                                                                                | PulseAudio/PipeWire audio control                                                 |
 | `Notifications`                                                                                                        | D-Bus notification handling                                                       |
 | `Network` / `BluetoothStatus`                                                                                          | Network/bluetooth state                                                           |
