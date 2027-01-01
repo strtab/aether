@@ -39,7 +39,8 @@ Variants {
       return Math.max(minHeight, Math.round(h * vignetteRadius));
     }
 
-    readonly property bool wanted: vignetteEnabled && vignetteIntensity > 0.0
+    // Not under a "glass" bar: it would tint the wallpaper right below the bar
+    readonly property bool wanted: vignetteEnabled && vignetteIntensity > 0.0 && !BarColors.glass
 
     // A Behavior does not animate the initial value, so the reveal starts after creation
     property bool created: false

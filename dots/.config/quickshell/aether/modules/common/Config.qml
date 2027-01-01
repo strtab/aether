@@ -173,7 +173,7 @@ Singleton {
         }
         property JsonObject colors: JsonObject {
           property string foreground: "auto" // "auto": black or white, by what is behind the bar | "#rrggbb"
-          property string background: "none" // "none" | "glass": translucent tint of the wallpaper | "#rrggbb" or "#aarrggbb"
+          property string background: "none" // "none" | "glass": a shade of the wallpaper color, without the vignette | "#rrggbb" or "#aarrggbb"
           property string highlight: "" // Hovered and active menu bar items. Empty: derived from the theme accent
         }
         property JsonObject resources: JsonObject {

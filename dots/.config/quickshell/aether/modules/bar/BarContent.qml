@@ -23,17 +23,6 @@ Item { // Bar content region
     statusSlots.dismissMenus();
   }
 
-  // Background shadow
-  Loader {
-    // A shadow only looks right under an opaque bar
-    active: BarColors.background.a > 0.99
-    anchors.fill: barBackground
-    sourceComponent: StyledRectangularShadow {
-      anchors.fill: undefined // The loader's anchors act on this, and this should not have any anchor
-      target: barBackground
-    }
-  }
-
   // Background
   Rectangle {
     id: barBackground
@@ -42,6 +31,24 @@ Item { // Bar content region
       margins: 0
     }
     color: Appearance.colors.colMenubarBackground
+  }
+
+  // Soft shadow under an opaque bar, which separates it from the wallpaper
+  Rectangle {
+    visible: BarColors.background.a > 0.99
+    anchors {
+      top: barBackground.bottom
+      left: parent.left
+      right: parent.right
+    }
+    height: 14
+    // Goes away together with an auto-hidden bar
+    opacity: Math.max(0, 1 + root.y / Appearance.sizes.barHeight)
+    gradient: Gradient {
+      GradientStop { position: 0.0; color: "#30000000" }
+      GradientStop { position: 0.35; color: "#16000000" }
+      GradientStop { position: 1.0; color: "#00000000" }
+    }
   }
 
   FocusedScrollMouseArea {

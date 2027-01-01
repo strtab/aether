@@ -27,8 +27,9 @@ Singleton {
   // Slightly taller than the bar, the parallax moves the wallpaper a bit
   readonly property int stripHeight: 36
 
-  // Average color of the wallpaper under the bar
+  // Average and most common color of the wallpaper under the bar
   property color wallpaperColor: "#202020"
+  property color wallpaperPrimary: "#202020"
   // The first sample has finished, successfully or not
   property bool ready: false
 
@@ -46,7 +47,7 @@ Singleton {
       "-gravity", "center", "-extent", `${width}x${height}`,
       "-gravity", "north", "-crop", `${width}x${strip}+0+0`, "+repage",
       "-background", "black", "-alpha", "remove", "-colorspace", "sRGB",
-      "-scale", "1x1!", "-format", "%[fx:r] %[fx:g] %[fx:b]", "info:"];
+      "-colors", "5", "-depth", "8", "-format", "%c", "histogram:info:-"];
   }
 
   onSampleCommandChanged: sampleDelay.restart()
@@ -67,9 +68,19 @@ Singleton {
     stdout: StdioCollector {
       id: sampleOutput
       onStreamFinished: {
-        const rgb = sampleOutput.text.trim().split(/\s+/).map(Number);
-        if (rgb.length === 3 && rgb.every(value => value >= 0 && value <= 1))
-          root.wallpaperColor = Qt.rgba(rgb[0], rgb[1], rgb[2], 1);
+        // One "count: (r,g,b) #RRGGBB" line per color
+        const colors = [];
+        for (const line of sampleOutput.text.split("\n")) {
+          const match = line.match(/(\d+):.*?(#[0-9a-f]{6})/i);
+          if (match)
+            colors.push({ count: Number(match[1]), color: Qt.color(match[2]) });
+        }
+        if (colors.length === 0)
+          return;
+        const total = colors.reduce((sum, entry) => sum + entry.count, 0);
+        const mean = channel => colors.reduce((sum, entry) => sum + entry.color[channel] * entry.count, 0) / total;
+        root.wallpaperColor = Qt.rgba(mean("r"), mean("g"), mean("b"), 1);
+        root.wallpaperPrimary = colors.reduce((best, entry) => entry.count > best.count ? entry : best).color;
       }
     }
     onExited: root.ready = true
@@ -94,17 +105,20 @@ Singleton {
   readonly property bool glass: root.options.background === "glass"
   readonly property color solidBackground: root.hexOr(root.options.background, "transparent")
 
-  // What the text sits on: the solid bar color, if any, over the wallpaper
-  readonly property color backdrop: ColorUtils.mix(ColorUtils.applyAlpha(root.solidBackground, 1), root.wallpaperColor, root.solidBackground.a)
+  // "glass": the wallpaper color, grayed a bit if bright and lifted a bit if dark,
+  // so the bar does not blend into what is below it
+  readonly property color glassColor: root.luminance(root.wallpaperPrimary) > root.darkTextThreshold
+    ? ColorUtils.mix(root.wallpaperPrimary, "#d4d4d4", 0.8)
+    : ColorUtils.mix(root.wallpaperPrimary, "#ffffff", 0.85)
+
+  // What the text sits on: the bar color, if any, over the wallpaper
+  readonly property color backdrop: root.glass ? root.glassColor
+    : ColorUtils.mix(ColorUtils.applyAlpha(root.solidBackground, 1), root.wallpaperColor, root.solidBackground.a)
 
   readonly property color foregroundTarget: root.hexOr(root.options.foreground, root.luminance(root.backdrop) > root.darkTextThreshold ? "#000000" : "#ffffff")
   readonly property bool lightForeground: root.luminance(root.foregroundTarget) > 0.18
 
-  // Glass is the color under the bar, pushed away from the text color. Hyprland blurs it
-  // when blur is enabled.
-  readonly property color backgroundTarget: root.glass
-    ? ColorUtils.applyAlpha(ColorUtils.mix(root.wallpaperColor, root.lightForeground ? "#000000" : "#ffffff", 0.5), 0.45)
-    : root.solidBackground
+  readonly property color backgroundTarget: root.glass ? root.glassColor : root.solidBackground
 
   // The vignette is the opposite of the text color
   readonly property color vignetteTarget: root.hexOr(Config.options.bar.vignette.color, root.lightForeground ? "#000000" : "#ffffff")
