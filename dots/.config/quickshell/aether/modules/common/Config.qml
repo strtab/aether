@@ -158,6 +158,7 @@ Singleton {
         property list<string> screenList: [] // List of names, like "eDP-1", find out with 'hyprctl monitors' command
         property JsonObject vignette: JsonObject {
           property bool enable: true
+          // intensity and radius do not apply under a "glass" bar background
           property real intensity: 0.5
           property real radius: 0.5
           property string color: "auto" // "auto": black under a bar background, else the opposite of the bar foreground | "#rrggbb"

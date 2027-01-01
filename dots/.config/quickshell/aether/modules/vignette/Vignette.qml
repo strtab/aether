@@ -30,11 +30,16 @@ Variants {
 
     readonly property var cfg: Config.options?.bar?.vignette
     readonly property bool vignetteEnabled: cfg?.enable ?? true
-    readonly property real vignetteIntensity: Math.max(0.0, Math.min(1.0, cfg?.intensity ?? 0.4))
+    // Under a "glass" bar the vignette is only a light shadow: fixed values, not the configured ones
+    readonly property real glassIntensity: 0.1
+    readonly property int glassHeight: 100
+    readonly property real vignetteIntensity: BarColors.glass ? glassIntensity : Math.max(0.0, Math.min(1.0, cfg?.intensity ?? 0.4))
     readonly property real vignetteRadius: Math.max(0.05, Math.min(1.0, cfg?.radius ?? 0.5))
     readonly property int minHeight: cfg?.minHeight ?? 120
 
     readonly property int vignetteHeight: {
+      if (BarColors.glass)
+        return glassHeight;
       const h = vignetteWindow.screen?.height ?? vignetteWindow.modelData?.height ?? 1080;
       return Math.max(minHeight, Math.round(h * vignetteRadius));
     }
