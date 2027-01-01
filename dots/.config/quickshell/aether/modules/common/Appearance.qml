@@ -193,11 +193,11 @@ Singleton {
     property color colSuccessContainer: m3colors.m3successContainer
     property color colOnSuccessContainer: m3colors.m3onSuccessContainer
     // Menubar
-    property color colMenubarBackground: (Config.options.bar?.background?.style === 0 ? (Appearance.colors.colLayer0) : Config.options.bar?.background?.style === 1 ? (Config.options.bar?.background?.color) : ColorUtils.transparentize(Appearance.colors.colLayer0, 0.8)) ?? Appearance.colors.colLayer0
-    property color onMenubarBackground: Config.options.bar?.foreground?.style === 1 ? (Config.options.bar?.foreground?.color) : (Config.options.bar?.background?.enable ? (Config.options.bar?.background?.style === 0 ? (Appearance.m3colors.m3onBackground) : Config.options.bar?.background?.style === 1 ? ColorUtils.adaptColor(Config.options.bar?.background?.color) : Appearance.m3colors.m3onBackground) : Appearance.m3colors.m3onBackground)
+    property color colMenubarBackground: BarColors.background
+    property color onMenubarBackground: BarColors.foreground
     // Menu bar items light up their icon or text instead of drawing a button background
     property color colMenubarHighlight: {
-      const custom = Config.options.bar?.foreground?.highlightColor ?? "";
+      const custom = Config.options.bar?.colors?.highlight ?? "";
       if (custom.length > 0)
         return custom;
       // Neutral palettes have a greyish primary: keep its hue, force enough saturation to be seen

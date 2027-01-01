@@ -50,6 +50,7 @@ Each module uses `Scope`, `PanelLoader`, or `Variants` to manage visibility. Vis
 - `Config.qml` -- singleton managing config.json reads/writes with debounce, file watching, and JSON adapter
 - `Appearance.qml` -- singleton defining all M3 colors, typography, animation curves, sizes, rounding, layers. Uses wallpaper color quantization for dynamic theming
 - `Directories.qml` -- singleton providing filesystem paths (XDG dirs, cache, scripts)
+- `BarColors.qml` -- singleton picking the menu bar foreground, background and vignette colors (`bar.colors`, `bar.vignette.color`) from the wallpaper strip under the bar
 - `Persistent.qml` -- persistent key-value storage
 - `models/` -- shared data models (`IndexModel`, `NestableObject`, `QuickToggleModel`, `HyprlandConfigOption`, etc.)
 - `Typography.qml` -- singleton with the M3 typography scale (split out of `Appearance.qml`)

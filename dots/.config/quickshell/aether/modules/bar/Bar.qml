@@ -14,8 +14,6 @@ import qs.modules.common.widgets
 Scope {
   id: bar
 
-  property bool showBarBackground: Config?.options?.bar?.background?.enable ?? true
-
   Variants {
     // For each monitor
     model: {

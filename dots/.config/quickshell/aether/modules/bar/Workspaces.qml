@@ -214,7 +214,7 @@ Item {
             verticalAlignment: Text.AlignVCenter
             text: Config.options?.bar.workspaces.numberMap[button.workspaceValue - 1] || button.workspaceValue
             elide: Text.ElideRight
-            color: (monitor?.activeWorkspace?.id == button.workspaceValue) ? Appearance.m3colors.m3onPrimary : (workspaceOccupied[index] ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer1Inactive)
+            color: (monitor?.activeWorkspace?.id == button.workspaceValue) ? Appearance.m3colors.m3onPrimary : (workspaceOccupied[index] ? Appearance.m3colors.m3onSecondaryContainer : ColorUtils.transparentize(Appearance.colors.onMenubarBackground, 0.45))
 
             Behavior on opacity {
               animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
@@ -228,7 +228,7 @@ Item {
             width: workspaceButtonWidth * 0.18
             height: width
             radius: width / 2
-            color: (monitor?.activeWorkspace?.id == button.workspaceValue) ? Appearance.m3colors.m3onPrimary : (workspaceOccupied[index] ? Appearance.m3colors.m3onSecondaryContainer : Appearance.colors.colOnLayer1Inactive)
+            color: (monitor?.activeWorkspace?.id == button.workspaceValue) ? Appearance.m3colors.m3onPrimary : (workspaceOccupied[index] ? Appearance.m3colors.m3onSecondaryContainer : ColorUtils.transparentize(Appearance.colors.onMenubarBackground, 0.45))
 
             Behavior on opacity {
               animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)

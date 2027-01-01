@@ -56,7 +56,7 @@ Item {
       lineWidth: Appearance.rounding.unsharpen
       value: activePlayer?.position / activePlayer?.length
       implicitSize: 20
-      colPrimary: Config.options.bar.background.enable ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.onMenubarBackground
+      colPrimary: Appearance.colors.onMenubarBackground
       enableAnimation: false
 
       Item {
@@ -69,7 +69,7 @@ Item {
           fill: 1
           text: activePlayer?.isPlaying ? "pause" : "music_note"
           iconSize: Typography.pixelSize.normal
-          color: Config.options.bar.background.enable ? Appearance.colors.m3onSecondaryContainer : Appearance.colors.onMenubarBackground
+          color: Appearance.colors.onMenubarBackground
         }
       }
     }
@@ -82,7 +82,7 @@ Item {
       Layout.rightMargin: rowLayout.spacing
       horizontalAlignment: Text.AlignHCenter
       elide: Text.ElideRight // Truncates the text on the right
-      color: Config.options.bar.background.enable ? Appearance.colors.colOnLayer1 : Appearance.colors.onMenubarBackground
+      color: Appearance.colors.onMenubarBackground
       text: `${cleanedTitle}${activePlayer?.trackArtist ? ' • ' + activePlayer.trackArtist : ''}`
     }
   }

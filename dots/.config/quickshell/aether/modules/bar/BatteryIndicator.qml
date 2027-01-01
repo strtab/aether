@@ -6,7 +6,7 @@ import QtQuick.Layouts
 
 Item {
   id: root
-  property color color: Config.options.bar.background.enable ? Appearance.colors.colOnLayer1 : Appearance.colors.onMenubarBackground
+  property color color: Appearance.colors.onMenubarBackground
 
   readonly property var chargeState: Battery.chargeState
   readonly property bool isCharging: Battery.isCharging

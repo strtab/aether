@@ -25,7 +25,8 @@ Item { // Bar content region
 
   // Background shadow
   Loader {
-    active: Config.options.bar.background.enable && Config.options.bar.background.style != 2
+    // A shadow only looks right under an opaque bar
+    active: BarColors.background.a > 0.99
     anchors.fill: barBackground
     sourceComponent: StyledRectangularShadow {
       anchors.fill: undefined // The loader's anchors act on this, and this should not have any anchor
@@ -40,7 +41,7 @@ Item { // Bar content region
       fill: parent
       margins: 0
     }
-    color: Config.options.bar.background.enable ? Appearance.colors.colMenubarBackground : "transparent"
+    color: Appearance.colors.colMenubarBackground
   }
 
   FocusedScrollMouseArea {

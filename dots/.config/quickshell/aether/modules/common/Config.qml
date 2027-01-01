@@ -160,6 +160,7 @@ Singleton {
           property bool enable: true
           property real intensity: 0.5
           property real radius: 0.5
+          property string color: "auto" // "auto": the opposite of the bar foreground | "#rrggbb"
         }
         property JsonObject autoHide: JsonObject {
           property bool enable: false
@@ -170,15 +171,10 @@ Singleton {
             property int delay: 140
           }
         }
-        property JsonObject foreground: JsonObject {
-          property int style: 1 // 0: Auto color | 1: Plain color
-          property color color: "#000000"
-          property string highlightColor: "" // Hovered and active menu bar items. Empty: derived from the theme accent
-        }
-        property JsonObject background: JsonObject {
-          property bool enable: false
-          property int style: 0 // 0: Auto color | 1: Plain color | 2: Transparent
-          property color color: "#000000"
+        property JsonObject colors: JsonObject {
+          property string foreground: "auto" // "auto": black or white, by what is behind the bar | "#rrggbb"
+          property string background: "none" // "none" | "glass": translucent tint of the wallpaper | "#rrggbb" or "#aarrggbb"
+          property string highlight: "" // Hovered and active menu bar items. Empty: derived from the theme accent
         }
         property JsonObject resources: JsonObject {
           property bool alwaysShowSwap: true

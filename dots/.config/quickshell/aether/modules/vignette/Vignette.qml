@@ -6,6 +6,7 @@ import qs.modules.common
 /**
  * Vignette overlay for the top bar.
  * Provides a smooth, non-blocking vertical gradient when the bar is transparent.
+ * Its color is the opposite of the bar foreground, and it unrolls from the top.
  */
 Variants {
   id: root
@@ -28,7 +29,7 @@ Variants {
     color: "transparent"
 
     readonly property var cfg: Config.options?.bar?.vignette
-    readonly property bool vignetteEnabled: cfg?.enabled ?? true
+    readonly property bool vignetteEnabled: cfg?.enable ?? true
     readonly property real vignetteIntensity: Math.max(0.0, Math.min(1.0, cfg?.intensity ?? 0.4))
     readonly property real vignetteRadius: Math.max(0.05, Math.min(1.0, cfg?.radius ?? 0.5))
     readonly property int minHeight: cfg?.minHeight ?? 120
@@ -38,7 +39,24 @@ Variants {
       return Math.max(minHeight, Math.round(h * vignetteRadius));
     }
 
-    visible: vignetteEnabled && vignetteIntensity > 0.0
+    readonly property bool wanted: vignetteEnabled && vignetteIntensity > 0.0
+
+    // A Behavior does not animate the initial value, so the reveal starts after creation
+    property bool created: false
+    // 0: hidden, 1: fully drawn
+    property real reveal: created && BarColors.ready && wanted ? 1 : 0
+
+    Behavior on reveal {
+      NumberAnimation {
+        duration: 900
+        easing.type: Easing.OutCubic
+      }
+    }
+
+    Component.onCompleted: Qt.callLater(() => vignetteWindow.created = true)
+
+    // Stays mapped until the hide animation ends
+    visible: wanted || reveal > 0
 
     anchors {
       top: true
@@ -50,16 +68,27 @@ Variants {
 
     // Eased multi-stop gradient (avoids harsh linear cutoff + reduces banding)
     Rectangle {
-      anchors.fill: parent
-      color: "transparent"
+      id: shade
+      anchors {
+        top: parent.top
+        left: parent.left
+        right: parent.right
+      }
+      height: parent.height * (0.3 + 0.7 * vignetteWindow.reveal)
+      opacity: vignetteWindow.reveal
+
+      function stopColor(strength) {
+        const tint = BarColors.vignette;
+        return Qt.rgba(tint.r, tint.g, tint.b, vignetteWindow.vignetteIntensity * strength);
+      }
 
       gradient: Gradient {
         orientation: Gradient.Vertical
-        GradientStop { position: 0.00; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity) }
-        GradientStop { position: 0.25; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity * 0.55) }
-        GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity * 0.20) }
-        GradientStop { position: 0.82; color: Qt.rgba(0, 0, 0, vignetteWindow.vignetteIntensity * 0.04) }
-        GradientStop { position: 1.00; color: "transparent" }
+        GradientStop { position: 0.00; color: shade.stopColor(1.00) }
+        GradientStop { position: 0.25; color: shade.stopColor(0.55) }
+        GradientStop { position: 0.55; color: shade.stopColor(0.20) }
+        GradientStop { position: 0.82; color: shade.stopColor(0.04) }
+        GradientStop { position: 1.00; color: shade.stopColor(0.00) }
       }
     }
   }
