@@ -160,7 +160,7 @@ Singleton {
           property bool enable: true
           property real intensity: 0.5
           property real radius: 0.5
-          property string color: "auto" // "auto": the opposite of the bar foreground | "#rrggbb"
+          property string color: "auto" // "auto": black under a bar background, else the opposite of the bar foreground | "#rrggbb"
         }
         property JsonObject autoHide: JsonObject {
           property bool enable: false
@@ -173,7 +173,7 @@ Singleton {
         }
         property JsonObject colors: JsonObject {
           property string foreground: "auto" // "auto": black or white, by what is behind the bar | "#rrggbb"
-          property string background: "none" // "none" | "glass": a shade of the wallpaper color, without the vignette | "#rrggbb" or "#aarrggbb"
+          property string background: "none" // "none" | "glass": a shade of the wallpaper color | "#rrggbb" or "#aarrggbb"
           property string highlight: "" // Hovered and active menu bar items. Empty: derived from the theme accent
         }
         property JsonObject resources: JsonObject {

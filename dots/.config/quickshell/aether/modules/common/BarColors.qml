@@ -120,8 +120,8 @@ Singleton {
 
   readonly property color backgroundTarget: root.glass ? root.glassColor : root.solidBackground
 
-  // The vignette is the opposite of the text color
-  readonly property color vignetteTarget: root.hexOr(Config.options.bar.vignette.color, root.lightForeground ? "#000000" : "#ffffff")
+  // Under a bar with a background the vignette is its shadow, otherwise the opposite of the text color
+  readonly property color vignetteTarget: root.hexOr(Config.options.bar.vignette.color, root.lightForeground || root.backgroundTarget.a > 0 ? "#000000" : "#ffffff")
 
   // Animated values, for the widgets
   property color foreground: root.foregroundTarget
