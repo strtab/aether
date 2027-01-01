@@ -2,7 +2,8 @@
 //@ pragma Env QS_NO_RELOAD_POPUP=1
 //@ pragma Env QT_QUICK_CONTROLS_STYLE=Basic
 //@ pragma Env QT_QUICK_FLICKABLE_WHEEL_DECELERATION=10000
-//@ pragma DefaultEnv QT_LOGGING_RULES=quickshell.dbus.properties=false
+// qt.qpa.wayland.textinput: harmless Qt warnings about disabling text input on an unfocused surface
+//@ pragma DefaultEnv QT_LOGGING_RULES=quickshell.dbus.properties=false;qt.qpa.wayland.textinput=false
 //@ pragma DefaultEnv QS_DROP_EXPENSIVE_FONTS=false
 //@ pragma Env QT_SCALE_FACTOR=1
 
@@ -20,7 +21,7 @@ import qs.modules.bar
 import qs.modules.dock
 import qs.modules.drag
 import qs.modules.lock
-import qs.modules.search
+// import qs.modules.search
 import qs.modules.vignette
 import qs.modules.notificationCenter
 import qs.modules.mediaControls
@@ -77,10 +78,10 @@ ShellRoot {
     PanelLoader {
       component: DialogPopup {}
     }
-    PanelLoader {
-      extraCondition: Config.options.search.enable
-      component: Search {}
-    }
+    // PanelLoader {
+    //   extraCondition: Config.options.search.enable
+    //   component: Search {}
+    // }
     PanelLoader {
       component: SessionScreen {}
     }
