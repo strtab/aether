@@ -19,8 +19,6 @@ layout(std140, binding = 0) uniform buf {
     vec4 uBgColor;            // straight alpha
 } ubuf;
 
-layout(binding = 1) uniform sampler2D source;
-
 float sdSquircleBox(vec2 p, vec2 b, float r, float n) {
     vec2 q = abs(p) - b + r;
     vec2 c = max(q, vec2(0.0));
@@ -54,9 +52,7 @@ void main() {
     float inGap      = cover(d, e2);
     float inInner    = cover(d, e3);
 
-    vec4 content = texture(source, qt_TexCoord0);   // already premultiplied
-    vec4 bg = premul(ubuf.uBgColor);
-    vec4 fill = content + bg * (1.0 - content.a);
+    vec4 fill = premul(ubuf.uBgColor);
 
     vec4 outerRing = premul(ubuf.uBorderColor);
     vec4 innerRing = premul(ubuf.uInnerBorderColor);

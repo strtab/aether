@@ -173,8 +173,21 @@ Scope {
 
       WlrLayershell.namespace: "quickshell:dock"
       WlrLayershell.layer:  WlrLayer.Top
+      // Hyprland focuses a layer surface that accepts the keyboard when it is mapped, and at startup
+      // the active window is not known yet. So map with None and switch afterwards: a later change to
+      // OnDemand does not move the focus.
+      property bool keyboardReady: false
+      onBackingWindowVisibleChanged: {
+        if (!dockRoot.backingWindowVisible)
+          dockRoot.keyboardReady = false;
+      }
+      Timer {
+        interval: 500
+        running: dockRoot.backingWindowVisible && !dockRoot.keyboardReady
+        onTriggered: dockRoot.keyboardReady = true
+      }
       // The preview takes the keyboard while it is shown (Escape closes it, see previewGrab)
-      WlrLayershell.keyboardFocus: dockRoot.previewShown ? WlrKeyboardFocus.OnDemand : DragService.windowKeyboardFocus
+      WlrLayershell.keyboardFocus: dockRoot.previewShown ? WlrKeyboardFocus.OnDemand : dockRoot.keyboardReady ? DragService.windowKeyboardFocus : WlrKeyboardFocus.None
       color: "transparent"
 
       // Cursor offset from the center of the resting capsule, in px. It is a physical offset, so

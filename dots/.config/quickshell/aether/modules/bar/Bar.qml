@@ -59,7 +59,20 @@ Scope {
         exclusiveZone: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows)) ? 0 : Appearance.sizes.baseBarHeight
         WlrLayershell.namespace: "quickshell:bar"
         WlrLayershell.layer: WlrLayer.Top
-        WlrLayershell.keyboardFocus: DragService.windowKeyboardFocus
+        // Hyprland focuses a layer surface that accepts the keyboard when it is mapped, and at startup
+        // the active window is not known yet. So map with None and switch afterwards: a later change to
+        // OnDemand does not move the focus.
+        property bool keyboardReady: false
+        onBackingWindowVisibleChanged: {
+          if (!barRoot.backingWindowVisible)
+            barRoot.keyboardReady = false;
+        }
+        Timer {
+          interval: 500
+          running: barRoot.backingWindowVisible && !barRoot.keyboardReady
+          onTriggered: barRoot.keyboardReady = true
+        }
+        WlrLayershell.keyboardFocus: barRoot.keyboardReady ? DragService.windowKeyboardFocus : WlrKeyboardFocus.None
         implicitHeight: Appearance.sizes.barHeight + Appearance.rounding.screenRounding
         mask: Region {
           item: hoverMaskRegion
