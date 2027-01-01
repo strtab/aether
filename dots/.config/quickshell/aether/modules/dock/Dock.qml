@@ -998,7 +998,9 @@ Scope {
         anchors.bottomMargin: dockRoot.capsuleBottomTarget
 
         Behavior on anchors.bottomMargin {
-          animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+          animation: Config.options?.dock?.hoverToReveal?.animation
+            ? Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+            : null
         }
 
         Squircle {

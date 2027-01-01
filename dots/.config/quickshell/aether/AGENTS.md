@@ -131,6 +131,13 @@ Singleton tracking UI visibility state: bar open/closed, sidebar, search popup, 
 
 User settings are stored in `~/.config/aether/config.json`, managed by `Config.qml`. Config is watched live and auto-reloaded. Changes debounce writes by 50ms.
 
+### Adding a config option
+
+- Declare it inside the matching section of the `options` JsonObject in `modules/common/Config.qml` (e.g. dock options under `property JsonObject dock`), grouped with related options -- put a sub-group (`property JsonObject hoverToReveal`) in the same spot as its siblings when it belongs to an existing feature block
+- Give it a sensible default and a short trailing `//` comment explaining what it toggles
+- Read it at the use site as `Config.options?.section?.key ?? <fallback>` (optional chaining + fallback is the house style in modules) and bind to it directly -- the live file watcher applies changes without restart
+- Writes go through the debounced JSON adapter (`Config.options.x.y = ...`); never edit `config.json` from QML manually
+
 ## Testing
 
 - `qs -c aether ipc call search open` (or toggle/close) opens the search panel; ensure it is focused, then `wtype "<query>"` and `wtype -k Return` to run the first result

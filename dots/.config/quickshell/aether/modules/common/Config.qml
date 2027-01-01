@@ -270,6 +270,7 @@ Singleton {
         property JsonObject hoverToReveal: JsonObject {
           property bool enable: true // When false, only reveals on empty workspace
           property real height: 5
+          property bool animation: false // Slide animation of the capsule when revealed/hidden
         }
       }
 
