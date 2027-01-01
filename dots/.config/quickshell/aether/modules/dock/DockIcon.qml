@@ -96,7 +96,9 @@ Image {
   readonly property int _side: Math.round(root.rasterSize) + (root._altSize ? 1 : 0)
   sourceSize: Qt.size(root._side, root._side)
   antialiasing: true
-  asynchronous: true
+  // Theme icons load on the GUI thread: with the KDE platform theme they go through KIconLoader,
+  // which is not thread safe and crashes on the image loader thread. Files still load in the background.
+  asynchronous: !String(root.source).startsWith("image://icon/")
   mipmap: true
   smooth: true
 

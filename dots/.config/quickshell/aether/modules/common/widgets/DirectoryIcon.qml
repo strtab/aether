@@ -11,7 +11,8 @@ StyledImage {
   IconReload {}
     id: root
     required property var fileModelData
-    asynchronous: true
+    // Theme icons must not load on the image loader thread, see DockIcon
+    asynchronous: !String(root.source).startsWith("image://icon/")
     fillMode: Image.PreserveAspectFit
 
     source: {
