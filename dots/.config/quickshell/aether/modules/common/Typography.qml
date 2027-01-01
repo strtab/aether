@@ -84,7 +84,7 @@ Singleton {
     }
     property QtObject menubar: QtObject {
       property real pointSize: Math.round(10 * root.fontSizeScale)
-      property int weight: Font.DemiBold
+      property int weight: Font.Medium
       property string family: root.family.main
     }
     property QtObject menu: QtObject {

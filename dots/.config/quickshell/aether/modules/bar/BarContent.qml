@@ -94,7 +94,6 @@ Item { // Bar content region
     BarButton {
       id: powerButton
       Layout.fillHeight: true
-      glowStrength: 0.8
       active: powerMenu.open
       onClicked: {
         statusSlots.dismissMenus();

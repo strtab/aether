@@ -38,9 +38,6 @@ Item {
   // Outlives the tray item, so the icon is there while the slot leaves
   property string lastTrayIcon: ""
 
-  property real glowStrength: 0.5
-  property real bloomRadius: 0.1
-
   Binding {
     target: slot
     property: "lastTrayIcon"
@@ -194,36 +191,6 @@ Item {
         return slot.name === "battery" ? batteryContent : keyboardContent;
       }
     }
-  }
-
-  // Renders the content into a texture so the shader can bloom it
-  ShaderEffectSource {
-    id: glowSource
-    sourceItem: glowLayer
-    live: true
-  }
-
-  ShaderEffect {
-    anchors.centerIn: parent
-    width: glowLayer.width
-    height: glowLayer.height
-    // Sampler uniforms bind to a property of the same name; the value must be an
-    // Image or ShaderEffectSource, not an arbitrary item
-    property var source: glowSource
-
-    property real glow: slot.lit ? slot.glowStrength : 0
-    Behavior on glow {
-      NumberAnimation {
-        duration: Appearance.animation.hover.duration
-      }
-    }
-
-    property vector4d glowColor: Qt.vector4d(Appearance.colors.colMenubarHighlight.r, Appearance.colors.colMenubarHighlight.g, Appearance.colors.colMenubarHighlight.b, 0.5)
-    property vector2d texelSize: Qt.vector2d(1 / width, 1 / height)
-    property real radius: slot.bloomRadius
-    property real intensity: glow
-
-    fragmentShader: Qt.resolvedUrl(FileUtils.trimFileProtocol(`${Directories.assetsPath}/shaders/bloom.frag.qsb`))
   }
 
   Component {

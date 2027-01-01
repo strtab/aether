@@ -26,9 +26,6 @@ Item {
   implicitHeight: Appearance.sizes.barHeight
   opacity: area.pressed ? 0.6 : 1
 
-  property real glowStrength: 0.5
-  property real bloomRadius: 0.1
-
   // Wrapper sized with padding so the bloom halo has room around the content
   Item {
     id: glowLayer
