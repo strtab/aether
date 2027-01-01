@@ -75,7 +75,7 @@ Singletons that interface with system services via IPC, D-Bus, or shell commands
 | `LauncherApps` / `AppSearch` / `LauncherSearch` / `ActionSearch`                                                       | Application launching and search                                                  |
 | `Weather` / `Updates` / `SystemInfo` / `ResourceUsage`                                                                 | System info services                                                              |
 | `EasyEffects` / `Hyprsunset` / `Idle`                                                                                  | Audio effects, color temperature, idle management                                 |
-| `Todo` / `TimerService`                                                                                                | Domain-specific services                                                          |
+| `TimerService`                                                                                                         | Domain-specific services                                                          |
 | `DialogService`                                                                                                        | One-at-a-time confirm dialogs (rendered by `modules/dialog`)                      |
 | `Cliphist`                                                                                                             | Clipboard history via `cliphist` binary                                           |
 | `Translation` / `DateTime`                                                                                             | i18n strings; clock/date string wrappers                                          |

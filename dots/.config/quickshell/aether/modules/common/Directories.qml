@@ -35,7 +35,6 @@ Singleton {
   readonly property string userActions: FileUtils.trimFileProtocol(`${Directories.shellConfig}/actions`)
   readonly property string cliphistDecode: FileUtils.trimFileProtocol(`/tmp/quickshell/media/cliphist`)
 
-  readonly property string todoPath: FileUtils.trimFileProtocol(`${Directories.state}/user/todo.json`)
   readonly property string notificationsPath: FileUtils.trimFileProtocol(`${Directories.cache}/notifications/notifications.json`)
   readonly property string generatedMaterialThemePath: FileUtils.trimFileProtocol(`${Directories.state}/user/generated/colors.json`)
   readonly property string generatedWallpaperCategoryPath: FileUtils.trimFileProtocol(`${Directories.state}/user/generated/wallpaper/category.txt`)

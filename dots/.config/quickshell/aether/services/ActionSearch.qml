@@ -34,16 +34,6 @@ Singleton {
       }
     },
     {
-      action: Translation.tr("Todo"),
-      verb: Translation.tr("Add Task"),
-      iconName: "checklist",
-      iconType: LauncherSearchResult.IconType.Material,
-      execute: args => {
-        if (args !== "")
-          Todo.addTask(args);
-      }
-    },
-    {
       action: Translation.tr("Random Wallpaper"),
       verb: Translation.tr("Switch to random wallpaper"),
       iconName: "settings",

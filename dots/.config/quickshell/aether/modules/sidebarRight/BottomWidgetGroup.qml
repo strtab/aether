@@ -3,7 +3,6 @@ import qs.modules.common
 import qs.modules.common.widgets
 import qs.services
 import qs.modules.sidebarRight.calendar
-import qs.modules.sidebarRight.todo
 import qs.modules.sidebarRight.pomodoro
 import QtQuick
 import QtQuick.Layouts
@@ -14,7 +13,8 @@ Rectangle {
   color: Appearance.colors.colLayer1
   clip: true
   implicitHeight: collapsed ? collapsedBottomWidgetGroupRow.implicitHeight : 350
-  property int selectedTab: Persistent.states.sidebar.bottomGroup.tab
+  // The saved index can be out of range after a tab is removed
+  property int selectedTab: Math.max(0, Math.min(Persistent.states.sidebar.bottomGroup.tab, tabs.length - 1))
   property int previousIndex: -1
   property bool collapsed: Persistent.states.sidebar.bottomGroup.collapsed
   property var tabs: [
@@ -23,12 +23,6 @@ Rectangle {
       "name": Translation.tr("Calendar"),
       "icon": "calendar_month",
       "widget": "calendar/CalendarWidget.qml"
-    },
-    {
-      "type": "todo",
-      "name": Translation.tr("To Do"),
-      "icon": "done_outline",
-      "widget": "todo/TodoWidget.qml"
     },
     {
       "type": "timer",
@@ -111,11 +105,9 @@ Rectangle {
     }
 
     StyledText {
-      property int remainingTasks: Todo.list.filter(task => !task.done).length
       Layout.margins: 10
       Layout.leftMargin: 0
-      // text: `${DateTime.collapsedCalendarFormat}   •   ${remainingTasks} task${remainingTasks > 1 ? "s" : ""}`
-      text: Translation.tr("%1   •   %2 tasks").arg(DateTime.collapsedCalendarFormat).arg(remainingTasks)
+      text: DateTime.collapsedCalendarFormat
       style: Typography.style.headline
       color: Appearance.colors.colOnLayer1
     }

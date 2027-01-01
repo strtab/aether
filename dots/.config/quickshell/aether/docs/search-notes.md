@@ -112,7 +112,7 @@ code; only task 3 (plain JS objects with real `key`s) gives it meaning.
   split on spaces; a sibling `<name>.manifest.json` can override that via its `argument`
   field (`"text"` keeps the args, `"none"` passes nothing).
 - `allActions` = `builtinActions.concat(userActions)`. Builtins: Dark/Light theme,
-  Todo (adds task from args), Random Wallpaper, Change Wallpaper, Wipe Clipboard,
+  Random Wallpaper, Change Wallpaper, Wipe Clipboard,
   Super paste (arg `NUM[i]`).
 - `fuzzyQuery` scores against a Fuzzy-prepared cache rebuilt on `allActions` change;
   `prefixQuery` also exists (currently unused by LauncherSearch).
@@ -208,7 +208,7 @@ function _resultForKey(key) {
 
 - `UsageStore?.record(key)` on every run (guarded), matching the click path (SearchItem records on click, Ctrl+Enter records the secondary).
 - The panel is closed by run() when open (matches the click path).
-- AppSearch/ActionSearch need no import: same `services/` directory (ActionSearch already references Todo/Cliphist/Wallpapers the same way).
+- AppSearch/ActionSearch need no import: same `services/` directory (ActionSearch already references Cliphist/Wallpapers the same way).
 
 ## 3. Script commands
 
